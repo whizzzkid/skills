@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.11.17-234316`
+**Version:** `2026.11.30-225145`
 
 ## Invocation
 
@@ -15,6 +15,8 @@
 ## Rules at a Glance
 
 - Cover new lines: every non-trivial function/branch added in the diff needs a test (narrow exceptions only).
+- Reuse the package's existing fixture/temp-dir helper before writing one; a helper doc comment that says "not X" is a
+  constraint the new code must honor.
 - Tests assert observable behavior, not internal state or private method calls.
 - Shape/structure assertions never prove a feature works — drive the real path end-to-end against real values instead.
 - Sad-path tests are mandatory for every error-handling branch.

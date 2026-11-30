@@ -2,7 +2,7 @@
 
 > Layout & structure gate for code the agent writes — imports-at-top, guard clauses, bounded nesting, single-responsibility, no nested, multi-line, or in-argument ternaries, no magic values, no boolean traps, no dead code, and a duplication threshold that triggers wk-refactor.
 
-**Version:** `2026.10.23-191829`
+**Version:** `2026.11.30-225145`
 
 ## Invocation
 

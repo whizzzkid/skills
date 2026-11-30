@@ -19,7 +19,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.10.23-191829"
+  version: "2026.11.30-225145"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -40,7 +40,8 @@ Before writing code, state the ask in one line — `Building: <exactly what was 
 then build only that. Then take the first option that fully works:
 
 1. Not asked for → don't build it. Name what you skipped in one line.
-2. Existing helper, component, or pattern in this codebase → reuse it the way callers do.
+2. **Important:** existing helper, component, or pattern in this codebase (test helpers included) → reuse it the
+   way callers do.
 3. Standard library or platform feature → use it, even if a popular package exists.
 4. Already-installed dependency → use it. "Installed" means present in a manifest or lockfile you have seen —
    never assume it. Never add a package for what ~20 lines of stdlib code covers.

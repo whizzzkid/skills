@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.17-234316"
+  version: "2026.11.30-225145"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -62,6 +62,16 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   and the code is non-trivial, add a test. Exceptions: one-off
   scripts, migration runners, CLI entry-point scaffolding, trivial
   delegators that are covered transitively.
+- **Reuse the package's test helper before writing one.** Before
+  adding a fixture, temp-dir, or other input-building helper, grep
+  the sibling test files for a helper that builds the same kind of
+  input; reuse or extend it, never fork a parallel one. Treat a
+  helper doc comment that says "not X" (e.g. not the OS temp dir) as
+  a constraint the new code must honor. (Existing helpers encode
+  environment constraints, such as a path that resolves differently
+  on CI than locally, that a locally-green fix never exercises.) The
+  general form is `wk-workstyle-structure`'s reuse-existing-helper
+  rule.
 - **Tests assert behavior, not implementation.** Avoid tests that
   assert internal state or private method calls. Test the
   observable outcome.
