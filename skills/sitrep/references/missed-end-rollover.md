@@ -75,6 +75,10 @@ prerequisite to today's overwrite, not a separate required invocation.
 - Gap days between the closed day and today (holiday, PTO, missed weekday) →
   add their windows to the same brief, never a second fleet (a second launch
   re-queries the same domains for no new evidence).
+  - Before compiling, move each gap-day block's late-night spill into the
+    closed day's block per `yesterday-synthesis.md` "Late-night spill"; the
+    snapshot and Yesterday both carry the `late, after midnight` label and the
+    move is noted in Meta and the snapshot.
 - Date each carry-over's completion from its owning system's timestamp (ticket
   resolution, PR merge), never from the page it was toggled on (a prior page
   can record the outcome a day off).

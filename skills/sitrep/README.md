@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.11.28-053000`
+**Version:** `2026.11.30-184842`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -92,6 +92,9 @@ reported afterwards in the response.
   progress, and unblockings without preferring terminal tracker events. A Jira
   ticket counts as the user's work only when the changelog or comment author is
   the user — an `updated` stamp moves on anyone's edit, including bulk edits.
+  The user's own late-night work stamped after midnight (before 04:00 local)
+  counts for the working day it ends, labelled `late, after midnight` and noted
+  in Meta, so a late batch never lands under a gap day.
 - **Exact tool names in briefs** — the orchestrator loads each roster connector's
   schemas once by exact name before dispatch and hands every agent those names
   beside the keyword hint, since a keyword search can surface only auth stubs and

@@ -9,6 +9,15 @@ class: principle
 - Resolve the previous-workday start and end once in the user's timezone.
 - Carry a source timestamp and canonical URL or record ID with every candidate.
 - Keep only evidence timestamped inside the resolved half-open window.
+- **Late-night spill belongs to the working day it ends.** Convert every source
+  stamp to the user's timezone first (a tracker can stamp the prior evening in
+  its own zone). User-authored evidence stamped after the window's end but
+  before 04:00 local the next day, and before that day's `start`, counts for
+  the earlier working day: list it labelled `late, after midnight` with its
+  local timestamp, and state the reclassification in Meta (plus the closed
+  day's snapshot during a rollover). Never move evidence another author made.
+  (Strict midnight bounds file a late batch under a gap day, so the closed day
+  reads empty while its page still shows that work pending.)
 - Window empty in every available domain (holiday, PTO) → step back one day at a
   time to the latest day with evidence, never past the prior live page's `date:`;
   name the day used in Meta (a no-work day is not the last worked day).
