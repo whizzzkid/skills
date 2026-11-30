@@ -25,7 +25,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.11.28-070101"
+  version: "2026.11.30-223531"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -144,8 +144,10 @@ it produces is agent-created.
 - **HARD RULE — never bypass hooks, by any mechanism.** `--no-verify` and every env/config disable (`LEFTHOOK=0`,
   `HUSKY=0`, `SKIP=<hook>`, a `core.hooksPath` override) are the same bypass — all forbidden, when committing or pushing.
   One failing gate is a requirement, not an obstacle: satisfy it (e.g. co-stage the file it demands); never disable the
-  suite (every other gate's defects then ship unchecked). Hook failing → stop and ask the user to run the command
-  manually, unless it is a self-healing class below.
+  suite (every other gate's defects then ship unchecked). Hook failing on a cause in reach (a red test or lint) → read
+  it, reproduce, fix (own commit when the cause predates the change), re-run; never skip, delete, or loosen the check.
+  Ask the user only for a blocker out of reach (credentials, a locked agent, a decision they own) — never hand the push
+  back to run in their shell (the same hook runs there).
 - **Never truncate `git commit` output so a hook abort is hidden:** `| tail -N` drops both the hook's `✗`/error block
   and the `[branch sha]` success line. Show full output or append `&& echo OK`, and confirm HEAD advanced
   (`git rev-parse HEAD`); treat an absent `[branch sha]` confirmation as a failed commit, not a display artifact.

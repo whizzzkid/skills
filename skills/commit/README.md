@@ -2,7 +2,7 @@
 
 > Use when creating git commits or pushing code. Enforces conventional commits with emoji, commit signing, and safe push behavior.
 
-**Version:** `2026.11.28-070101`
+**Version:** `2026.11.30-223531`
 
 ## Invocation
 
@@ -18,7 +18,7 @@ flowchart TD
     A[Stage files] --> B[Build commit message<br/>action + scope + emoji + body]
     B --> C[git commit via HEREDOC<br/>signed, no --no-verify]
     C -->|Signing failure| D[Stop: tell user to fix<br/>GPG/SSH agent]
-    C -->|Hook failure| E[Stop: ask user to<br/>run hook manually]
+    C -->|Hook failure| E[Reproduce + fix the cause, re-run;<br/>ask user only if out of reach]
     C -->|Success| F{Mise-managed repo?}
     F -->|Yes| G[mise exec -- git push]
     F -->|No| H[git push]
@@ -48,8 +48,8 @@ flowchart TD
   so an early failure cannot be hidden by later read-only output.
 - **PR Sync runs after every successful push** to a branch with an open PR — title and body are diffed against the post-push state and updated if they have drifted, with human-authored sections (review checkboxes, hand-edited test plans) preserved.
 - **Hooks are never bypassed** — `--no-verify` and every env/config disable (`LEFTHOOK=0`, `HUSKY=0`, `SKIP=`)
-  are the same forbidden bypass; satisfy the failing gate instead. With unowned untracked files in the tree, stage
-  explicit paths, never a directory.
+  are the same forbidden bypass; satisfy the failing gate instead (fix a red test or lint in reach, never hand
+  the push back). With unowned untracked files in the tree, stage explicit paths, never a directory.
 - **Signing is non-negotiable** — `--no-gpg-sign`, `-n`, and `git -c commit.gpgsign=false` are forbidden. For
   signed merges or rewrites, verify the configured key and SSH agent from the exact execution shell before starting.
   If only the login shell exposes both, run there with the verified key through one-shot `git -c`; only a completed

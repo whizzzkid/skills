@@ -28,7 +28,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.11.20-210808"
+  version: "2026.11.30-223531"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -136,6 +136,8 @@ pre-existing failures. >30% scope in overwrite mode → switch to stack mode.
   completion-gate run; a `light` PR review never dispatches it), and list approvers from `reviews` — every approver a
   bot → raise `wk-pr-merge`'s bot-only choice now. (Otherwise the merge gate finds no clearance record and stops
   mid-flow.)
+- **Directive ends in merge → a failing pre-push or CI gate is in-scope work.** Fix it per `wk-commit`'s hook rule,
+  then push. "Predates the PR" sets a separate-commit boundary, never a handoff.
 
 ## Step 7: Run `wk-workflow`
 
