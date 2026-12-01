@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.11.25-230153"
+  version: "2026.12.01-191914"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -48,7 +48,7 @@ metadata:
 # PR Review
 
 Gather context → delegate to [`wk-adversarial-review`](../adversarial-review/README.md) → post encouraging but critical
-inline comments as a pending GitHub review. Requires authenticated `gh`, a GitHub remote, and `wk-adversarial-review`.
+inline comments as a pending GitHub review. Requires authenticated `gh` and a GitHub remote.
 
 **HARD RULE:** All GitHub reads/writes follow [`wk-gh`](../gh/README.md). Invoke it (Skill tool) before drafting any
 review body or comment; footer goes on the body and every inline comment.
@@ -93,7 +93,7 @@ confirms).
 - **Time box:** soft, checked at phase boundaries. Over budget → finish the current phase, post what is proven, list
   uncovered items in the terminal; never silently truncate. Mode and coverage go to the terminal, never the review body.
   - **Important:** the time box never drops a phase-owned dispatch. Over budget → dispatch anyway, report the overrun
-    in the terminal; a skip plus disclosure is still a skip (disclosure is not coverage).
+    in the terminal; a skip plus disclosure is still a skip.
 
 ## Approve Flag
 
@@ -130,7 +130,7 @@ never the flag.
 
 `user_focus` = free text after the last recognized token (quotes optional); empty → none.
 
-- **Extra care, not exclusive scope** — focus never suppresses other findings.
+- **Extra care, not exclusive scope** — never suppresses other findings.
 - Phase 1: split focus into `review_focus` items tagged `source: user`, ranked ahead of author asks; resolve each to
   the files/symbols it names (grep); unmatched → say so in the announce line, never guess.
 - Phase 3: pass `user_focus` verbatim to `wk-adversarial-review` as the priority target; every mode (incl. `light`)
@@ -201,7 +201,8 @@ Fetch, classify stale threads, build the Phase 3/4 exclusion list via
   `(file, line_range, topic)` → prevents dupes. Re-scope bot severity: grep trigger + one hop downstream.
 - **Re-review:** prior comments by the current user exist → close the loop before new issues per
   [references/re-review-follow-up.md](references/re-review-follow-up.md); a modified file proves an attempt, not a fix —
-  grep each "fixed" finding's pattern file- and sibling-wide, and dependents for fix-made contradictions.
+  grep each "fixed" finding's pattern file- and sibling-wide, and dependents for fix-made contradictions. Recheck your
+  applied suggestions as new code (consumers, fit); own their regressions.
 - **Own pending draft** (current user's `state: PENDING` review — an interrupted run or the user's own draft) → fetch
   its body + `/reviews/{id}/comments` now. Footer-marked comments are unverified candidates: re-verify in Phase 3,
   re-anchor from the current-head blob (`line: null`); never exclusion-list or re-review entries (the author never saw

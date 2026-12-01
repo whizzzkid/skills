@@ -22,6 +22,12 @@ Run one mechanical check per finding at the PR head blob (`git show <PR_HEAD>:<f
 - **Fix-induced contradictions:** diff the fix delta for rules, lists, or enums it newly tightens or extends, then grep
   the dependent artifacts (cards, fixtures, docs, tests that restate it) for text it now contradicts. A contradiction
   the fix creates is part of the original finding, not a new one.
+- **Your applied suggestions are new code:** mark every prior suggestion the author applied verbatim, then review its
+  text as unreviewed change — grep every consumer of the text it changed (citations, cross-references, fixtures, test
+  or corpus assertions) for fit, and judge whether the replacement is stronger than what it replaced. A suggestion is
+  checked, when written, only against the finding it fixes, so its regressions surface on re-review or not at all.
+  A regression traced to your wording → say so in the comment ("my earlier wording caused this"), never frame it as
+  the author's mistake.
 - **Renamed paths:** the delta renames files or directories → build an old→new path map from the rename entries
   (`git diff -M --name-status <old_head>..<PR_HEAD>`, `R` rows), hand it to every verifier, and locate each thread's
   subject by content at its new path. A thread's `path` and `line` point at the pre-rename blob, so line matching

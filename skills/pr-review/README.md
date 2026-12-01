@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.11.25-230153`
+**Version:** `2026.12.01-191914`
 
 ## Invocation
 
@@ -125,6 +125,9 @@ flowchart TD
   contradictions the fix itself introduced. A partial fix is answered on the original thread inside the pending
   review, and a deferral with no tracking link stays open. When the fix commits rename files, verifiers get an
   old-to-new path map and match each thread by content at its new path, not by its stale path and line.
+- **The reviewer's own suggestions are re-reviewed too:** a prior suggestion the author applied verbatim is
+  treated as new code — every consumer of the text it changed is checked for fit, and a regression it caused is
+  owned in the comment rather than framed as the author's mistake.
 - **A gateway error is not a failed post:** a 5xx or timeout on review create triggers a pending-review lookup before
   any retry, since the review may already exist.
 - **Size is judged on hand-written lines:** generated files (codegen stubs, lockfiles, snapshots) are counted
