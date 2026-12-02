@@ -2,7 +2,7 @@
 
 > Enforces safe, idiomatic shell conventions in scripts and compound ad-hoc commands.
 
-**Version:** `2026.11.26-171615`
+**Version:** `2026.12.02-230444`
 
 ## Invocation
 
@@ -19,6 +19,8 @@
 - `[[ … ]]` over `[ … ]` in bash.
 - Heredoc for multi-line strings; avoid concatenated `echo` chains.
 - Named constants for magic values at the top of the script.
+- Never give a `readonly` constant a name anything later assigns — an env prefix (`VAR=x cmd`), `local`, `for`, or `read` on a readonly name is a runtime `readonly variable` error that `bash -n` and shellcheck both pass; name the pin distinctly (`TOOL_VERSION="$TOOL_PIN" cmd`) or `export` the constant.
+- A new script must reach the lint gate (its file count rises, or lint the path directly) and run end to end once — a gate globbing fixed directories skips a new root-level file while still reporting clean.
 - One-line comment above each function (scripts with ≥3 functions) — describe what it does and any non-obvious output format.
 - Every variable a `trap` body names is declared at script scope before the first function — checked when the trap is written; a `local` is out of scope at exit, and under `set -u` the trap aborts *after* output printed, turning a correct run into a non-zero exit.
 - No `${VAR:?msg}` guard when an `EXIT` trap is registered — bash 3.2 resets `$?` to 0 on `:?` failure; use an explicit `if [[ -z … ]]; then exit 1; fi`.
@@ -69,4 +71,3 @@
   stderr wording — but the direction is not universal: with `grep -lc` it is BSD that
   manufactures a false count while GNU degrades safely. Never infer which side is at risk
   from the majority; write the form that works on both rather than branching.
-- `set -euo pipefail`, quoted variables, and `local`-scoped function vars are baseline; `[[ ]]` over `[ ]` in bash.

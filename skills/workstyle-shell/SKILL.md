@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.26-171615"
+  version: "2026.12.02-230444"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -54,6 +54,15 @@ Manual: `/wk-workstyle-shell scan` (full working tree) · `/wk-workstyle-shell c
 - **`[[ … ]]`** over `[ … ]` in bash.
 - **Heredoc** for multi-line strings; avoid concatenated `echo` chains.
 - **Named constants** for magic values at the top of the script.
+  - **Never give a `readonly` constant a name anything later assigns.** An env prefix (`VAR=x cmd`), `local VAR`,
+    `for VAR in`, and `read VAR` are all assignments; on a readonly name each is a runtime error (`VAR: readonly
+    variable`) that `bash -n` and shellcheck both pass. Name the pin distinctly (`readonly TOOL_PIN=…`, then
+    `TOOL_VERSION="$TOOL_PIN" cmd`), or `export` the constant itself. (Without `set -e`, `local VAR` fails and the
+    function silently keeps the readonly value.)
+- **A new script must reach the lint gate and run once for real.** Confirm the project's shell-lint run read it (its
+  file count rises, or lint the path directly); a gate that globs fixed directories skips a new root-level file while
+  still reporting clean. Run a new install/bootstrap script end to end once on a clean host (lint and `bash -n` miss
+  runtime-only errors).
 - **`printf '%s'` over `echo` for any captured payload** — `echo` interprets `\r`/`\n`/`\t` and corrupts structured text; prefer a direct pipe.
 - **One-line comment above each function** in scripts with ≥3 functions —
   describe what it does and any non-obvious output format (e.g.
