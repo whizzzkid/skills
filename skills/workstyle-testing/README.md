@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.11.30-225145`
+**Version:** `2026.12.02-235313`
 
 ## Invocation
 
@@ -17,6 +17,8 @@
 - Cover new lines: every non-trivial function/branch added in the diff needs a test (narrow exceptions only).
 - Reuse the package's existing fixture/temp-dir helper before writing one; a helper doc comment that says "not X" is a
   constraint the new code must honor.
+- A helper that fakes `HOME` also unsets the overrides that outrank it (`XDG_*` for XDG-aware tools), loads in every
+  suite that runs the tool, and is backed by one test asserting config lands under the fake `HOME`.
 - Tests assert observable behavior, not internal state or private method calls.
 - Shape/structure assertions never prove a feature works — drive the real path end-to-end against real values instead.
 - Sad-path tests are mandatory for every error-handling branch.
@@ -36,8 +38,6 @@
   the shared project-style-authority probe (Step 0) and routes to this skill
   based on the touched files / change type. This skill is also independently
   model-invocable on adjacent work.
-- Sad-path tests are mandatory for every error branch — a throwing/error-returning
-  function with no matching test is untested error handling.
 - Complements [`wk-testing-skeleton`](../testing-skeleton/README.md): skeleton plans the tests, this skill gates
   the written suite (behavior over implementation, new-path coverage).
 - Prefer `display: none` when screenshot capture must temporarily exclude an

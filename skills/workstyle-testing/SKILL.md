@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.30-225145"
+  version: "2026.12.02-235313"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -72,6 +72,17 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   on CI than locally, that a locally-green fix never exercises.) The
   general form is `wk-workstyle-structure`'s reuse-existing-helper
   rule.
+- **A faked `HOME` isolates nothing the tool resolves from an
+  override first.** A helper that points `HOME` at a temp dir must,
+  at load time, also unset every env var that outranks `HOME` in the
+  tool's path lookup — for XDG-aware tools `XDG_CONFIG_HOME`
+  `XDG_DATA_HOME` `XDG_STATE_HOME` `XDG_CACHE_HOME`
+  `XDG_RUNTIME_DIR`. Load that helper from every suite that runs the
+  tool, not some; add one test asserting the tool's config lands
+  under the fake `HOME`; after the first local run, audit the real
+  config/state dirs for leaked test artifacts. (An absolute override
+  beats `$HOME`, so local runs write into the developer's real dirs
+  while CI, whose runners set none, stays green.)
 - **Tests assert behavior, not implementation.** Avoid tests that
   assert internal state or private method calls. Test the
   observable outcome.
