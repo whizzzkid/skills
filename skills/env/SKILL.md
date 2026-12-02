@@ -22,7 +22,7 @@ group: workflows
 env-vars: []
 metadata:
   author: whizzzkid
-  version: "2026.11.25-003509"
+  version: "2026.12.02-232840"
   model:
     openai: gpt-5.6-luna
     google: gemini-2.5-flash-8b
@@ -167,6 +167,16 @@ would run. Read-only calls skip the classifier → only writes (push, POST, merg
   the call or run it themselves.
 - Remediate the env, never the call: make the hook observe-only (no `updatedInput`), or remove it and deliver env via
   the login-shell profile the Bash tool already initializes from. Never edit settings yourself (Hard Rule 1).
+- **A removed hook that reappears was re-installed — check its install source before removing it again.** The skills
+  installer merges every hook-manifest entry missing from settings and never removes one, so a settings-only removal
+  reverts on the next install:
+
+  ```bash
+  command grep -rln 'updatedInput' "$WK_SKILLS_HOME/scripts/"   # rc 0 = the manifest still ships it
+  ```
+
+  Hit → report the manifest entry as the root cause; the fix is deleting it there plus a retire path in the registrar
+  (remove listed commands from settings). Removing it from settings again only defers the next denial.
 
 ## Step 4: Report and remediate
 

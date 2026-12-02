@@ -3,7 +3,7 @@
 Diagnoses environment variable availability before skill execution and provides
 actionable remediation.
 
-**Version:** `2026.11.25-003509`
+**Version:** `2026.12.02-232840`
 
 ## Purpose
 
@@ -26,6 +26,8 @@ to add to `$HOME/.profile` for vars that are genuinely missing.
   traces to a `PreToolUse` hook emitting `updatedInput`; retry once, then stop, hand off, and remediate the hook
   (observe-only or removed), never the command.
   A sibling call denied because another call in the same response was changed is re-issued alone.
+  A removed hook that reappears was re-installed from the skills hook manifest (the registrar adds, never removes), so
+  the fix is retiring it there, not removing it from settings again.
 - Source `$HOME/.profile` in a read-only subprocess to test resolution.
 - **Probe the login shell before declaring a var unset or asking the user** — `"$SHELL" -lic '[[ -n ${VAR:-} ]]'`,
   exit status only, never printing the value; found → run each consumer through the same wrapper, never export it.

@@ -2,7 +2,7 @@
 
 > Distill field reports and prune skill bloat without overfitting on specific examples.
 
-**Version:** `2026.11.26-165038`
+**Version:** `2026.12.02-232840`
 
 ## Invocation
 
@@ -114,6 +114,9 @@ flowchart TD
   that scan's own rc. A printed "clean" banner is a decoration, never a verdict: a
   multi-path grep returns a single status for the whole set and a read failure **dominates
   a genuine match**, so rc≥2 can mask a hit that still printed.
+- **A fold lands the fix where it is installed.** When a learning's fix is a config, manifest, or installer change, the
+  fold makes that change too — a prose-only distillation of an installer bug leaves the bug installed and it recurs. A
+  change the fold may not make is recorded under the reference's **Not changed** heading and reported as an open action.
 - **Terminal gate** (Step 8) requires all five checks: replacement prerequisites are
   preflighted before active copies are removed, the installer targets the active runtime,
   installed skill and changed-reference bytes match repository source, and a missing reference

@@ -31,7 +31,7 @@ env-vars:
   - EMPLOYER
 metadata:
   author: whizzzkid
-  version: "2026.11.26-165038"
+  version: "2026.12.02-232840"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -142,6 +142,9 @@ report diff.
 - Write reference file per learning; frontmatter per
   [`references/reference-file-template.md`](references/reference-file-template.md). Never link per-learning references
   from SKILL.md.
+- **Land the fix where it is installed.** Learning's fix is a config, manifest, or installer change → make it in this
+  fold; prose alone leaves the bug installed. Out of scope or unauthorized → record the exact pending change under the
+  reference's **Not changed** heading and list it as an open action in the report, never only in the rename.
 - Processed names: `YYYY-MM-DD_<kebab>.learned.md`.
 - **Sync README + docs:** bump sibling `README.md` `Version:` on every version change (unconditional); update narrative,
   Mermaid diagrams, index files when behavior changes; invoke `wk-docs` for cross-skill changes; stage with SKILL.md
