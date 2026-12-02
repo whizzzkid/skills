@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.01-191914`
+**Version:** `2026.12.02-200214`
 
 ## Invocation
 
@@ -142,5 +142,9 @@ flowchart TD
   branch's effective `pull_request` rule (code-owner review required? how many approvals?), CODEOWNERS errors, and
   recent merges' approvers — bot approvals that fill the required count void an ownership gate. Logic that branches
   on a context field is checked against that field's value in a real production run's inputs.
+- **Policy-data changes are judged by effective output:** when a PR edits a rules or policy data file and the repo
+  ships its own resolver or evaluator, Phase 1 runs it on base and head over every touched key, with concrete inputs
+  expanded from each rule's globs and every actor or modifier dimension. Any output that loosens is checked as a
+  claim — a new rule can switch on existing global modifiers that the changed rows never show.
 - **Opaque agent-made identifiers are always flagged:** code-like IDs, batch numbers, or "rule N" references with no
   definition in the repo that reach a human-facing surface get a `suggestion:` asking for a readable name or a legend.

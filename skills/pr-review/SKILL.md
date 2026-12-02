@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.01-191914"
+  version: "2026.12.02-200214"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -91,7 +91,7 @@ confirms).
   - **Local only:** never deploy, push, hit shared/production environments, or load real customer data (a run is
     verification, not a release).
 - **Time box:** soft, checked at phase boundaries. Over budget → finish the current phase, post what is proven, list
-  uncovered items in the terminal; never silently truncate. Mode and coverage go to the terminal, never the review body.
+  uncovered items in the terminal; never silently truncate.
   - **Important:** the time box never drops a phase-owned dispatch. Over budget → dispatch anyway, report the overrun
     in the terminal; a skip plus disclosure is still a skip.
 
@@ -175,6 +175,9 @@ ask for number/URL, then `gh pr checkout`.
   - Tee full test output to a log file, never `tail -1`; rerun a bare FAIL before treating it as real.
   - "Fixed"/"addressed" claims → read the cited file at the PR head; a compare range spanning a base merge carries
     base changes, so a changed-file list never proves a fix.
+- **Rules/policy data + an in-repo resolver → diff effective outputs base vs head, not rows:** every touched key,
+  inputs expanded from each rule's globs, each actor/modifier; a loosened output is a claim to check (a new rule can
+  activate global modifiers).
 - Announce: > "Reviewing PR #N (`{mode}`): *title* — X files, Y commits. Base: `{base}`. Author asks: {k}. Claims:
   {c}. Focus: {user_focus | none}."
 - **Architecture:** run the [`wk-arch-review`](../arch-review/README.md) detector over `gh pr diff <n> --name-only`.
@@ -230,7 +233,7 @@ comments from un-run reasoning.
   Unverified, or ask.
 
 - **Concurrency/lock findings need real separate connections.** A single-connection spec (transactional fixtures, one
-  snapshot) cannot observe cross-transaction locking, so it is never a faithful harness for a deadlock or race claim.
+  snapshot) is never a faithful harness for a deadlock or race claim.
   Build the winner/losers (or stale-snapshot) harness per
   [`references/concurrency-lock-harness.md`](references/concurrency-lock-harness.md); compare against a mutant (lock
   variant, or the change reverted) — identical results mean the probe cannot see the effect.
@@ -261,7 +264,7 @@ approve gate, re-map each verifier-assigned `concern` against them — not corre
 ## Phase 4: Review comments
 
 No comment cap — surface every actionable finding. Inline: bugs, suggestions, genuine intent/behavior questions; never
-narration, generic praise, or bot agreements (in the body either). Default approve-with-concerns; never "blocker" in
+narration, generic praise, or bot agreements. Default approve-with-concerns; never "blocker" in
 author-facing text — use "concern"/"limitation". One to two sentences.
 
 - Severity: **`concern:`** critical/security/data-loss (sparingly); **`suggestion:`** style/naming/refactoring
@@ -288,7 +291,7 @@ author-facing text — use "concern"/"limitation". One to two sentences.
   open`. `source: user` items → terminal only, per [Focus Argument](#focus-argument).
 
 Present a numbered summary (`1. [concern] src/auth.ts:42 — description`), then go straight to Phase 5 in the same turn —
-never ask "post as pending review?" — the user decides at submit time (pending bar a passing approve gate). Own
+never ask "post as pending review?". Own
 pending draft found in Phase 2 → the summary ends "Posting deletes and recreates your pending draft
 ({k} of your comments carried verbatim)" — or "Reusing your pending draft unchanged" on the no-delta path — a
 disclosure, never a question.
@@ -320,7 +323,7 @@ live comments). POST denied after the DELETE landed → report the payload path 
 **HARD RULE — the POST is its own single Bash call.** Footer build, payload (Write tool), footer gate, and `open` each
 run as separate calls; never chain them with the `gh api ... --method POST`. Denied with `a hook changed this call's
 input` → retry the identical POST once ([`wk-env`](../env/README.md) Step 3.6); denied again → stop, report the payload
-path, ask the user to re-authorize or post it. Never a third attempt. 5xx → list pending reviews before any
+path, ask the user to re-authorize or post it. 5xx → list pending reviews before any
 retry.
 
 **HARD RULE — distinct findings anchor at their own line** — own comment on the subject's diff line, never buried in a
@@ -328,7 +331,7 @@ reply on an adjacent thread. Replies only continue the *same* finding.
 
 **HARD RULE — the body is the verdict line plus the `wk-gh` footer, with or without concerns.** Verdict: `LGTM 🚀`
 (clean), `LGTM, one minor nit` / `LGTM, two minor questions`, or `Approving with concerns`. Inline comments carry the
-substance; GitHub shows them under the review. Ban praise-adjective openers.
+substance. Ban praise-adjective openers.
 
 - Never in the body: a `— <risk>` suffix, thread pointers, praise or "the rest looks right", process meta-commentary
   (review depth, what was checked), bot/duplicate-thread bookkeeping, restated inline findings, diff narration.
