@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.11.24-194715`
+**Version:** `2026.12.02-200453`
 
 ## Invocation
 
@@ -103,5 +103,8 @@ flowchart TD
 - **Stack metadata is not a gate SHA:** use `gh stack view --json` for topology
   and membership, then resolve each pull request's live `headRefOid` with
   `gh pr view` before CI or merge gating.
+- **Retries test `gh` itself, not a filter:** a retry loop captures `gh` output alone, retries until both the exit
+  code and a non-empty result succeed (backing off at least 15s), and filters afterwards — a piped `grep -v` succeeds
+  on error text and ends the loop on a failure.
 - **Model-invocable only:** This skill is a guard rail, not a user command — it fires silently alongside any other
   skill that uses `gh`.

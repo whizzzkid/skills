@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.11.24-194715"
+  version: "2026.12.02-200453"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -181,6 +181,23 @@ gh api "repos/{owner}/{repo}/rules/branches/{branch}" \
   --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]'
 gh api "repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks" --jq '.contexts'  # 404 = no classic rule
 ```
+
+## Retrying transient API failures
+
+- **Gate the retry on `gh`'s own status and non-empty output, never a downstream filter's.** Capture first, filter
+  after (a pipeline's status is its last stage — `grep -v` succeeds on error text, so a failure reads as success):
+
+  ```bash
+  for attempt in 1 2 3 4; do
+    out=$(gh api "$endpoint" 2>/dev/null) && [[ -n "$out" ]] && break
+    sleep $((attempt * 15))
+  done
+  [[ -n "$out" ]] || { echo "gh failed after retries" >&2; exit 1; }
+  printf '%s\n' "$out" | command grep -v hint
+  ```
+
+- Back off ≥15s between attempts (transient TLS/dial timeouts cluster). Writes never retry blindly — re-query server
+  state first, per [`references/github-api-surfaces.md`](references/github-api-surfaces.md).
 
 ## Canonical download path
 
