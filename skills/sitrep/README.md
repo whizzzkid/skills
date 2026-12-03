@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.03-184235`
+**Version:** `2026.12.03-184456`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -59,7 +59,8 @@ reported afterwards in the response.
 - **Needs attention now** — the first middle-column section is a checklist of
   review drafts created this run, older pending drafts (on your own PRs and on
   PRs awaiting your review), and items blocking someone else or due today. It
-  is rebuilt live every run, and each item appears only there.
+  is rebuilt live every run, each item appears only there, and every
+  blocking-others item is re-read live just before writing.
 - **Noise prevented at the source** — gathering agents return only work
   waiting on you: no handled, not-yours, stale (21+ days idle) or lapsed
   items, FYI in a separate short list, unreadable content as a count, one item

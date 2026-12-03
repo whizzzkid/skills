@@ -20,7 +20,9 @@ Title: `**🚨 Needs attention now**`. Groups, in this order, each led by one `s
 3. **Blocking others / due today** — items where a named person waits on the user to unblock them (merge owner,
    requested approval, a question they cannot proceed without), plus anything with a hard deadline today or already
    passed that is still owed (an unsubmitted scorecard, a form). Move each such item here from its source section;
-   never copy it.
+   never copy it. Just before writing, re-read each item's live state in main (PR review/merge state, thread reply)
+   and drop any already satisfied: agents report state as of their own query, minutes before compile, and this
+   group is the most time-sensitive on the page.
 
 - **Live, never carried.** Rebuild groups 1–2 every run from the Stage 2 GraphQL draft sweep (candidates: the user's
   open PRs plus every review-requested PR). A carried draft line may already be submitted or orphaned.

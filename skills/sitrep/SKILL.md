@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.03-184235"
+  version: "2026.12.03-184456"
   model:
     openai: gpt-5.6-terra
 ---
@@ -201,7 +201,8 @@ toplevel may be a parent repo, so never assume they are equal. Recipes:
   - **HARD RULE — Needs attention now.** The first col2 section (above ASAP), `**🚨 Needs attention now**`, is an
     open-checkbox list in three groups: review drafts created this run (Stage 7), pending review drafts (own PRs /
     awaiting review, live from the Stage 2 GraphQL sweep, never carried), and items blocking others or due today
-    (moved here, not copied). Empty group → info line saying none, with the count checked. Layout and write-back:
+    (moved here, not copied; re-read each one's live state in main just before writing, never from agent output — a
+    gather-start snapshot). Empty group → info line saying none, with the count checked. Layout and write-back:
     [`references/needs-attention.md`](references/needs-attention.md).
   - **Generate spans; never hand-type them.** Emit item spans from an inline generator over the compiled item list
     (e.g. a `jq` filter on stdin — no script file, per the write-scope HARD RULE): sequential `data-t`, canonical
