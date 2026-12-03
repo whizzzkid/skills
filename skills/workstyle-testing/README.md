@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.12.03-203933`
+**Version:** `2026.12.03-222703`
 
 ## Invocation
 
@@ -31,7 +31,9 @@
   check step in a bounded rendezvous so the race window actually opens.
 - Every blocking wait in a test (FIFO/socket read, child `wait`, lock acquire) runs under a hard timeout — a portable
   `perl -e 'alarm N; exec @ARGV'` wrapper, since stock macOS lacks GNU `timeout` — with a fresh pipe per case and
-  background writers killed and reaped in teardown, so a hang fails instead of stalling the suite.
+  background writers killed and reaped in teardown, so a hang fails instead of stalling the suite. A bounded blocking
+  command never runs under an EOF-waiting capture (bats `run`, `$(...)`): the alarm kills only the exec'd process, so
+  output goes to a file and still-blocked readers are freed in the test.
 
 ## Noteworthy
 

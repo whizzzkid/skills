@@ -21,6 +21,8 @@ class: principle
   blocks forever. The `alarm` wrapper bounded it to rc 142 on every trial, and `alarm` survives `exec`.
 - The reporter's inferred cause (a stray writer from an earlier killed run on the same path) did not reproduce in
   isolation and stays unverified; the remedy holds for either cause.
+- Correction (later learning): the alarm alone is not a sufficient bound under an EOF-waiting capture (bats `run`,
+  `$(...)`) — see `2026-12-03_bats-run-grandchild-hang.md`.
 - GNU `timeout` is not part of stock macOS (where present it comes from a package manager), so it cannot be the
   portable bound.
 

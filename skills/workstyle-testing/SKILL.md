@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.03-203933"
+  version: "2026.12.03-222703"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -125,9 +125,19 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
     `perl -e 'alarm N; exec @ARGV' <cmd>` (rc 142 on expiry; works
     on stock macOS and Linux — GNU `timeout` is absent from stock
     macOS).
+  - The alarm kills only the exec'd process, never its
+    descendants. Never run a bounded blocking command under a
+    capture that waits for EOF (bats `run`, `$(...)`): redirect to
+    a file (`rc=0; cmd >"$out" 2>&1 || rc=$?`), then free any
+    still-blocked reader by opening the FIFO for writing under a
+    short alarm. (A descendant blocked on the FIFO inherited the
+    capture pipe and holds it open, so the capture — and bats at
+    exit — waits forever after the alarm fired.)
   - Give each IPC case its own fresh pipe path; record every
     background writer's pid, then `kill` and `wait` it in teardown.
-  - Run ad-hoc suite invocations under a time limit too.
+  - Run ad-hoc suite invocations under a time limit too. Before
+    rerunning a suite that timed out, kill its leftover processes.
+    (Orphans from the hung run contaminate repro counts.)
   - (A FIFO open blocks until a peer opens the other end: a
     one-shot writer serves only the reader whose open overlapped
     it, so a later reader on the same path blocks forever.)
