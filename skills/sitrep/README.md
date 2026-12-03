@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.03-202421`
+**Version:** `2026.12.03-235300`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -19,8 +19,9 @@ no per-day live directories, and dated snapshots at close.
   your review in a locally-cloned `$GITC_ROOT/$EMPLOYER/<repo>`. Those reviews are
   left as unsubmitted drafts, so every run re-sweeps your own `PENDING` reviews
   org-wide and re-surfaces them until you submit or discard them. Reviews run in
-  `light` mode, skip PRs already merged, closed or approved (re-checked before
-  dispatch and again at publish), and each posted draft is opened for you; drafts
+  `light` mode, skip PRs already merged, closed or approved (re-read live in the
+  main context before dispatch and again at publish, never from the gather
+  snapshot), and each posted draft is opened for you; drafts
   on merged or closed PRs are never listed. Because the reviews finish after the
   page is committed, `start` then writes each new draft back into the page as an
   open item, re-verifies the render, and commits and pushes again.
@@ -134,7 +135,8 @@ reported afterwards in the response.
 - **Missed-close checklist** — a rollover counts the user-ticked spans first and asserts the snapshot keeps them all
   before marking the prior day closed.
 - **Ticked-span cross-check** — every close re-queries the owning system for each user-ticked span; one still in
-  draft keeps its tick but gets a mismatch note in the snapshot and the next page, never a silent re-open.
+  draft keeps its tick but gets a mismatch note in the snapshot and the next page, never a silent re-open. A ticked
+  review launch whose draft sits on a merged or closed PR gets the same note, never a clean completion.
 - **Connector migration** — when a gap connector's domain is covered by another
   available connector, the report also offers "migrate roster"; on user
   confirmation the skill's roster, ToolSearch hint, allowed-tools, and

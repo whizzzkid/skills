@@ -15,6 +15,8 @@ dispatches read-only-gathering subagents that each drive one review.
   drift from the compiled report; re-checking each candidate's state (below) is not a re-query.
 - **Skip settled PRs.** Re-check each candidate's live `state` and `reviewDecision` right before dispatch; merged,
   closed or `APPROVED` → no review, no worktree. A review there is wasted work.
+  - Read it fresh in main (`gh pr view <n> --json state,reviewDecision`), never from the gather bucket: a gather-time
+    "CI pending" can be a self-merged PR by dispatch, and its draft becomes an orphan on a merged PR.
 - **Repo allowlist required.** Filter candidates to repos in the project's
   config `review_repos` allowlist before dispatching any subagent — scope to
   repos the user actively works in, not every repo cloned locally.

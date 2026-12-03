@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.03-202421"
+  version: "2026.12.03-235300"
   model:
     openai: gpt-5.6-terra
 ---
@@ -253,10 +253,11 @@ it equals its git toplevel (may be a parent repo). Recipes:
 
 - **Stage 7 — Auto-launch PR reviews.** One review worktree per PR awaiting review (plain `git fetch` + `git worktree
   add --detach`, never a user alias), rendered as done `⚙️ Auto-Action` replacing the section's placeholder line in
-  place (never appended beside it). Pending draft only — never submit/approve/request changes. Re-check live state
-  right before dispatch and again before publishing: merged, closed or approved → no review, no listed draft. Run
-  `/wk-pr-review` in **light** mode; the orchestrator `open`s each posted draft's review URL. Reserve slots for nested
-  workers. **Important: write drafts back** — patch each posted draft into Needs attention now as an open item, re-run
+  place (never appended beside it). Pending draft only — never submit/approve/request changes. **Important: re-read
+  live state in main, never from the gather snapshot** — `gh pr view <n> --json state,reviewDecision` right before
+  dispatch and again before writing its draft back: merged, closed or approved → no review, no listed draft (reviews
+  run hours after gather). Run `/wk-pr-review` in **light** mode; the orchestrator `open`s each posted draft's review
+  URL. Reserve slots for nested workers. **Important: write drafts back** — patch each posted draft into Needs attention now as an open item, re-run
   the Stage 5 gate, commit and push again (the page was committed before reviews ran; a done ⚙️ launch line hides the
   unsubmitted draft). Mechanics:
   [`references/auto-review.md`](references/auto-review.md). Then invoke `wk-learn sitrep` (own response, per end
@@ -280,7 +281,8 @@ it equals its git toplevel (may be a parent repo). Recipes:
   Slack replied); ambiguous → pending; drop items with no link.
   - **Cross-validate ticked spans too.** Re-query each `data-done="true"` span's owning system; still non-terminal
     (draft, unsubmitted) → keep the tick in the snapshot, add a one-line mismatch note there and in the next page's
-    notes; never re-open it unprompted (the tick is user intent; the source is evidence).
+    notes; never re-open it unprompted (the tick is user intent; the source is evidence). A ticked review launch whose
+    draft sits on a merged or closed PR is an orphan → same mismatch note, never a clean completion.
 - **Stage 4 — Write snapshot.md.** Historical only; existing → merge, don't overwrite. Authorship: the user's only when
   `gh pr view --json author` confirms author/co-author/primary approver; enumerate via `gh search prs --author @me`.
   Template: [`references/snapshot-template.md`](references/snapshot-template.md). Append QPR-worthy items to
