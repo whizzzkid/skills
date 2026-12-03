@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.02-235313"
+  version: "2026.12.03-203933"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -118,6 +118,19 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   checked), so without serialization every thread passes the check
   before any acts; keep N × timeout under any lock wait. (A start
   barrier aligns thread start, not arrival at the critical window.)
+- **Bound every blocking wait in a test.** A FIFO or socket read,
+  a child `wait`, or a lock acquire with no deadline turns a hang
+  into a stalled suite, never a failure — locally and in CI.
+  - Wrap each blocking call in a hard timeout:
+    `perl -e 'alarm N; exec @ARGV' <cmd>` (rc 142 on expiry; works
+    on stock macOS and Linux — GNU `timeout` is absent from stock
+    macOS).
+  - Give each IPC case its own fresh pipe path; record every
+    background writer's pid, then `kill` and `wait` it in teardown.
+  - Run ad-hoc suite invocations under a time limit too.
+  - (A FIFO open blocks until a peer opens the other end: a
+    one-shot writer serves only the reader whose open overlapped
+    it, so a later reader on the same path blocks forever.)
 - **Prove screenshot exclusion with decoded pixels.** Compare decoded pixels
   against a manually excluded baseline and include a negative control where the
   UI remains visible. Never use encoded image bytes or computed ancestor
