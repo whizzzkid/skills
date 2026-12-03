@@ -35,8 +35,8 @@ Stage 7 runs after the page is committed, so its drafts reach the page only thro
 
 1. After every review returns and its live state is re-checked, take the posted drafts that are still `PENDING` on
    an open PR.
-2. Patch group 1 in place: replace its placeholder info line with one open checkbox item per draft (generator rules
-   from `SKILL.md` Stage 4). Keep the ⚙️ Auto-Actions launch line done; the draft line is the open work.
+2. Patch group 1 in place: replace its placeholder info line with one open checkbox item per draft, emitted by
+   the `SKILL.md` Stage 4 generator itself (named fields), never a one-off patch helper. Keep the ⚙️ Auto-Actions launch line done; the draft line is the open work.
 3. Re-run the Stage 5 render gate, then commit and push (`chore(sitrep): 📝 add auto-review drafts $TODAY`; push
    only when `PUSH_ALLOWED=1`).
 4. No draft posted → replace the placeholder with an info line naming why (none awaiting, all settled, no clone).

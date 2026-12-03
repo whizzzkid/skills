@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.01-182943"
+  version: "2026.12.03-184235"
   model:
     openai: gpt-5.6-terra
 ---
@@ -206,8 +206,10 @@ toplevel may be a parent repo, so never assume they are equal. Recipes:
   - **Generate spans; never hand-type them.** Emit item spans from an inline generator over the compiled item list
     (e.g. a `jq` filter on stdin — no script file, per the write-scope HARD RULE): sequential `data-t`, canonical
     handler and copy-block markup verbatim, `#` → `\#`, every `<`/`>` in item text → braces or a dash; assert no span
-    text holds `<` outside canonical markup before writing. Same for `end` Stage 5 (hand-typed handlers and IDs drift;
-    a literal `<word>` parses as a tag and nests every column inside the first).
+    text holds `<` outside canonical markup before writing. Same for `end` Stage 5 and every post-commit patch (Stage 7
+    write-back): reuse this one generator with named fields, never a second helper (hand-typed handlers and IDs drift;
+    a positional helper put item text in `data-done`; a literal `<word>` parses as a tag and nests every column inside
+    the first).
     - **Line checks strip the final newline first.** Build the page in a variable, run every assertion, write only on
       all-pass; split into lines after removing the trailing newline (its empty tail reads as a blank line and aborts
       a valid page).
@@ -242,7 +244,8 @@ toplevel may be a parent repo, so never assume they are equal. Recipes:
   - **Geometry:** exactly 3 non-empty `.sitrep-row > .sitrep-col` (direct children), zero `.sitrep-col .sitrep-col`,
     and distinct, strictly increasing `getBoundingClientRect().left` across the three.
   - **Containment, not presence:** every `.st-copy-block`/`.st-item` inside a column (scoped count = global count).
-  - **Checkboxes:** zero `.st-item:not(.st-info)` without an `.st-cb`.
+  - **Checkboxes:** zero `.st-item:not(.st-info)` without an `.st-cb`; every `.st-cb` `data-done` is exactly `true` or
+    `false` (structure checks pass a span whose attribute holds item text).
   - **Text:** `document.body.innerText` holds no literal `&lt;`, `&gt;`, or `&amp;` (entities render undecoded).
   - **Screenshot:** `browser_take_screenshot` and confirm three side-by-side columns.
   - `false` → fix the markup per `wk-silverbullet` Step 6. Never reshape content to pass a clause; a clause that
