@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.11.28-055357`
+**Version:** `2026.12.03-234001`
 
 ## Invocation
 
@@ -70,6 +70,8 @@ flowchart TD
   `.review-playground/` are downgraded from `blocker` to `question`. Every local run is scoped to the changed examples
   (never a suite or whole spec directory) — CI owns full-suite regressions, and mutation cycles inherit that scoping.
   Every mutant is restored from a pre-mutation playground copy and `cmp`-checked, never through VCS.
+  A guard test (golden, snapshot, drift check) that kills a mutant is re-run after obeying its own failure message; a
+  green without the guarded step (version bump, migration) is a bypass blocker.
   The playground step owns the runtime matrix, mutation testing, the standalone upstream-source harness, specialized
   producer/consumer / cluster / interface-contract / allowlist checks, and read-based analysis for
   doc/prose/compression diffs (gate-survival-by-substance, count cross-checks, relocation portability). Privilege

@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.03-204118"
+  version: "2026.12.03-234001"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -146,6 +146,8 @@ ask for number/URL, then `gh pr checkout`.
     Take the runner from the repo's test entrypoint (Makefile, CI step, package script); a wrong-runner failure is
     not that run. Check counts at the head commit over every test file in the claimed scope (a partial run's
     shortfall is not Refuted).
+  - Guard claims ("cannot drift", "forces a bump", "no update flag") → replay the guard-test bypass probe in
+    [`wk-adversarial-review`](../adversarial-review/README.md) Step 5 (every mode); a bypass → Refuted.
   - Cited figures (counts, timestamps, CI windows, "fails in env X not Y") → re-derive from primary data (CI API,
     logs), rerun the author's experiment; most figures checking out never confirms the rest. Pair log events
     by matching the result line's pattern, never the next physical line (payloads span lines).

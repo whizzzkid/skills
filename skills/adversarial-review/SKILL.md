@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.11.28-055357"
+  version: "2026.12.03-234001"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -180,6 +180,9 @@ a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff
   is by construction among the changed examples.
   - Matcher/filter comparing field X → confirm the test fixtures set X to a production-realistic non-zero value; a
     helper's zero default lets a `spec.X == f.X` mutant survive (empty equals empty). Report the fixture gap.
+  - Guard test (golden, snapshot, drift/regen check) killing a mutant → obey its failure message literally (paste its
+    printed output, run its named regen, edit only the expected side), re-run; green without the guarded step (version
+    bump, migration) → bypass `blocker`. (A consistency check proves agreement, never that the transition happened.)
 - **HARD RULE — restore every mutant from a pre-mutation copy, never through VCS.** Copy the file into
   `.review-playground/` before mutating; restore on the host from that copy and `cmp` it before the next cycle. (VCS
   restore assumes a clean tree and a reachable git dir: on the host it discards uncommitted work; in a container a
