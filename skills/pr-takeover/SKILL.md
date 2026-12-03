@@ -28,7 +28,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.11.30-223531"
+  version: "2026.12.03-234629"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -151,6 +151,11 @@ posts comments only (never approve), retro with `wk-learn pr-takeover`.
 
 **Stack:** `gh pr create --draft --base "$HEAD_BRANCH"` with stacked-on reference;
 update original PR to note continuation.
+
+- **New PR replaces the original** (revive recovery, fresh superseding PR) → `Closes #<original>` on its own line
+  under `## Meta`. A "supersedes #N" mention only links. The keyword closes PRs too, but only on merge into the
+  default branch; other base → close the original after merge (`wk-pr-merge`). A stacked PR builds on the original,
+  so it gets no closing line.
 
 ## Step 9: Self-Review
 

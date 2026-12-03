@@ -3,7 +3,7 @@
 Take over a pull request being worked on by someone else and drive it to
 completion using the full [`wk-workflow`](../workflow/README.md).
 
-**Version:** `2026.11.30-223531`
+**Version:** `2026.12.03-234629`
 
 ## Purpose
 
@@ -42,7 +42,8 @@ original PR's line-count diff.
    gates: adversarial review right after local validation, plus a bot-only-approval check; a failing pre-push or CI
    gate is in-scope work, fixed in its own commit, never handed back
 7. **[`wk-workflow`](../workflow/README.md)** — full workflow (plan → implement → test → review → PR → retro)
-8. **PR update / creation** — update existing PR or create stacked PR
+8. **PR update / creation** — update existing PR or create stacked PR; a new PR replacing the original carries
+   `Closes #<original>` under `## Meta` (closes it on merge into the default branch)
 9. **Self-review** — inline comments; no self-approval
 10. **Handoff comment** — summary posted to the PR via [`wk-gh`](../gh/README.md) + [`wk-tone`](../tone/README.md) (canonical comment footer)
 

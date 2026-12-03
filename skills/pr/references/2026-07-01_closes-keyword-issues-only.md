@@ -13,3 +13,6 @@ issues, so nothing closed.
 
 **Where:** wk-pr Step 2 body composition ("PR-close keywords close issues, not
 PRs").
+
+**Superseded (2026-12-03):** wrong. `Closes #N` auto-closes PRs too on merge into the default branch (a
+`ClosedEvent.closer` of the merged PR proves it); see `superseded-closed-prs.md` → Evidence.
