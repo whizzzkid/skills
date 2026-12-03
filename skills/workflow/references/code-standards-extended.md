@@ -4,6 +4,9 @@ Lower-frequency, mechanical code standards relocated from `SKILL.md` Phase 2 to
 keep the body under its size ceiling. Apply each with the same authority as the
 inline standards; relocation does not lower their priority.
 
+- **Version pins:** exact only — no `latest`/`^`/`~`. Official-action semver majors permitted. One pin file per tool,
+  read by every installer, asserted after install.
+- **Regexes:** named capture groups: `(?<year>\d{4})`.
 - **Layer responsibility:** side effects in entrypoint layers only. **Two-sided flow survey:** survey caller +
   callee before designing gates. **Identifier composition:** classify sources by semantic domain before combining
   into keys.

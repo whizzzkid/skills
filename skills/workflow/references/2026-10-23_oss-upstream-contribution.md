@@ -46,7 +46,8 @@ local validation).
 
 ## Docs and website
 
-- Update README, `docs/`, website/docs-site source, CLI help, examples, changelog the change affects.
+- Update README, `docs/`, website/docs-site source (`website/`, `site/`, `docs-site/`, mkdocs/Docusaurus/Hugo config),
+  CLI help/man pages, examples, changelog the change affects.
 - Build the site locally with its documented command; "website: N/A" only after confirming no site source covers it.
 - Never bootstrap a new docs layout in someone else's project.
 
