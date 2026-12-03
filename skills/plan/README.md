@@ -2,7 +2,7 @@
 
 > Use when planning any non-trivial task — grills for ambiguities, researches the codebase in parallel, validates from multiple personas, and produces an explicitly-numbered, agent-parallelizable plan ready for [wk-workflow](../workflow/README.md) execution.
 
-**Version:** `2026.11.28-060721`
+**Version:** `2026.12.03-233409`
 
 ## Invocation
 
@@ -26,7 +26,7 @@ flowchart TD
     G -- scope conflict --> C
     G -- missing step --> S
     G -- out of scope --> S
-    S[Step 2.5: Simplest-viable scope gate<br/>drop unrequested mechanism · generality · hardening · breadth] --> H
+    S[Step 2.5: Simplest-viable scope gate<br/>drop unrequested mechanism · generality · hardening · breadth<br/>one-off task → runbook, not code] --> H
     H[Step 3: Draft plan with probes<br/>prefactor · intra-file · spec · capability · docs · tool parity · producer] --> I[Step 4: Validate<br/>requirements · agent-readiness · parallelism · commits · probes]
     I --> J{Flags raised?}
     J -- yes --> H
@@ -77,6 +77,9 @@ Run these probes during research and validation:
 - **Rule-set doc sync probe** — sync authoring guides that enumerate rule counts.
 - **Tool-swap flag-parity probe** — verify replacement tool defaults and flags.
 - **Producer-audit probe** — audit upstream producers before switching from named-file lookup to directory scan.
+- **Frequency probe** — ask how often a task runs before planning new code for it; a once-or-twice task on machines
+  the user controls gets copy-paste runbook steps (back up, verify, then delete), and automation is planned only for
+  tasks that repeat, run unattended, or are error-prone enough to need a test.
 - **Secret-ownership probe** — establish each runtime secret's provisioning
   owner and mode before assigning infrastructure or cross-repository work, and
   name the platform's current secret-management surface (or ask) before quoting
@@ -92,7 +95,7 @@ Run these probes during research and validation:
 - **Claimed savings are measured first:** when acceptance criteria promise fewer requests or lower latency, the plan models the request sequence before and after and measures the baseline; a contradicting model goes to the user before any fix is drafted.
 - **Fail-closed steps quote observed traffic:** before planning a step that rejects on a missing input, the plan quotes that condition's real-world rate from its existing metric or log — a spec-mandatory input that rarely arrives turns the step into a lockout.
 - **Parallelism default:** Steps that don't share a write target and don't have a data dependency go in the same parallel phase. Sequential ordering must be justified.
-- **Mandatory 8 elements:** Every plan must include implementation steps, commit boundaries, docs updates, testing, one adversarial review at the completion gate, PR offer, CI fix loop, and session retro — the plan is invalid without all 8. A 9th element fires conditionally: when a ticket key is in scope, Jira lifecycle transitions appear as named numbered steps (each `[AGENT-READY]` with an auto-mode-may-block caveat), not invisible side-effects.
+- **Mandatory elements:** Every plan must include implementation steps, commit boundaries, docs updates, testing, one adversarial review at the completion gate, PR offer, CI fix loop, and session retro — the plan is invalid without all 8. Two more fire conditionally: element 9, a [`wk-arch-review`](../arch-review/README.md) step at draft-complete when the plan authors or modifies an arch-bearing artifact (spec, ADR, RFC, design doc); element 10, when a ticket key is in scope, Jira lifecycle transitions as named numbered steps (each `[AGENT-READY]` with an auto-mode-may-block caveat), not invisible side-effects.
 - **Progressive disclosure:** SKILL.md stays under 500 lines; detailed probes are compressed into gates and validation checklist.
 - **Multi-persona pass:** The plan is validated from Implementor, Reviewer, Security, Ops, and Product perspectives. Every concern is either addressed by a step or explicitly excluded with a rationale.
 - **[wk-workflow](../workflow/README.md) integration:** Phase 1 calls `Skill(wk-plan)` instead of inline planning. An approved plan from this session short-circuits the workflow's own planning step.

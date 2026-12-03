@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.28-060721"
+  version: "2026.12.03-233409"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -104,6 +104,10 @@ transport, caching, retry chain the task didn't mention); **unrequested generali
 asked; Rule of Three); **unrequested hardening/breadth** (guards for out-of-scope inputs; systems outside target).
 Surviving → one-line rationale; otherwise drop; uncertain → `[HUMAN-IN-LOOP]` with simplest alternative.
 
+- **Frequency probe — runbook before code.** Before planning a new command, script, or tests, establish how often the
+  task runs. Once or twice, on machines the user controls → plan copy-paste steps with safety checks (back up → verify
+  → delete), no new code. Automate only when it repeats, runs unattended, or manual steps are error-prone enough to
+  warrant a test. (A sibling command makes extending it easy, not warranted; a one-off never repays new code's upkeep.)
 - **Secret-ownership probe:** separate consumption from provisioning. Manual → operational prerequisite. Unknown →
   `[HUMAN-IN-LOOP]`. Name the platform's current secret-management surface before quoting a set-secret command; a
   CLI copied from a generator doc or README is unverified until checked against current practice — unconfirmed →
@@ -146,9 +150,9 @@ Check before presenting; flag every failure inline (`⚠️ MISSING: …`) and r
 - Every `[AGENT-READY]` has concrete instructions; every `[HUMAN-IN-LOOP]` names the decision.
 - No unjustified sequential ordering; parallel budget = max phase width; every phase boundary has a commit.
 - All 10 mandatory elements present. Arch artifact → element 9 present. Ticket → Jira lifecycle steps present.
-- Jira pre-flight, user artifacts, prefactor, duplication, rule-set sync, tool/producer swap, secret-ownership probes
-  each ran when applicable. Self-generated findings: fold immediately as mandatory corrections; re-present only when
-  scope/phasing/PR count changes.
+- Jira pre-flight, user artifacts, prefactor, duplication, rule-set sync, tool/producer swap, frequency,
+  secret-ownership probes each ran when applicable. Self-generated findings: fold immediately as mandatory
+  corrections; re-present only when scope/phasing/PR count changes.
 
 ## Step 5: Present and Wait for Approval
 
