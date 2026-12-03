@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.03-201856"
+  version: "2026.12.03-204118"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -149,6 +149,9 @@ ask for number/URL, then `gh pr checkout`.
   - Cited figures (counts, timestamps, CI windows, "fails in env X not Y") → re-derive from primary data (CI API,
     logs), rerun the author's experiment; most figures checking out never confirms the rest. Pair log events
     by matching the result line's pattern, never the next physical line (payloads span lines).
+  - Repo tool cannot run, so a hash/checksum/count is recomputed by a script → first read the tool's every
+    normalization step (split, trim, line endings, excluded keys); a mismatch stays Unverified, never Refuted, until
+    the script matches the tool's logic.
   - Env-dependent claims ("fails locally", "CI-only") → replay under `env -i HOME="$HOME" PATH="$PATH"`, then add
     each gating var singly to attribute every difference (an inherited shell env makes a "local" replay CI-like).
   - Related PRs called pending or "lands first" → check merge state; merged → re-check the follow-up steps it

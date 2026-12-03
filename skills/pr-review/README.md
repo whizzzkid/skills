@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.03-201856`
+**Version:** `2026.12.03-204118`
 
 ## Invocation
 
@@ -142,6 +142,9 @@ flowchart TD
   branch's effective `pull_request` rule (code-owner review required? how many approvals?), CODEOWNERS errors, and
   recent merges' approvers — bot approvals that fill the required count void an ownership gate. Logic that branches
   on a context field is checked against that field's value in a real production run's inputs.
+- **A reimplemented replay cannot refute a claim on its own:** when the repo's tool cannot run and a hash, checksum,
+  or count is recomputed by a script, every normalization step the tool applies (split, trim, line endings, excluded
+  keys) is read first, and a mismatch stays Unverified until the script matches the tool's logic.
 - **Policy-data changes are judged by effective output:** when a PR edits a rules or policy data file and the repo
   ships its own resolver or evaluator, Phase 1 runs it on base and head over every touched key, with concrete inputs
   expanded from each rule's globs and every actor or modifier dimension. Any output that loosens is checked as a
