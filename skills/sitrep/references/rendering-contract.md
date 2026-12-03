@@ -70,6 +70,31 @@ after 7 days pending. Format due dates as `**📅 YYYY-MM-DD**`.
 - **Exactly one leading urgency glyph.** On carry-over, strip every leading `🔴`/`🟡`/`🟢` before prefixing the
   recomputed one (re-prefixing a carried line stacks glyphs run over run).
 
+## Patching an existing page
+
+Relocated from `SKILL.md` Stage 4 to hold the body under its size ceiling. Each rule's headline and every pre-write
+assertion stay inline; this section carries the full recipe and the failure each step prevents.
+
+- **Mostly carry-over → transform the prior page, don't regenerate.** Edit it in place keyed by `data-t` (drop,
+  replace, append, insert; new spans from the generator), then renumber from `t1` and assert uniqueness. Carried
+  handler bytes must equal the canonical recipe, else regenerate that span (a drifted page propagates its drift).
+  - **Resolve every target index before the first edit.** Build an `{old data-t: line index}` map up front, set
+    drops to a sentinel, apply inserts from the highest index down, filter sentinels, then renumber (a replaced
+    span loses its old `data-t`; any insert or delete shifts every later index).
+  - **After a rollover close, transform the pre-close page.** Save it (or read it from the commit before the close)
+    as generator input; keep the close commit separate. Every insertion anchor matches exactly one line — assert
+    count == 1 before writing. (The close adds lines, shifting every index; a shared substring anchor duplicates.)
+- **One generator, named fields.** `start` Stage 4, `end` Stage 5, and every post-commit patch reuse one generator;
+  never a second helper — hand-typed handlers and IDs drift; a positional helper put item text in `data-done`; a
+  literal `<word>` parses as a tag and nests every column inside the first.
+- **Patch lines without eating `\#`.** Replace a line in place via shell parameter substitution, never a
+  `sed`/`awk` replacement (both strip the `\` from `\#`); `\#` count before = after, else re-patch. Assert each
+  substitution's target exists before writing; abort on a miss (a missed target is a silent no-op).
+- **Multi-line patch → newline in a variable.** Assign `nl=$'\n'` first and substitute `$nl`; an inline `$'\n'`
+  stays literal inside a double-quoted substitution under zsh. After any patch, grep for stray literal `\n` text
+  outside the copy-block line, and assert every `data-t="t` attribute is unique and alone on its line (canonical
+  markup emits bare `'data-t='` and `join('\n')`; a check matching those fails valid pages).
+
 ## Style
 
 Keep CSS/Lua in `$EMPLOYER/sitrep-style.md`; never regenerate it daily. After
