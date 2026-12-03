@@ -31,7 +31,9 @@ class: principle
 - **GitHub:** authored PRs created, drafted, substantially updated, reviewed, or
   commented on; commits and merges.
 - **Calendar and meeting notes:** meetings attended plus decisions,
-  alignment, unblockings, or follow-ups.
+  alignment, unblockings, or follow-ups. Notes live in the notes database
+  *and* in auto-generated meeting-notes mail; read both before calling a
+  meeting note-less.
 - **Slack:** authored replies or threads that materially shaped a technical or
   strategy decision.
 - **Docs and Drive:** documents created or materially edited, especially

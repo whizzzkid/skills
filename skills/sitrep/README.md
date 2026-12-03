@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.03-235300`
+**Version:** `2026.12.03-235324`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -103,6 +103,10 @@ reported afterwards in the response.
   schemas once by exact name before dispatch and hands every agent those names
   beside the keyword hint, since a keyword search can surface only auth stubs and
   report a false `tool_unavailable`.
+- **Meeting notes from mail** — the Gmail agent also reads every auto-generated
+  meeting-notes mail in the window for decisions and the user's action items; an
+  empty notes database is inconclusive until that mail is checked, and a notes
+  mail is never linked unread.
 - **Unavailable gathering domain** — replay its complete prompt in the main
   context, including query windows, outputs, and dependent actions before
   compiling. Calendar fallback records the five-day interview scan plus created

@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.03-235300"
+  version: "2026.12.03-235324"
   model:
     openai: gpt-5.6-terra
 ---
@@ -139,6 +139,9 @@ it equals its git toplevel (may be a parent repo). Recipes:
   [`references/yesterday-synthesis.md`](references/yesterday-synthesis.md); separate previous-workday from today.
   - **Slack:** unread DMs/mentions, open threads, announcements (ToolSearch `"slack"`).
   - **Gmail:** unread needing reply, sent without reply, announcements (ToolSearch `"gmail"`).
+  - **Meeting notes come from mail too.** The Gmail agent also returns every auto-generated meeting-notes mail in the
+    window (notes-bot sender, subject naming the meeting), body read: decisions + the user's action items per meeting.
+    Empty notes database → inconclusive until that mail is checked; never link a notes mail unread. Same in `end`.
   - **Calendar + Notion + Drive:** today's meetings with agendas and Notion notes; interviews lacking prep/scorecard
     (data only — Stage 2c creates). ToolSearch: `"gcal"`, `"notion"`, `"gdrive"`.
   - **GitHub:** PRs needing review (`--draft=false`), your open PRs with failing CI/comments, assigned issues, mentions.
@@ -270,7 +273,8 @@ it equals its git toplevel (may be a parent repo). Recipes:
   [`references/subagent-contract.md`](references/subagent-contract.md):
   - **GitHub/git:** today's commits, PRs created/merged/reviewed, closed issues.
   - **Calendar + Notion:** meetings with decisions/actions; tomorrow's prep.
-  - **Slack:** unanswered DMs/mentions, notable contributions. **Gmail:** unreplied mail, notable outgoing.
+  - **Slack:** unanswered DMs/mentions, notable contributions. **Gmail:** unreplied mail, notable outgoing, meeting-notes
+    mail (per `start`).
   - **Lattice:** pending feedback with deadlines, new feedback.
   - **Jira + Confluence:** user-authored activity (per `start`), unanswered comments, Confluence mentions. Full sweep:
     `assignee = currentUser() AND statusCategory != Done`.
