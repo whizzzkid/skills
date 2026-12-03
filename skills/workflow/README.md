@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.11.28-054738`
+**Version:** `2026.12.03-194323`
 
 ## Invocation
 

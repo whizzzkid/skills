@@ -17,3 +17,7 @@ Before tests, enumerate every affected site; fix all in one pass:
 - **Input-bound provenance** — a new step that consumes an input sees only the validations that ran before it; list
   them at the new call site and cite one for every bound or format assumption (rule: `SKILL.md` Phase 2, a new step
   inherits only the guards that ran before it).
+- **Migrated / verbatim-copied files** — before moving each file, grep every audit or inventory report for its path;
+  fix each finding or defer it with a stated reason in that file's commit. Add a repo-wide test that no managed file
+  still references the retired system's paths or env vars. (A verbatim copy preserves behavior — including every
+  defect the audit already found; a denylist scrub never sees them.)

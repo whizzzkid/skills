@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.28-054738"
+  version: "2026.12.03-194323"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -151,8 +151,8 @@ Rebase/cherry-pick conflicts → `git log --oneline -5`; base mismatches worktre
   the framework already prevents passes every test while its negative control stays green.)
 
 Edit-scope pre-flights — enumerate every affected site (callers, `replace_all` occurrences, brief identifiers, guards,
-harness reachability, contract owners, false-positive class); fix all in one pass before tests:
-[`edit-scope-preflights`](references/edit-scope-preflights.md).
+harness reachability, contract owners, false-positive class, migrated files' audit findings); fix all in one pass
+before tests: [`edit-scope-preflights`](references/edit-scope-preflights.md).
 
 - **A new step inherits only the guards that ran before it.** Step consumes an input → walk entrypoint → new call and
   list the validations that have run at that line; every bound or format assumption in code or comments cites one of
@@ -305,9 +305,8 @@ Monitor and fix CI until green, concurrently with Phase 5.5.
   phase or PR done before CI is green or a diagnosed failure is surfaced; never hand off. Long watches → background.
   **Interleave** independent tasks while polling.
 - **Wait on a background task's completion notification, never a process-match loop.** `pgrep -f`/`ps | grep`
-  matches the waiter's own shell and sibling waiters, so `until ! pgrep -f X` never exits ([per-OS
-  detail](references/platform-api-traps.md)). Must probe → bracket one char (`[t]ask` for `task`) so no waiter
-  matches itself.
+  matches the waiter's own shell and sibling waiters, so the loop outlives its target ([per-OS
+  detail](references/platform-api-traps.md)). Must probe → bracket one char (`[t]ask`) so no waiter matches itself.
 - Diagnosis: [`ci-diagnosis-table`](references/ci-diagnosis-table.md). Fix ordering:
   [`ci-fix-candidate-ordering`](references/ci-fix-candidate-ordering.md).
 - Fix loop: (1) targeted fix, (2) run failing gate locally, (3) `wk-commit`, (4) push, (5) update PR, (6) re-enter. Max
