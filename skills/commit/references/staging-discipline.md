@@ -33,8 +33,9 @@ not history — only settled docs (specs, ADRs) belong in committed history.
 
 ## Verify the Staged Set Before a Grouped Commit
 
-**HARD RULE — dependent commit chains fail fast.** Begin every multi-command stage/verify/commit shell with
-`set -euo pipefail`; a failed stage or verification must stop the commit and any success-looking tail output.
+**HARD RULE — dependent commit chains fail fast.** Begin every multi-command stage/verify/commit/push shell with
+`set -euo pipefail`; a failed stage, verification, or push must stop the commit, any later checkout move (`switch`,
+`pull`), and any success-looking tail output.
 
 `git commit` records the whole index, so earlier staged paths ride along.
 

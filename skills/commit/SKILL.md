@@ -25,7 +25,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.11.30-223531"
+  version: "2026.12.03-002810"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -151,9 +151,11 @@ it produces is agent-created.
 - **Never truncate `git commit` output so a hook abort is hidden:** `| tail -N` drops both the hook's `✗`/error block
   and the `[branch sha]` success line. Show full output or append `&& echo OK`, and confirm HEAD advanced
   (`git rev-parse HEAD`); treat an absent `[branch sha]` confirmation as a failed commit, not a display artifact.
-- **Important — never pipe a validation gate before `&& git commit`:** `<lint|test> | tail -1 && git commit` gates on
-  `tail`'s status (always 0), so a failing gate commits and pushes. Redirect gate output to a file, capture `$?`, and
-  branch on it — or `set -o pipefail` first (escalated from the fail-fast chain rule in
+- **Important — never pipe a command whose failure must stop the chain before `&&`:** a validation gate, `git commit`,
+  `git push`, `git switch`, `git pull` — any gate or state-changing step. `<cmd> | tail -1 && next` gates on `tail`'s
+  status (always 0), so a failing lint commits and pushes, and a refused push still switches and pulls. Run push as its
+  own call and branch on its real exit code; elsewhere redirect output to a file, capture `$?`, and branch on it — or
+  `set -o pipefail` first (escalated from the fail-fast chain rule in
   [`references/staging-discipline.md`](references/staging-discipline.md)).
 - **Self-heal stale-bundle hook failures:** pre-push hook fails with `GemNotFound` / `Bundler::GemNotFound` /
   `Could not find gem` (stale local bundle after a base bump or rebase) → run `bundle install`, then retry the push
