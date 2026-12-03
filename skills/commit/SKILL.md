@@ -25,7 +25,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.03-002810"
+  version: "2026.12.03-203632"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -201,6 +201,10 @@ individually — never blanket `git add` a generation dir. Full rules:
   ```bash
   comm -12 <(git diff --name-only | sort) <(git diff --cached --name-only | sort)
   ```
+- **Important — never send `git add`/`git commit` in the same parallel tool batch as the Edit/Write it stages.**
+  Parallel calls never gate on each other: a failed edit still lets the commit run, and a pathspec naming the unchanged
+  file silently commits nothing for it. Apply edits, read every result, then stage and commit in a later call; confirm
+  each intended path landed (`git show --stat HEAD`) before pushing.
 - **Read committed content without mutating the tree:** use read-only `git show HEAD:<path>` (committed) or
   `git show ":<path>"` (staged) — never `git stash`, `git checkout`, or `git reset`, which revert or discard the
   in-progress working tree. `git stash` (no `--keep-index`) stashes staged + unstaged changes and resets to HEAD. Before
