@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.03-231133"
+  version: "2026.12.03-235119"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -125,10 +125,17 @@ Manual: `/wk-workstyle-shell scan` (full working tree) · `/wk-workstyle-shell c
     non-trivial loop → write a `bash` script file and run it with `bash`.
     - **Applies to every recipe you write down**, not only commands you run: a fenced block in a skill, reference, or
       doc that an agent may execute is a zsh command. Grep the edited fence for these names before committing.
+  - **HIGH-PRIORITY: never hold a command in a string.** `g="git -C dir"; $g add` fails under zsh: no split, so the
+    whole string is the command name (`no such file or directory`, rc 127). Use an array (`g=(git -C dir);
+    "${g[@]}" add`) or a function; a multi-step repro → a `bash` script file.
   - **Replay a foreign snippet under its own interpreter.** Verifying a CI step or another tool's script → run it
     verbatim via `bash -c` (or its declared shell), never in the agent's login shell, and swap platform-specific tools
     for the CI host's equivalent (`stat -c` vs `stat -f`). (A zsh replay of an unquoted `for e in $LIST` loops once:
     a false failure blamed on the script under test.)
+- **A faked `HOME` also unsets what outranks it — one-off repros included.** XDG-aware tools resolve `XDG_*` before
+  `HOME`, so a set `XDG_CONFIG_HOME` sends a scratch-`HOME` run's writes into the real config dir. Run it as
+  `env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u XDG_RUNTIME_DIR HOME="$tmp" cmd`, then
+  list the real target dir to confirm nothing landed. Test helpers: `wk-workstyle-testing`'s faked-`HOME` rule.
 - **Important — a state check that exits non-zero is `unknown`, never clean.** Ad-hoc checks included: a command that
   fails before reading anything prints nothing, and empty stdout reads as "none found" (`git stash list` on a bare git
   dir exits 128 → misread as "no stash"). Branch on the status first (`out=$(cmd) || …`); prefer a probe with no unmet

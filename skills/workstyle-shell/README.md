@@ -2,7 +2,7 @@
 
 > Enforces safe, idiomatic shell conventions in scripts and compound ad-hoc commands.
 
-**Version:** `2026.12.03-231133`
+**Version:** `2026.12.03-235119`
 
 ## Invocation
 
@@ -32,6 +32,7 @@
 - Treat any zero / all-reject from a matcher *or a file enumeration* as unproven until a positive control moves the count — every *status-0* silent-zero trap here stays syntactically valid, writes nothing to stderr, and exits 0; run the control in the *same* invocation form as the scan, or it certifies an engine the scan never used.
 - Require a control to reach a known *true* count, not merely a changed one — a truncated aggregate still moves 0 → 1, so a "the count changed" criterion clears while the number stays false, and a control demanding "> 1" is unsatisfiable against a capped counter; a plausible wrong number is worse than a missing one, since nothing in its shape signals corruption.
 - A loud per-invocation failure still lands as a silent all-reject when the caller keeps only stdout — `out=$(parser "$f")` in a per-file loop discards status *and* stderr, so a parser aborting on every input returns an empty string every time and each file falls into the default bucket; branch on the status rather than inferring "no match" from empty stdout.
+- A faked `HOME` also unsets every `XDG_*` override that outranks it, one-off repros included — XDG-aware tools read `XDG_CONFIG_HOME` before `HOME`, so a scratch-`HOME` run otherwise writes into the real config dir; run it via `env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u XDG_RUNTIME_DIR HOME=…` and list the real dir afterwards.
 - **Important:** a state check that exits non-zero is `unknown`, never clean — ad-hoc checks included. A command that fails before reading anything (e.g. `git stash list` on a bare git dir, exit 128) prints nothing, and empty stdout reads as "none found"; branch on the status first and prefer a probe with no unmet precondition.
 - Never let `}` directly terminate a `sed` command taking an optional argument (`q`, `Q`) — BSD/macOS reads the brace as trailing text of the argument and aborts the whole script with `extra characters at the end of q command`, with or without commands after the block; close with `;` or a newline inside the brace, and prefer `awk` for frontmatter/range extraction.
 - Never `sed -i` for an in-place edit — BSD/macOS reads the script as the required backup suffix; use `perl -pi -e 's{a}{b};' file`, which behaves identically on both platforms.
@@ -47,6 +48,7 @@
   script variable, including in compound ad-hoc commands and recipes written into skill or doc fences — it is a special
   array tied to `PATH`, so scalar assignment replaces the executable search path. Never assign `status` either (zsh
   read-only; the assignment aborts). Prefer role-specific names such as `doc_path` and `rc`.
+- **HIGH-PRIORITY:** never hold a command in a string — `g="git -C dir"; $g add` runs the whole string as one command name under zsh (`no such file or directory`, rc 127); use an array (`"${g[@]}" add`) or a function, and a `bash` script file for a multi-step repro.
 - Never pair `|| echo <default>` with a command that prints on its non-zero path, and never let that fallback carry a *verdict* — `grep -c` writes `0` *and* returns rc=1 (so the default appends rather than substitutes), while `scan || echo NONE` maps rc=1 "matched nothing" and rc>=2 "never read the input" onto one clean branch. Only stderr separates the two, so a scan that redirects it keeps no signal; discriminate all three statuses and treat rc>=2 as an aborting scan failure.
 - **Important:** Portability breaks in *both* directions — a zsh-only glob qualifier is reparsed, not ignored, when
   `bareglobqual` is off. `*.md(N)` silently means "files ending `.mdN`", so it reports `no matches found` on a
