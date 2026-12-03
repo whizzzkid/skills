@@ -10,4 +10,4 @@ single-quoted shell string holding prose comment bodies.
 **Why** — an apostrophe in a body ("won't") ends the shell quote early and the call fails. The Write-tool rule already
 existed as baseline prose and was skipped, so this re-violation escalates it one rung: baseline → `**Important:**`.
 
-**Where** — `SKILL.md` → Phase 5, bullet after the posting-reference pointer.
+**Where** — `SKILL.md` → Phase 5, folded into the payload clause of the HARD RULE "the POST is its own single Bash call".

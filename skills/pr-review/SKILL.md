@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.02-200214"
+  version: "2026.12.03-183539"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -67,8 +67,8 @@ confirms).
 | Mode | Adds | Time box |
 |------|------|----------|
 | `light` | Diff, description, `pr_claims` validated; objective static review | a few minutes |
-| `medium` | Adversarial harness that tries to break the change; thorough arch + functional review | 10–15 min |
-| `heavy` | Runs the change (browser if UI); every local gate; full path/edge/mutation matrix | unbounded, confirm first |
+| `medium` | Adversarial break-the-change harness; arch + functional review | 10–15 min |
+| `heavy` | Runs the change; every local gate; path/edge/mutation matrix | unbounded, confirm first |
 
 - **`light`:** **Important:** Phases 1, 2, 4, 5 in full — the time box shortens phases, never skips one; Phase 3
   consumes an existing clearance record only — never dispatches `wk-adversarial-review`. Arch/design detectors still
@@ -92,8 +92,8 @@ confirms).
     verification, not a release).
 - **Time box:** soft, checked at phase boundaries. Over budget → finish the current phase, post what is proven, list
   uncovered items in the terminal; never silently truncate.
-  - **Important:** the time box never drops a phase-owned dispatch. Over budget → dispatch anyway, report the overrun
-    in the terminal; a skip plus disclosure is still a skip.
+  - **Important:** the time box never drops a phase-owned dispatch — over budget → dispatch, report the overrun in the
+    terminal (a disclosed skip is still a skip).
 
 ## Approve Flag
 
@@ -135,9 +135,8 @@ never the flag.
   the files/symbols it names (grep); unmatched → say so in the announce line, never guess.
 - Phase 3: pass `user_focus` verbatim to `wk-adversarial-review` as the priority target; every mode (incl. `light`)
   attacks each focus item with at least one targeted run on the multi-axis list in Review Modes.
-- Phase 4: findings on focus items post inline like any other. Report each item's outcome (finding / clean, with the
-  evidence) in the terminal; never quote or answer the user's focus in the review body (private steering, not an
-  author ask).
+- Phase 4: focus findings post inline as usual; report each item's outcome (finding / clean, with evidence) in the
+  terminal; never quote or answer the user's focus in the review body (private steering, not an author ask).
 
 ## Phase 1: Context
 
@@ -175,9 +174,11 @@ ask for number/URL, then `gh pr checkout`.
   - Tee full test output to a log file, never `tail -1`; rerun a bare FAIL before treating it as real.
   - "Fixed"/"addressed" claims → read the cited file at the PR head; a compare range spanning a base merge carries
     base changes, so a changed-file list never proves a fix.
-- **Rules/policy data + an in-repo resolver → diff effective outputs base vs head, not rows:** every touched key,
-  inputs expanded from each rule's globs, each actor/modifier; a loosened output is a claim to check (a new rule can
-  activate global modifiers).
+- **Config/frontmatter/policy data → judge by its consumer, never the key's name.** Grep each touched key's readers:
+  a mode or path that skips it refutes an unqualified claim; prove with an existing pinning test (mode set outside the
+  repo → `question:`). In-repo resolver → diff effective outputs base vs head, not rows: every touched key, inputs
+  expanded from each rule's globs, each actor/modifier; a loosened output is a claim to check (a new rule can activate
+  global modifiers).
 - Announce: > "Reviewing PR #N (`{mode}`): *title* — X files, Y commits. Base: `{base}`. Author asks: {k}. Claims:
   {c}. Focus: {user_focus | none}."
 - **Architecture:** run the [`wk-arch-review`](../arch-review/README.md) detector over `gh pr diff <n> --name-only`.
@@ -243,9 +244,8 @@ constant's whole comment block before replacing it. Refuted but derivation unsta
 Failing line not in diff → environmental.
 
 **Shared file → check every consumer (every mode).** A changed file others include or reference (`command grep -rl`
-its path) → resolve each numbered or named reference the change adds or edits (rule N, step N, a section name) inside
-every consumer, not just the primary one — the same number can name a different rule per includer, and the diff never
-shows it.
+its path) → resolve each numbered or named reference it adds or edits (rule N, step N, section) in every consumer —
+the same number can name a different rule per includer, and the diff never shows it.
 
 **Logic branching on a context field (env var, event/payload key) → read its value in a real production run's inputs**
 (CI job env, logged payload), not only the code that sets it — a field always empty on one trigger path makes the
@@ -290,11 +290,10 @@ author-facing text — use "concern"/"limitation". One to two sentences.
 - Answer every author `review_focus` item inline or in body `Re: <question>`; mark each `answered: inline | body |
   open`. `source: user` items → terminal only, per [Focus Argument](#focus-argument).
 
-Present a numbered summary (`1. [concern] src/auth.ts:42 — description`), then go straight to Phase 5 in the same turn —
+Present a numbered summary (`1. [concern] src/auth.ts:42 — description`), then go straight to Phase 5 the same turn —
 never ask "post as pending review?". Own
-pending draft found in Phase 2 → the summary ends "Posting deletes and recreates your pending draft
-({k} of your comments carried verbatim)" — or "Reusing your pending draft unchanged" on the no-delta path — a
-disclosure, never a question.
+pending draft (Phase 2) → the summary ends "Posting deletes and recreates your pending draft ({k} of your comments
+carried verbatim)", or on the no-delta path "Reusing your pending draft unchanged" — a disclosure, never a question.
 
 ## Phase 5: Post review
 
@@ -317,11 +316,9 @@ live comments). POST denied after the DELETE landed → report the payload path 
   review the delta's new code or report it unreviewed in the terminal; re-anchor every comment from the new-head blob;
   set `PR_HEAD` = new head as `commit_id`; recheck again.
 
-- **Important:** build every payload with the Write tool — never inline `jq -n '…'` or any single-quoted shell string
-  (an apostrophe in a comment body ends the quote and breaks the call).
-
-**HARD RULE — the POST is its own single Bash call.** Footer build, payload (Write tool), footer gate, and `open` each
-run as separate calls; never chain them with the `gh api ... --method POST`. Denied with `a hook changed this call's
+**HARD RULE — the POST is its own single Bash call.** Footer build, payload (Write tool, never inline `jq -n '…'` or
+any single-quoted shell string — an apostrophe in a body ends the quote), footer gate, and `open` each run as separate
+calls; never chain them with the `gh api` POST. Denied with `a hook changed this call's
 input` → retry the identical POST once ([`wk-env`](../env/README.md) Step 3.6); denied again → stop, report the payload
 path, ask the user to re-authorize or post it. 5xx → list pending reviews before any
 retry.

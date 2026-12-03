@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.02-200214`
+**Version:** `2026.12.03-183539`
 
 ## Invocation
 
@@ -146,5 +146,9 @@ flowchart TD
   ships its own resolver or evaluator, Phase 1 runs it on base and head over every touched key, with concrete inputs
   expanded from each rule's globs and every actor or modifier dimension. Any output that loosens is checked as a
   claim — a new rule can switch on existing global modifiers that the changed rows never show.
+- **Config-key claims are judged by the key's consumer:** when a PR adds or changes a config or frontmatter key and
+  says what it does, Phase 1 greps the key's readers and checks which run modes or paths apply it. A mode that ignores
+  the key refutes an unqualified claim, an existing test pinning the behavior serves as the proof run, and a mode set
+  outside the repo turns the finding into a `question:`.
 - **Opaque agent-made identifiers are always flagged:** code-like IDs, batch numbers, or "rule N" references with no
   definition in the repo that reach a human-facing surface get a `suggestion:` asking for a readable name or a legend.
