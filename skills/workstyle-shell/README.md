@@ -2,7 +2,7 @@
 
 > Enforces safe, idiomatic shell conventions in scripts and compound ad-hoc commands.
 
-**Version:** `2026.12.02-230444`
+**Version:** `2026.12.03-231133`
 
 ## Invocation
 
@@ -32,6 +32,7 @@
 - Treat any zero / all-reject from a matcher *or a file enumeration* as unproven until a positive control moves the count — every *status-0* silent-zero trap here stays syntactically valid, writes nothing to stderr, and exits 0; run the control in the *same* invocation form as the scan, or it certifies an engine the scan never used.
 - Require a control to reach a known *true* count, not merely a changed one — a truncated aggregate still moves 0 → 1, so a "the count changed" criterion clears while the number stays false, and a control demanding "> 1" is unsatisfiable against a capped counter; a plausible wrong number is worse than a missing one, since nothing in its shape signals corruption.
 - A loud per-invocation failure still lands as a silent all-reject when the caller keeps only stdout — `out=$(parser "$f")` in a per-file loop discards status *and* stderr, so a parser aborting on every input returns an empty string every time and each file falls into the default bucket; branch on the status rather than inferring "no match" from empty stdout.
+- **Important:** a state check that exits non-zero is `unknown`, never clean — ad-hoc checks included. A command that fails before reading anything (e.g. `git stash list` on a bare git dir, exit 128) prints nothing, and empty stdout reads as "none found"; branch on the status first and prefer a probe with no unmet precondition.
 - Never let `}` directly terminate a `sed` command taking an optional argument (`q`, `Q`) — BSD/macOS reads the brace as trailing text of the argument and aborts the whole script with `extra characters at the end of q command`, with or without commands after the block; close with `;` or a newline inside the brace, and prefer `awk` for frontmatter/range extraction.
 - Never `sed -i` for an in-place edit — BSD/macOS reads the script as the required backup suffix; use `perl -pi -e 's{a}{b};' file`, which behaves identically on both platforms.
 - Never write `\|` alternation in a BRE — pass `-E` and use `(A|B)`; BSD/macOS reads `\|` as a *literal pipe*, so the substitution is a no-op at rc=0 with empty stderr. Unlike the two `sed` traps above (which abort loudly), this yields a *wrong result* rather than an error, so gate any load-bearing normalization on a positive control proving the transform fired.

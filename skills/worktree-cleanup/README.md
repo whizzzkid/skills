@@ -2,7 +2,7 @@
 
 > Clean up git worktrees whose branches have been merged.
 
-**Version:** `2026.11.23-195151`
+**Version:** `2026.12.03-231133`
 
 ## Invocation
 
@@ -51,6 +51,9 @@ flowchart TD
   question; above 5 merged own-authored worktrees, retro is batched or explicitly skipped once.
   The pass runs as a `bash` script file (never an inline loop in an interactive zsh), and the
   repo-wide stash list is checked once, not per worktree.
+- **A content-scan command that fails counts as `unknown`, never clean** — its empty output
+  is not "nothing in progress". The scan also checks in-progress markers (stopped rebase,
+  bisect, merge), which `git status --short` does not show on a clean tree.
 - A branch is considered merged if **either** check passes (local `git branch --merged` OR
   GitHub PR state), not both — squash merges and rebases don't show in local --merged.
 - **Disposable untracked content** (temp dirs, OS metadata, gitignore'd files) is cleaned

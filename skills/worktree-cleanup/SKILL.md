@@ -30,7 +30,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.23-195151"
+  version: "2026.12.03-231133"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -117,6 +117,21 @@ For each `merged` branch, in order:
 
    `git stash list` is repo-wide (`refs/stash` is shared by every worktree) — run it once per repo, never count it per
    worktree.
+
+   - **Read each scan's exit status before its output: non-zero → `unknown`, never clean.** A failed scan (missing
+     path, broken gitfile, no work tree) prints nothing, and empty output reads as "nothing in progress". `unknown` →
+     keep the worktree and surface it, as for unmerged.
+   - `git stash` needs a work tree (exit 128 on a bare git dir). There, probe `git rev-parse -q --verify refs/stash`:
+     rc 0 = stash exists, 1 = none, other = error.
+   - `status --short` stays empty during a stopped rebase or a bisect → also check the in-progress markers; any
+     `in progress` or `unknown` line → surface:
+
+     ```bash
+     for m in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG; do
+       p=$(git -C "{path}" rev-parse --path-format=absolute --git-path "$m") || { echo "unknown: $m"; continue; }
+       [[ -e "$p" ]] && echo "in progress: $m"
+     done
+     ```
 
 2. **Author check** — another user's branch yields empty retro lenses; `SKIP_RETRO=1` → go to Step 5 and record the
    skip reason in the report:

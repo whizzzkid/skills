@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.02-230444"
+  version: "2026.12.03-231133"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -129,6 +129,10 @@ Manual: `/wk-workstyle-shell scan` (full working tree) · `/wk-workstyle-shell c
     verbatim via `bash -c` (or its declared shell), never in the agent's login shell, and swap platform-specific tools
     for the CI host's equivalent (`stat -c` vs `stat -f`). (A zsh replay of an unquoted `for e in $LIST` loops once:
     a false failure blamed on the script under test.)
+- **Important — a state check that exits non-zero is `unknown`, never clean.** Ad-hoc checks included: a command that
+  fails before reading anything prints nothing, and empty stdout reads as "none found" (`git stash list` on a bare git
+  dir exits 128 → misread as "no stash"). Branch on the status first (`out=$(cmd) || …`); prefer a probe with no unmet
+  precondition. Details: [positive controls](references/shell-traps.md#positive-control-rule).
 - **sed/awk/perl/grep/printf trap catalog:** silent-failure traps in common shell tools —
   BSD operand order, PCRE in ERE, awk exit overwrite, awk side-file operand leak, sed portability, perl `\s*$`
   eating newlines, grep flag conflicts, pipeline verdict loss, fallback traps, positive controls.
