@@ -21,7 +21,10 @@ idempotent — re-run it after `git pull` to pick up new skills and any
 newly-declared hooks without duplicating entries (a `.bak` of the settings file
 is written). Hooks are declared in
 `scripts/hooks-manifest.json`; add an entry there when a new skill ships a hook
-that must be wired into `settings.json` on every machine.
+that must be wired into `settings.json` on every machine. To remove a hook, move
+its exact command string into the manifest's `_retired` map under its event:
+the next install deletes it from `settings.json` (a hand removal alone reverts
+on the next install).
 
 The installer validates its executables before changing active skills. It
 completes the replacement install before removing deprecated `wk-*` copies, so

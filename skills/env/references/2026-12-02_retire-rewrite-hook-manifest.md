@@ -27,11 +27,10 @@ class: principle
 - `skills/env/SKILL.md` → Step 3.6 (reappearing-hook check).
 - `skills/sharpen/SKILL.md` → Step 7 (land the fix where it is installed).
 
-**Not changed in this fold**
+**Not changed in this fold** (both closed 2026-12-03)
 
-- The manifest entry was not deleted: the dispatching session said not to edit the hook manifest in this cycle. Still
-  open: delete the first `PreToolUse` entry (matcher `Bash`, the `jq ... updatedInput` profile-source prefixer) from
-  the hook manifest.
-- The registrar's retire path was not added: without a manifest change it has nothing to consume. Still open: teach
-  the registrar a `_retired` list of exact command strings that it deletes from every event bucket (dropping buckets
-  left empty), with a test that a retired entry already in a settings file is removed and the other entries stay.
+- The manifest entry was not deleted here: the dispatching session said not to edit the hook manifest in this cycle.
+  Closed later: the entry moved to the manifest's `_retired` map.
+- The registrar's retire path was not added here. Closed later: `register-hooks.sh` deletes each `_retired` command
+  string from its event bucket (dropping entries and buckets left empty) and refuses a command both active and
+  retired; covered by `.githooks/test-register-hooks.bats`.

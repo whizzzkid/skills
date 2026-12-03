@@ -231,7 +231,8 @@ This reinstalls all skills globally for Claude Code (`npx skills add . -g -y
 declared in `scripts/hooks-manifest.json`). Never skip this step — running bare
 `npx skills add` installs the skills but leaves new hooks unwired, so a fresh
 machine silently runs without scope-guard and the env/concise hooks. When a new
-skill ships a hook, add it to `scripts/hooks-manifest.json` in the same change.
+skill ships a hook, add it to `scripts/hooks-manifest.json` in the same change;
+to remove one, move its command string into the manifest's `_retired` map.
 
 ## Environment-Specific Identifiers
 
