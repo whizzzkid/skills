@@ -11,6 +11,14 @@ the procedure and the remaining hard rules. Anything stated in `SKILL.md` wins.
   Step 7.5: never drop a HARD RULE, error code, or failure-mode explanation.)
 - **Phased approval required.** Auto mode does not short-circuit this — also stated inline
   in `SKILL.md`, because auto mode is exactly the context that would skip this file.
+- **Headroom trigger — the one standing approval.** A loop-dispatched improve worker whose
+  scope came from `watch-queue.sh headroom` runs Phase B (per-skill de-bloat) on exactly
+  those skills without asking: the user pre-approved it so folds never stall on the ceiling.
+  - Target ≥ 2048 bytes of body headroom per skill; prefer structural moves (relocate,
+    dedupe) over compression, per `SKILL.md` Step 7.5.
+  - Step 7.5's preservation gate still runs per skill; a skill that cannot reach the
+    target without dropping a rule stops short and is reported, never forced.
+  - Anything beyond Phase B, or any skill not listed, falls back to phased approval.
 - **Capture insights.** External research surfacing a useful pattern → add it to the
   overfit-categories table or as a new `wk-sharpen` rule.
 

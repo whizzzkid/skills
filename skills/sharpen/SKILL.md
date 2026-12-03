@@ -31,7 +31,7 @@ env-vars:
   - EMPLOYER
 metadata:
   author: whizzzkid
-  version: "2026.12.02-232840"
+  version: "2026.12.03-201258"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -200,9 +200,11 @@ All five must pass before returning:
   Arrivals postdating run start are unowned. Terminal state: "processed N, M unclaimed, K distilled-not-landed."
 - **Loop:** [`references/loop-mode.md`](references/loop-mode.md) — one machine-wide worker drains queue, gated by
   `scripts/watch-queue.sh lock`. `loop watch` subscribes to queue file changes (one-shot background `wait`, re-armed
-  after each drain); `loop <N>mins` re-wakes on an interval.
+  after each drain); `loop <N>mins` re-wakes on an interval. After each drain, `watch-queue.sh headroom` lists
+  near-ceiling skills → one improve worker de-bloats them, pre-approved for Phase B only.
 - **Improve:** `/wk-sharpen improve [scope]` — suite cleanup per
   [`references/improve-mode.md`](references/improve-mode.md). Phased approval required; auto mode never short-circuits.
+  Sole exception: the loop's headroom trigger (Phase B, listed skills only).
 
 ## Post-Completion
 

@@ -210,3 +210,48 @@ plant_later() {
   [ "$status" -eq 2 ] || return 1
   [[ "$output" == *"usage:"* ]] || return 1
 }
+
+# Writes skills/$1/SKILL.md with a 2-line front-matter and a body of exactly $2 bytes.
+skill_with_body() {
+  mkdir -p "$WK_SKILLS_HOME/skills/$1"
+  { printf -- '---\nname: %s\n---\n' "$1"; head -c "$(($2 - 1))" /dev/zero | tr '\0' 'x'; printf '\n'; } \
+    >"$WK_SKILLS_HOME/skills/$1/SKILL.md"
+}
+
+@test "headroom lists only skills within the threshold of the body ceiling" {
+  export SKILL_SIZE_MAX_BYTES=1000 WK_SHARPEN_HEADROOM_BYTES=100
+  skill_with_body tight 950
+  skill_with_body roomy 800
+  skill_with_body edge 900
+  run "$SCRIPT" headroom
+  [[ "$status" -eq 0 ]] || return 1
+  [[ "$output" == "50 tight" ]] || return 1
+}
+
+@test "headroom excludes front-matter bytes from the body count" {
+  export SKILL_SIZE_MAX_BYTES=1000 WK_SHARPEN_HEADROOM_BYTES=100
+  mkdir -p "$WK_SKILLS_HOME/skills/fm"
+  { printf -- '---\n'; head -c 2000 /dev/zero | tr '\0' 'y'; printf '\n---\nbody\n'; } >"$WK_SKILLS_HOME/skills/fm/SKILL.md"
+  run "$SCRIPT" headroom
+  [[ "$status" -eq 0 ]] || return 1
+  [[ -z "$output" ]] || return 1
+}
+
+@test "headroom reports a skill already over the ceiling as negative" {
+  export SKILL_SIZE_MAX_BYTES=1000 WK_SHARPEN_HEADROOM_BYTES=100
+  skill_with_body over 1010
+  run "$SCRIPT" headroom
+  [[ "$output" == "-10 over" ]] || return 1
+}
+
+@test "headroom with no skills prints nothing" {
+  run "$SCRIPT" headroom
+  [[ "$status" -eq 0 ]] || return 1
+  [[ -z "$output" ]] || return 1
+}
+
+@test "headroom without WK_SKILLS_HOME is a usage error" {
+  unset WK_SKILLS_HOME
+  run "$SCRIPT" headroom
+  [[ "$status" -eq 2 ]] || return 1
+}

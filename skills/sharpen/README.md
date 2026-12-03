@@ -2,7 +2,7 @@
 
 > Distill field reports and prune skill bloat without overfitting on specific examples.
 
-**Version:** `2026.12.02-232840`
+**Version:** `2026.12.03-201258`
 
 ## Invocation
 
@@ -25,8 +25,12 @@ flowchart TD
     N3 -->|"wake, queue non-empty"| NL
     NL -->|"acquired"| N1["Spawn ONE background agent<br/>drains queue; writes no self-record"]
     NL -->|"held by a peer"| W1
-    N1 -->|"done: release lock, re-arm"| W1
-    N1 -->|"done: release lock, interval mode"| N3
+    N1 -->|"done"| H{"watch-queue.sh headroom<br/>any body near ceiling?"}
+    H -->|"yes"| IM["Spawn ONE improve worker<br/>Phase B de-bloat, listed skills only"]
+    H -->|"no"| RL["Release lock"]
+    IM -->|"done"| RL
+    RL -->|"re-arm"| W1
+    RL -->|"interval mode"| N3
     B --> B2[Verify reported cause against the owning source]
     B2 --> C[Read full SKILL.md]
     C --> D[Distill lesson — extract principle, strip specifics]
@@ -210,7 +214,10 @@ flowchart TD
 - **Byte ledgers count bytes, not characters.** Price every draft and replacement fragment with
   `LC_ALL=C wc -c`; shell string length is locale-sensitive and cannot justify a body-size projection.
 - **Improve mode** requires explicit phased user approval even in auto mode — suite-scale
-  refactoring is high blast-radius and can never be applied silently.
+  refactoring is high blast-radius and can never be applied silently. One standing exception:
+  after each loop drain, `watch-queue.sh headroom` lists skills whose body is within
+  `WK_SHARPEN_HEADROOM_BYTES` (default 1024) of the ceiling, and the loop runs one improve
+  worker limited to Phase B de-bloat on exactly those skills, so the next fold has room.
 - **De-bloat pass** is mandatory on every run (not only when a learning prompts it) and
   enforces a hard 24 KiB ceiling per `SKILL.md` — over-ceiling skills are refactored, split into
   references/sub-skills, or scoped down, coverage-preserving. A pre-commit hook backstops the

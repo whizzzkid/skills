@@ -45,7 +45,7 @@ share one cycle: **watch** (file-change subscriber, preferred) and **interval**
 
 1. Take the lock. Then spawn **exactly one** background subagent whose prompt is this
    skill in batch mode, told to **drain the queue to empty**. Nothing else runs in the
-   cycle.
+   cycle except the sequential headroom pass (step 4).
 
    ```
    Agent(prompt="Invoke the wk-sharpen skill via the Skill tool and drain EVERY
@@ -63,9 +63,28 @@ share one cycle: **watch** (file-change subscriber, preferred) and **interval**
 2. Wait for that agent's completion notification. Never poll for it by spawning
    another agent, never start a second cycle while one is live, and never report a
    pending agent's findings — the notification is the only completion signal.
-3. On completion, release the lock, then read what it landed: skills updated,
-   learnings renamed to `.learned.md`, items left unclaimed or distilled-not-landed.
-4. Re-arm the trigger (watch: start the watcher again; interval: schedule `N` minutes
+3. On completion, read what it landed: skills updated, learnings renamed to
+   `.learned.md`, items left unclaimed or distilled-not-landed.
+4. **Headroom pass — still holding the lock.** Run `"<skill-dir>/scripts/watch-queue.sh"
+   headroom`. Any line (`<bytes-left> <skill>`, under `WK_SHARPEN_HEADROOM_BYTES`,
+   default 1024) → spawn **exactly one** fresh background improve worker for the
+   listed skills and wait for its notification; empty → skip. Skip it too when the
+   drain ended distilled-not-landed.
+
+   ```
+   Agent(prompt="Invoke the wk-sharpen skill via the Skill tool in improve mode,
+   headroom trigger, scope <skills>: Phase B de-bloat only, reclaim until each body
+   has >= 2048 bytes headroom, Step 7.5 preservation gate per skill, one commit per
+   skill, push. Do not invoke wk-learn or wk-retro: return the summary", run_in_background=true)
+   ```
+
+   - The headroom trigger is the user's standing approval for Phase B on those
+     skills only; Phases A/C/D and any other scope still need explicit approval.
+   - Measure after the drain, never before: a fold is what eats the headroom.
+   - A skill still listed after its improve worker returns → report it and stop
+     re-triggering it this session (reclaim needs a rule cut the gate forbids).
+5. Release the lock.
+6. Re-arm the trigger (watch: start the watcher again; interval: schedule `N` minutes
    out), then end the turn.
 
 ### The agent's drain loop — inside one cycle

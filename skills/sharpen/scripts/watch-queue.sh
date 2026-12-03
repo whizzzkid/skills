@@ -6,6 +6,8 @@
 #   watch-queue.sh wait             block until work is ready, then print "ARRIVED <n>"
 #   watch-queue.sh lock <owner>     take the machine-wide drain lock
 #   watch-queue.sh unlock <owner>   release the lock (only its owner may)
+#   watch-queue.sh headroom         print "<bytes-left> <skill>" for each SKILL.md body
+#                                   within WK_SHARPEN_HEADROOM_BYTES (default 1024) of the ceiling
 #
 # Exit codes:
 #   0  success (wait: work is ready; lock: acquired; unlock: released or not held)
@@ -24,6 +26,8 @@ readonly LOCK_POLL_SECONDS="${WK_SHARPEN_LOCK_POLL_SECONDS:-30}"
 readonly LOCK_TTL_SECONDS="${WK_SHARPEN_LOCK_TTL_SECONDS:-14400}"
 readonly ARM_GRACE_SECONDS=1
 readonly LOCK_NAME="wk-sharpen.lock"
+readonly BODY_MAX_BYTES="${SKILL_SIZE_MAX_BYTES:-24576}"
+readonly HEADROOM_MIN_BYTES="${WK_SHARPEN_HEADROOM_BYTES:-1024}"
 
 EXIT_HELD=1
 EXIT_USAGE=2
@@ -234,6 +238,38 @@ cmd_wait() {
   printf 'ARRIVED %s\n' "$(pending_count)"
 }
 
+# Prints the SKILL.md body byte count (everything after the YAML front-matter).
+# Mirrors measure() in .githooks/check-skill-size.sh, which stays the gate of record.
+body_bytes() {
+  LC_ALL=C awk '
+    BEGIN { body=0; state="pre" }
+    {
+      n = length($0) + 1
+      if (state == "pre") {
+        if ($0 == "---") { state = "fm" } else { state = "body"; body += n }
+        next
+      }
+      if (state == "fm")  { if ($0 == "---") state = "body"; next }
+      body += n
+    }
+    END { print body }
+  ' "$1"
+}
+
+# Prints "<headroom> <skill-dir>" for each skill whose body headroom is below the threshold.
+cmd_headroom() {
+  require_home
+  local skill_md bytes headroom
+  for skill_md in "$WK_SKILLS_HOME"/skills/*/SKILL.md; do
+    if [[ ! -f "$skill_md" ]]; then continue; fi
+    bytes=$(body_bytes "$skill_md")
+    headroom=$((BODY_MAX_BYTES - bytes))
+    if ((headroom < HEADROOM_MIN_BYTES)); then
+      printf '%s %s\n' "$headroom" "$(basename "$(dirname "$skill_md")")"
+    fi
+  done
+}
+
 main() {
   local subcommand="${1:-}"
   if [[ $# -gt 0 ]]; then shift; fi
@@ -245,7 +281,8 @@ main() {
     wait) cmd_wait ;;
     lock) cmd_lock "$@" ;;
     unlock) cmd_unlock "$@" ;;
-    *) die "$EXIT_USAGE" "usage: watch-queue.sh pending | wait | lock <owner> | unlock <owner>" ;;
+    headroom) cmd_headroom ;;
+    *) die "$EXIT_USAGE" "usage: watch-queue.sh pending | wait | lock <owner> | unlock <owner> | headroom" ;;
   esac
 }
 
