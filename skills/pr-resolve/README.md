@@ -4,7 +4,7 @@
 > and manage the full resolution cycle from branch sync through push, CI
 > polling, and session retro.
 
-**Version:** `2026.12.04-172207`
+**Version:** `2026.12.04-232853`
 
 ## Invocation
 
@@ -72,6 +72,10 @@ sequenceDiagram
 - **Bot-native reply commands are preferred:** Before drafting a freeform reply
   to a bot finding, the skill checks the bot's documented command grammar and
   uses it. Generic replies leave findings open and add noise.
+- **A fix that gives a status code new meaning lists its producers first:** Mapping a code or error class to an
+  outcome (e.g. a 404 read as "already removed") is checked against every route that can produce it — followed
+  redirects, auth, routing misses — never only the path the finding names
+  ([`wk-workstyle-error-handling`](../workstyle-error-handling/README.md)).
 - **Shell/wrapper findings require runtime evidence:** Inspect the job log's
   exact rendered command and its downstream sentinel. A matching passing
   sentinel outranks static quoting speculation; aggregate green alone does not.

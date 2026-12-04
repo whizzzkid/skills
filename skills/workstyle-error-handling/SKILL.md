@@ -5,9 +5,10 @@ description: >-
   Forbids silently-swallowed errors (empty catch); requires distinguishing
   operational errors (handle gracefully) from programmer errors (fail fast),
   a raise-to-retry path specified and tested via the code's own
-  retry/exhaustion hooks, and a fail-open promise held by a call-site rescue
-  with a spec that stubs a raise. Auto-invoked on any error path; project
-  linter wins.
+  retry/exhaustion hooks, a fail-open promise held by a call-site rescue
+  with a spec that stubs a raise, and every producer listed before a status
+  code or error class gains a new meaning. Auto-invoked on any error path;
+  project linter wins.
 argument-hint: '[scan|check <path>]'
 allowed-tools:
   - Read
@@ -21,7 +22,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.28-054738"
+  version: "2026.12.04-232853"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -50,6 +51,8 @@ Auto-invoked whenever the agent touches an error path. Trigger contexts:
 - Writes code that raises or throws an exception.
 - Writes a call promising a failure never blocks its caller (fail-open,
   best-effort, "never blocks the deploy").
+- Maps a status code or error class to an outcome (success, "already
+  done", retryable).
 
 Manual: `/wk-workstyle-error-handling scan` (full working tree) · `/wk-workstyle-error-handling check <path>` (one file).
 
@@ -87,6 +90,17 @@ Manual: `/wk-workstyle-error-handling scan` (full working tree) · `/wk-workstyl
   Inside that wrapper the promise outranks fail-fast for programmer errors.
   (A result-only check and a result-only stub encode the same assumption;
   both stay green while one raise aborts the caller.)
+- **Before giving a status code or error class a new meaning, list every
+  producer of it** — the cause the finding names, plus redirects the client
+  follows (a followed sign-in redirect can turn an expired session into a
+  `404`), auth middleware, routing misses, proxies.
+  1. Producers indistinguishable → narrow the match (e.g. `fetch` with
+     `redirect: 'manual'`, a redirect never counting as success) rather than
+     mapping the bare code.
+  2. Spec the server behaviour the client now relies on: the route returns
+     that code for that cause.
+  (A code is shared by all its producers; mapping it for one relabels the
+  rest — an expired session read as a successful delete.)
 
 ## Apply or Report
 

@@ -53,7 +53,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.04-172207"
+  version: "2026.12.04-232853"
   model:
     openai: gpt-5.6-terra
 ---
@@ -149,6 +149,9 @@ conversation=N` (fetch all three surfaces) and `pending-self-review: yes|no → 
 - Step 5 decisions are binding — no mid-execution re-confirmation.
 - Grep PR diff for sibling paths sharing issue class before each fix; probe real config path before editing
   shorthand-named files.
+- Fix gives a status code or error class a new meaning → list every producer of it before editing, per
+  `wk-workstyle-error-handling`; check the fix against each producer, never only the path the finding names. (A 404
+  mapped to "already removed" also caught an expired session's followed sign-in redirect.)
 - Per fix: Edit → verify (build/lint/test; shared-helper → full-directory) → commit (one per triage unit) →
   record full SHA → update reply with commit link. Dismissals/deferrals: no code change, use Step 5 reply.
 

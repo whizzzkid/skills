@@ -4,13 +4,13 @@
 > split between operational errors (handle gracefully) and programmer errors
 > (fail fast).
 
-**Version:** `2026.11.28-054738`
+**Version:** `2026.12.04-232853`
 
 ## Invocation
 
 | Mode | Trigger |
 |------|---------|
-| Model-invocable | Automatic whenever the agent touches an error path — a catch/rescue/except block, an error return, code that raises/throws, or a fail-open ("never blocks the caller") call |
+| Model-invocable | Automatic whenever the agent touches an error path — a catch/rescue/except block, an error return, code that raises/throws, a fail-open ("never blocks the caller") call, or a status code / error class mapped to an outcome |
 | User-invocable | `/wk-workstyle-error-handling scan` — full tree; `/wk-workstyle-error-handling check <path>` — one file |
 
 ## Rules at a Glance
@@ -23,6 +23,9 @@
 - A fail-open ("never blocks the caller") promise is held by one call-site rescue of the standard error base around
   construction, call, and result handling — never by result-checking or the dependency's own rescue — and a spec that
   stubs a raise, not only a returned failure.
+- Before giving a status code or error class a new meaning (success, "already done", retryable), list every producer —
+  followed redirects, auth middleware, routing misses, proxies; narrow the match when producers are indistinguishable,
+  and spec the server behaviour the client now relies on.
 
 ## Noteworthy
 
