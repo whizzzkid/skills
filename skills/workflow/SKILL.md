@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.03-203206"
+  version: "2026.12.04-210220"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -101,7 +101,10 @@ approved.
 ## Phase 2: Implement
 
 **HARD RULE — branch pre-flight before first edit.** `git rev-parse --abbrev-ref HEAD` must match the intended base
-before any Edit/Write. Linked worktree → resolve paths under `git rev-parse --show-toplevel`.
+before any Edit/Write. Linked worktree → resolve paths under `git rev-parse --show-toplevel`. Then check content, not
+just name: after a fetch, `git log --oneline origin/<base>..HEAD` (base = default unless the plan stacks) must list
+only this task's commits; any other → stacked on unmerged work → ask stack vs rebase onto `origin/<base>` before
+editing. (A name check passes on a branch cut from a feature branch; edits then anchor to text that never merged.)
 Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent → stop, never force through.
 
 - **Important — probe repo convention before creating any branch, not at PR time.** The current task branch is

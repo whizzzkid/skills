@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.03-203206`
+**Version:** `2026.12.04-210220`
 
 ## Invocation
 
@@ -48,6 +48,9 @@ flowchart TD
   status at each PR state change, since the claim rule otherwise lives in a skill that never loads.
 - **Repo convention is probed before the first branch** — the Phase 2 pre-flight reads branch protection, `CODEOWNERS`,
   and first-parent history; a direct-to-default repo gets commits on default and no PR.
+- **The branch pre-flight checks content, not just the name** — before the first edit it lists the commits between the
+  base and `HEAD`; a commit the task did not produce means the branch is stacked on unmerged work, so the agent asks
+  whether to stack or rebase before editing.
 - **Upstream OSS etiquette** — contributing to a public project the user does not own starts by reading its
   contributor guides and searching its issues/PRs; the project's rules win, the PR stays low-noise, docs and website
   ship with the change, and an upstream issue is reused or filed (after local validation) and linked.
