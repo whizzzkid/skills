@@ -14,9 +14,12 @@ dispatches read-only-gathering subagents that each drive one review.
   bucket (already `--draft=false --owner="$GITHUB_ORG"`). Re-querying the set risks
   drift from the compiled report; re-checking each candidate's state (below) is not a re-query.
 - **Skip settled PRs.** Re-check each candidate's live `state` and `reviewDecision` right before dispatch; merged,
-  closed or `APPROVED` → no review, no worktree. A review there is wasted work.
-  - Read it fresh in main (`gh pr view <n> --json state,reviewDecision`), never from the gather bucket: a gather-time
-    "CI pending" can be a self-merged PR by dispatch, and its draft becomes an orphan on a merged PR.
+  closed or approved → no review, no worktree. A review there is wasted work.
+  - Approved = `reviewDecision: APPROVED`, or an empty decision with any reviewer's `APPROVED` entry in
+    `latestReviews` (another reviewer's approval clears the user's request); `REVIEW_REQUIRED` keeps the candidate.
+  - Read it fresh in main (`gh pr view <n> --json state,reviewDecision,latestReviews`), never from the gather
+    bucket: a gather-time "CI pending" can be a self-merged PR by dispatch, and its draft becomes an orphan on a
+    merged PR.
 - **Repo allowlist required.** Filter candidates to repos in the project's
   config `review_repos` allowlist before dispatching any subagent — scope to
   repos the user actively works in, not every repo cloned locally.
@@ -88,8 +91,8 @@ Each subagent:
 
 ## Open the draft
 
-- **Re-check at publish time.** PRs merge while reviews run: re-read each PR's `state`/`reviewDecision` after its
-  review returns; merged, closed or `APPROVED` → do not open or list the draft.
+- **Re-check at publish time.** PRs merge while reviews run: re-read each PR's `state`/`reviewDecision`/
+  `latestReviews` after its review returns; merged, closed or approved (test above) → do not open or list the draft.
 - Subagents never `open` (contract). After a draft is verified `PENDING`, the orchestrator runs
   `open "<review-url>"` once per draft so the user lands on the pending review to submit or discard it.
 - Every posted draft, and every older `PENDING` draft on a still-open PR, appears as its own open checkbox in the

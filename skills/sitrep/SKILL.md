@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.03-235324"
+  version: "2026.12.04-170432"
   model:
     openai: gpt-5.6-terra
 ---
@@ -195,8 +195,12 @@ it equals its git toplevel (may be a parent repo). Recipes:
     `<br>`-terminated line (it nested columns 2-3 inside column 1; rendering contract).
   - **HARD RULE — GitHub Inbox.** One col2 section lists everything on GitHub waiting on the user, one checkbox item
     per link (`st-item st-nested`, `[repo\#N: title](url) — note`): merges, review requests (allowlist vs other repos);
-    PENDING drafts live in Needs attention now only. Open PRs only: drop merged, closed and
-    already-approved PRs and every orphan draft on them. Never a bare count or a prose run of PR numbers.
+    PENDING drafts live in Needs attention now only. Open PRs only: drop merged, closed and approved PRs and every
+    orphan draft on them. Never a bare count or a prose run of PR numbers.
+    - **Approved = any reviewer's approval.** `reviewDecision: APPROVED`, or an empty decision with an `APPROVED` entry
+      in `latestReviews` from anyone, clears the user's request; `REVIEW_REQUIRED` (e.g. the user is a still-required
+      code owner) keeps it. Stage 7 uses the same test. A carried "your PR" line keeps that label only after
+      `gh pr view --json author` confirms it; else re-file it as a review item or drop it as not the user's.
   - **HARD RULE — Needs attention now.** The first col2 section (above ASAP), `**🚨 Needs attention now**`, is an
     open-checkbox list in three groups: review drafts created this run (Stage 7), pending review drafts (own PRs /
     awaiting review, live from the Stage 2 GraphQL sweep, never carried), and items blocking others or due today
@@ -257,12 +261,12 @@ it equals its git toplevel (may be a parent repo). Recipes:
 - **Stage 7 — Auto-launch PR reviews.** One review worktree per PR awaiting review (plain `git fetch` + `git worktree
   add --detach`, never a user alias), rendered as done `⚙️ Auto-Action` replacing the section's placeholder line in
   place (never appended beside it). Pending draft only — never submit/approve/request changes. **Important: re-read
-  live state in main, never from the gather snapshot** — `gh pr view <n> --json state,reviewDecision` right before
-  dispatch and again before writing its draft back: merged, closed or approved → no review, no listed draft (reviews
-  run hours after gather). Run `/wk-pr-review` in **light** mode; the orchestrator `open`s each posted draft's review
-  URL. Reserve slots for nested workers. **Important: write drafts back** — patch each posted draft into Needs attention now as an open item, re-run
-  the Stage 5 gate, commit and push again (the page was committed before reviews ran; a done ⚙️ launch line hides the
-  unsubmitted draft). Mechanics:
+  live state in main, never from the gather snapshot** — `gh pr view <n> --json state,reviewDecision,latestReviews`
+  right before dispatch and again before writing its draft back: merged, closed or approved → no review, no listed
+  draft (reviews run hours after gather). Run `/wk-pr-review` in **light** mode; the orchestrator `open`s each posted
+  draft's review URL. Reserve slots for nested workers. **Important: write drafts back** — patch each posted draft
+  into Needs attention now as an open item, re-run the Stage 5 gate, commit and push again (the page was committed
+  before reviews ran; a done ⚙️ launch line hides the unsubmitted draft). Mechanics:
   [`references/auto-review.md`](references/auto-review.md). Then invoke `wk-learn sitrep` (own response, per end
   Stage 8); end the response with the `Connector gaps` report.
 

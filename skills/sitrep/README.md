@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.03-235324`
+**Version:** `2026.12.04-170432`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -19,7 +19,8 @@ no per-day live directories, and dated snapshots at close.
   your review in a locally-cloned `$GITC_ROOT/$EMPLOYER/<repo>`. Those reviews are
   left as unsubmitted drafts, so every run re-sweeps your own `PENDING` reviews
   org-wide and re-surfaces them until you submit or discard them. Reviews run in
-  `light` mode, skip PRs already merged, closed or approved (re-read live in the
+  `light` mode, skip PRs already merged, closed or approved (any reviewer's
+  approval counts unless your review is still required; re-read live in the
   main context before dispatch and again at publish, never from the gather
   snapshot), and each posted draft is opened for you; drafts
   on merged or closed PRs are never listed. Because the reviews finish after the
