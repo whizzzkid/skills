@@ -2,7 +2,7 @@
 
 > Enforces safe, idiomatic shell conventions in scripts and compound ad-hoc commands.
 
-**Version:** `2026.12.03-235119`
+**Version:** `2026.12.04-200750`
 
 ## Invocation
 
@@ -16,7 +16,7 @@
 - `set -euo pipefail` at the top of every script.
 - Quote every variable — `"$var"` not `$var`; unquoted variables split on whitespace.
 - `local` for all variables inside functions.
-- `[[ … ]]` over `[ … ]` in bash.
+- `[[ … ]]` over `[ … ]` in bash; in a bats test body, a `[[ ]]` that is not the last command ends in `|| false`.
 - Heredoc for multi-line strings; avoid concatenated `echo` chains.
 - Named constants for magic values at the top of the script.
 - Never give a `readonly` constant a name anything later assigns — an env prefix (`VAR=x cmd`), `local`, `for`, or `read` on a readonly name is a runtime `readonly variable` error that `bash -n` and shellcheck both pass; name the pin distinctly (`TOOL_VERSION="$TOOL_PIN" cmd`) or `export` the constant.

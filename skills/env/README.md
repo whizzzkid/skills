@@ -66,8 +66,9 @@ about missing/unresolved env vars before the skill body executes.
 Its test suite lives at `skills/env/tests/env-hook.bats` — run `bats skills/env/tests/env-hook.bats`
 before committing any change to the hook. It covers both dir-naming conventions, both
 silent exit-0 branches, and each var state. Every assertion carries an explicit
-`|| return 1`: this bats does not apply `errexit` to test bodies, so a bare assertion
-that is not the final command in a test is inert and the test passes regardless.
+`|| return 1`: under bash older than 4.1 (stock macOS `/bin/bash` 3.2) errexit skips a
+failing `[[ ]]` or `(( ))`, so a bare one that is not the final command in a test is inert
+and the test passes regardless.
 
 Hooks cannot auto-register from a plain skill — Claude Code loads hooks only from
 `settings.json` or a plugin manifest. So the script lives with the skill, but a

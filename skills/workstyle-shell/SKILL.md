@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.03-235119"
+  version: "2026.12.04-200750"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -51,7 +51,8 @@ Manual: `/wk-workstyle-shell scan` (full working tree) · `/wk-workstyle-shell c
 - **`set -euo pipefail`** at the top of every script.
 - **Quote every variable** — `"$var"` not `$var`. Unquoted variables split on whitespace.
 - **`local`** for all variables inside functions.
-- **`[[ … ]]`** over `[ … ]` in bash.
+- **`[[ … ]]`** over `[ … ]` in bash. In a bats test body, end any `[[ ]]` that is not the last command in `|| false`
+  (bash 3.2 exempts it from errexit; `wk-workstyle-testing`).
 - **Heredoc** for multi-line strings; avoid concatenated `echo` chains.
 - **Named constants** for magic values at the top of the script.
   - **Never give a `readonly` constant a name anything later assigns.** An env prefix (`VAR=x cmd`), `local VAR`,

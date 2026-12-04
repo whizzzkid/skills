@@ -2,10 +2,11 @@
 # Tests for the wk-env PreToolUse hook (check-skill-env-vars.sh).
 # Run: bats skills/env/tests/env-hook.bats
 #
-# Every assertion carries an explicit `|| return 1`. This suite's bats does not
-# run test bodies under `errexit`, so a bare failing assertion that is not the
-# final command in the body is silently inert — the test still reports ok. The
-# `|| return 1` makes each assertion fatal on its own, independent of position.
+# Every assertion carries an explicit `|| return 1`. Under bash older than 4.1
+# (stock macOS /bin/bash 3.2), errexit skips a failing `[[ ]]` or `(( ))`, so a
+# bare one that is not the final command in the body is silently inert — the
+# test still reports ok. The `|| return 1` makes each assertion fatal on its
+# own, independent of position and bash version.
 
 setup() {
   HOOK="${BATS_TEST_DIRNAME}/../hooks/check-skill-env-vars.sh"

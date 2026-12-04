@@ -2,17 +2,20 @@
 
 ## Propagate failure from non-final Bats assertions
 
-A `[[ ... ]]` that fails mid-test does not abort the test function — subsequent
-commands succeed and Bats reports green, so the broken assertion is invisible.
-Append `|| return 1` to every `[[ ... ]]` when more commands follow in the same
-test:
+A `[[ ... ]]` or `(( ... ))` that fails mid-test does not abort the test function
+under bash older than 4.1 — stock macOS `/bin/bash` 3.2, which Bats's
+`#!/usr/bin/env bash` runs when it is first on `PATH`. Bash before 4.1 exempts
+both from errexit, so subsequent commands succeed and Bats reports green; `[ ]`
+and plain commands still fail. Append `|| return 1` (or `|| false`) to every
+`[[ ... ]]` and `(( ... ))` when more commands follow in the same test:
 
 ```bash
 [[ "$output" == *"expected"* ]] || return 1
 [[ "$status" -eq 0 ]]
 ```
 
-Mutation-verify by breaking the early assertion and confirming the test fails.
+Mutation-verify by breaking the early assertion and confirming the test fails, under
+bash ≥ 4.1 as well as the stock shell (a green bash 3.2 run proves less).
 
 ## Assert a literal tilde with a quoted glob, not a regex
 
