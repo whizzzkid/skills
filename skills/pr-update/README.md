@@ -4,7 +4,7 @@
 > patch-replay for a large draft, or rebase on explicit opt-in — with conflict
 > resolution, re-validation, and remote-history-safe publishing.
 
-**Version:** 2026.11.28-070101
+**Version:** 2026.12.04-173126
 
 ## Invocation
 
@@ -75,6 +75,9 @@ stateDiagram-v2
 - **Behavior-preservation check supplements test passing:** After integration, every removed line is scanned
   for env lookups, fallback chains, rescue clauses, and guards. Tests passing proves new paths work; this
   scan proves old paths weren't silently dropped.
+- **Base-bumped pins are checked tree-wide:** When the base changed a pinned version, tag, or digest, the whole
+  integrated tree is grepped for the old value. A textual merge only sees overlapping hunks, so a branch-side copy
+  of the old pin elsewhere merges clean and would otherwise ship stale.
 - **Verification requests measure, never regenerate:** "Confirm nothing broke" re-asserts the last capture run's
   measured properties read-only. Captures are regenerated only when a measured value changed, and existing evidence
   is copied aside before any overwriting run.

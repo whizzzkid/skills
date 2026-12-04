@@ -27,7 +27,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.11.28-070101"
+  version: "2026.12.04-173126"
   internal: false
   model:
     openai: gpt-5.6-terra
@@ -129,6 +129,12 @@ Build + test **after** integration; pre-integration validation does not transfer
 
 - **Dependency install pre-check:** diff the dependency lockfile between pre- and post-integration base; changed →
   install dependencies before the suite (else a "missing dependency" error masquerades as a regression).
+- **Base bumped a pinned value → grep the whole integrated tree for the old value, not only conflicted files.** List
+  the pins (versions, tags, digests) the base changed:
+  `git diff "$(git merge-base "$START_SHA" "$BASE_REF")" "$BASE_REF"`. Then run
+  `command grep -rnF -- '<old-value>' .` on the integrated head (rc 0 hit, 1 clean, ≥2 error); update every copy that
+  must follow the base, leave intentional history (changelogs) alone. (A textual merge sees only overlapping hunks; a
+  branch-side copy of the old pin outside them merges clean and ships stale.)
 - Detect the test command from the signals in [`references/ecosystem-detection.md`](references/ecosystem-detection.md)
   (lockfile names, first hit wins, example invocations); run the suite plus type/lint checks if cheap.
 - **"Confirm nothing broke" → measure read-only; never regenerate evidence first.** Re-assert the last capture run's

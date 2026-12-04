@@ -25,6 +25,7 @@ base) unmerged. Neither Step 1 nor Step 2 queried the merge state, so the confli
 ## Not changed
 
 - Squash-merged stacked parent → `wk-pr-update` already routes `rebase --onto` (Stage 2/3b); no edit needed.
-- Candidate for `wk-pr-update` Stage 5: after integration, re-check semantic drift the base introduced (e.g. version
-  pins bumped on the base that the branch's pinned references must follow), not only textual conflicts. Not folded
-  here — owned by `wk-pr-update`; route as a separate learning.
+- Semantic drift the base introduced (version pins bumped on the base that the branch's pinned references must
+  follow) → owned by `wk-pr-update`, not folded here. Since folded into `wk-pr-update` Stage 5 (tree-wide grep for
+  the old pin); see the
+  [`wk-pr-update` reference](../../pr-update/references/2026-12-04_grep-tree-for-base-bumped-pin.md).
