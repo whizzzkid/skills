@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.02-200453"
+  version: "2026.12.04-100015"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -166,10 +166,20 @@ placement rules, scope, pre-emit gate bash, and exceptions:
 ## CI Status and Merge Readiness
 
 `statusCheckRollup` is a heterogeneous union — inspect both `.status`/`.conclusion` (CheckRun) and `.state` (Status).
-`gh pr checks --watch` is not proof of green; re-query the full rollup after exit. `BLOCKED` with green checks →
-compare ruleset `required_status_checks` against rollup names. Full rollup union rules, superseded-run handling,
-`--json` schema differences, BLOCKED diagnosis, and workflow-run gate:
+`BLOCKED` with green checks → compare ruleset `required_status_checks` against rollup names. Full rollup union rules,
+superseded-run handling, `--json` schema differences, BLOCKED diagnosis, and workflow-run gate:
 [`references/status-check-rollup.md`](references/status-check-rollup.md).
+
+- **A watch's exit status is not the CI verdict in either direction.** Exit 0 from `gh pr checks --watch` is not proof
+  of green; non-zero from `gh run watch --exit-status` or `gh pr checks --watch` is not proof of red. (rc 1 also
+  covers API, network, and lookup errors — `failed to get run: HTTP 404` exits 1 — so "run failed" and "watch
+  errored" share a code.)
+  - Keep the watch's stderr; never discard it with `2>/dev/null`.
+  - After any exit, re-query terminal state before acting: the full rollup for a PR, or
+    `gh run view <id> --json status,conclusion` for a run. `status != "completed"` → re-watch; only a completed,
+    non-passing `conclusion` is red.
+  - Resolve the run id from the pushed SHA (`gh run list --commit <sha> --json databaseId,status,conclusion`), never
+    from "latest run".
 
 **HARD RULE — a "this can't block merge" claim cites the required-status list.** Before asserting a check, status, or
 red build is advisory (in a PR body, code comment, or design rationale), read both required-status sources for the

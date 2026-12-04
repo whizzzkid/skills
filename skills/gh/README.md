@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.02-200453`
+**Version:** `2026.12.04-100015`
 
 ## Invocation
 
@@ -89,6 +89,9 @@ flowchart TD
 - **Rollup granularity:** `statusCheckRollup` has one entry per registered check, not per pipeline job — it answers
   "is the pipeline green", never "did that specific job pass"; a per-job claim must cite the CI provider's per-job
   view and exit status.
+- **A watch exit is not the verdict:** `gh pr checks --watch` exit 0 is not green, and a non-zero
+  `gh run watch --exit-status` is not red — `gh` exits 1 for command errors too. Every watch exit is followed by a
+  terminal-state query (`gh run view --json status,conclusion` or the rollup) on the run resolved from the pushed SHA.
 - **Superseded same-head runs:** A cancelled GitHub Actions check waits when a newer run of the same workflow and
   HEAD is live; the newest matching run's terminal conclusion owns the gate.
 - **Run event is part of the gate:** Verify the trigger and run for the current ref. A successful

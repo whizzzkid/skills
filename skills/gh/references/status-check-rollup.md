@@ -64,6 +64,16 @@ a terminal-state guarantee. A single watch is not proof of green CI.
   provider's build-by-branch query (ground truth for the current commit).
 - Re-issue the watch if any check is still pending.
 
+## A non-zero watch exit is not proof of red
+
+- `gh run watch --exit-status` exits 1 for a failed run **and** for any command error (transient API/network
+  failure, a run-lookup 404). The exit code cannot tell the two apart; only the run's state can.
+- On non-zero, keep stderr and read `gh run view <id> --json status,conclusion`. Not `completed` → re-watch the same
+  id. `completed` with a non-passing `conclusion` → red; then read `--log-failed`.
+- An empty `--log-failed` on a "failed" watch is the tell that the watch errored, not the run.
+- Resolve the id from the pushed SHA (`gh run list --commit <sha>`) so the watch targets this push's run, not a prior
+  one still listed first.
+
 ## `gh pr checks --json` is not the rollup schema
 
 - Fields: `bucket, completedAt, description, event, link, name, startedAt, state,
