@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.11.28-053200"
+  version: "2026.12.04-201441"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -173,6 +173,12 @@ for open children before branch deletion. Removal: [`references/worktree-cleanup
   reference's single `cd "$main" && git worktree remove … && git branch -D …` chain; every later call starts with
   `cd "$main"`. (Every Bash call starts in the session CWD; once removal deletes it, concurrent and later calls fail
   to start whatever `-C` path they pass.)
+- **Clean up every PR the merge closed, not only `{head}`.** For each closing keyword in `{body}` that names a PR,
+  confirm its `ClosedEvent.closer` is `{number}`. Then check the same three preconditions against that PR's head, and
+  remove its worktree and local branch in the same sequenced call. Delete its remote branch only when the acting user
+  authored it; otherwise name the branch and ask. Probe and chain:
+  [`references/worktree-cleanup.md`](references/worktree-cleanup.md). (Without this, a PR the merge superseded keeps
+  its worktree, often the session CWD, and both of its branches.)
 
 Requires `gh` CLI + Jira MCP authenticated, `$GITHUB_ORG` for discovery.
 

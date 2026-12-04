@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.11.28-053200`
+**Version:** `2026.12.04-201441`
 
 ## Invocation
 
@@ -37,7 +37,7 @@ flowchart TD
     F --> G["Step 7: Transition linked ticket to Done"]
     G --> H["Step 8: Output follow-ups and action items"]
     H --> I["Step 9: Capture session retro"]
-    I --> J["Step 10: Audit remote head<br/>then clean up worktree"]
+    I --> J["Step 10: Audit remote head<br/>then clean up worktrees of merged + closed PRs"]
 ```
 
 ## Checks Before Merge
@@ -97,7 +97,7 @@ All five must pass; any failure blocks and reports what needs fixing:
 - **Active rulesets choose the merge method** — select the first allowed method
   in preference order: squash, rebase, then merge; never probe a forbidden method.
 - **Jira auto-close does not happen via `Closes #N`** — GitHub's
-  auto-close only works for GitHub Issues. Jira always needs an
+  keyword closes only GitHub issues and pull requests. Jira always needs an
   explicit transition call.
 - **Direct invocation authorizes documented cleanup:** `/wk-pr-merge` deletes the
   merged branch; use `--keep-branch` to opt out. A natural-language merge request
@@ -106,6 +106,9 @@ All five must pass; any failure blocks and reports what needs fixing:
   to the merged PR head SHA, and no open PR targeting the branch authorize it,
   even when the worktree is the session's current directory. In that case removal
   and branch delete run as one sequenced call, never in parallel.
+- **Cleanup covers PRs the merge closed** — every PR named by a closing keyword whose `ClosedEvent.closer` is the
+  merged PR gets the same preconditions, worktree removal, and local branch delete. Its remote branch is deleted only
+  when the acting user authored it.
 - **Ticket detection ignores outbound metadata** — strip only the terminal
   canonical [`wk-gh`](../gh/README.md) footer, then reject alphanumeric,
   underscore, and percent-sign adjacency so encoded fragments, timestamps,
