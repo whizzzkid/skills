@@ -60,6 +60,8 @@ share one cycle: **watch** (file-change subscriber, preferred) and **interval**
      already folded, and a stale queue snapshot re-claims processed items.
    - The worker never writes a learning or retrospect about its own cycle. Those
      records re-enter Source 2/4 and turn an idle queue into permanent self-work.
+     A peer's retrospect is still drained: fold it directly, without `wk-learn`
+     (`batch-mode-sources.md` Source 4).
 2. Wait for that agent's completion notification. Never poll for it by spawning
    another agent, never start a second cycle while one is live, and never report a
    pending agent's findings — the notification is the only completion signal.

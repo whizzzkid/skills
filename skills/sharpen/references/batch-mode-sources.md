@@ -23,6 +23,10 @@ unchanged — read this before draining either source.
 - Read each "What could've been better" and any "What worked" bullet that asserts a reusable practice.
 - Match each lesson to a skill by name/tool/phase.
 - Materialize each matched lesson as a learning via `wk-learn`.
+  - Loop or dispatched worker → skip `wk-learn`: fold the lesson straight from the retrospect
+    through the Source 2 path, then rename the retrospect. Never leave it unclaimed for want of
+    `wk-learn`. (Workers never invoke `wk-learn`; reading that as "cannot process" strands every
+    retrospect.)
 - Distill it through the Source 2 path and rename it to `.learned.md`.
 - After every lesson in the file is distilled, rename the retrospect file itself.
 - A lesson whose slug already exists is already distilled.

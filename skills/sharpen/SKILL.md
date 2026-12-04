@@ -31,7 +31,7 @@ env-vars:
   - EMPLOYER
 metadata:
   author: whizzzkid
-  version: "2026.12.03-201258"
+  version: "2026.12.04-172720"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro

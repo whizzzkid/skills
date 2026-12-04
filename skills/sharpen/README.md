@@ -2,7 +2,7 @@
 
 > Distill field reports and prune skill bloat without overfitting on specific examples.
 
-**Version:** `2026.12.03-201258`
+**Version:** `2026.12.04-172720`
 
 ## Invocation
 
