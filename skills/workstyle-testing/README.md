@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.12.04-200716`
+**Version:** `2026.12.04-222005`
 
 ## Invocation
 
@@ -38,6 +38,9 @@
   background writers killed and reaped in teardown, so a hang fails instead of stalling the suite. A bounded blocking
   command never runs under an EOF-waiting capture (bats `run`, `$(...)`): the alarm kills only the exec'd process, so
   output goes to a file and still-blocked readers are freed in the test.
+- Interactive-prompt tests run through a terminal-emulating runner, not a bare pty relay (`pty.spawn`): it sets a
+  window size, answers the tool's terminal queries, types each answer only when its prompt appears, and sends `\x04`
+  after the last one, so pagers, query waits, and an unsignalled EOF cannot hang or misroute the answers.
 
 ## Noteworthy
 

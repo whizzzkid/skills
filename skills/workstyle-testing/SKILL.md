@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-200716"
+  version: "2026.12.04-222005"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -155,6 +155,22 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   - (A FIFO open blocks until a peer opens the other end: a
     one-shot writer serves only the reader whose open overlapped
     it, so a later reader on the same path blocks forever.)
+- **Drive an interactive CLI's prompts through an emulated
+  terminal, not a bare pty.** A byte relay (Python `pty.spawn`)
+  leaves the window 0x0, answers no terminal query, and never
+  signals EOF. Use a runner that:
+  - `pty.fork`s, then sets `TIOCSWINSZ` in the child before exec
+    (a 0x0 window makes pagers treat every output as overlong and
+    swallow the answers);
+  - replies to the queries the tool sends (`ESC ]11;?` background
+    colour, `ESC [6n` cursor position) and types each answer only
+    once its prompt string appears, with a long quiet timeout as a
+    fallback (typed-ahead input is read as the query reply);
+  - writes `\x04` after the last answer (EOF on a pty is the
+    line-discipline EOF character; an exhausted stdin sends none,
+    so a still-waiting prompt blocks forever).
+  - Bound the runner per the blocking-wait rule above; read raw
+    output with `cat -v` to see unanswered queries.
 - **Prove screenshot exclusion with decoded pixels.** Compare decoded pixels
   against a manually excluded baseline and include a negative control where the
   UI remains visible. Never use encoded image bytes or computed ancestor
