@@ -2,7 +2,7 @@
 
 > Use when planning any non-trivial task — grills for ambiguities, researches the codebase in parallel, validates from multiple personas, and produces an explicitly-numbered, agent-parallelizable plan ready for [wk-workflow](../workflow/README.md) execution.
 
-**Version:** `2026.12.04-222725`
+**Version:** `2026.12.04-233101`
 
 ## Invocation
 
@@ -68,6 +68,8 @@ Before agent dispatch, clear these gates in order:
 - **Overlapping open PR question** — when research finds an open PR on the same tables, schema, or hot path, ask once
   whether to absorb it (via [wk-pr-takeover](../pr-takeover/README.md)), stack on it, or stay independent before any
   design work; a stalled draft is offered for absorption first.
+- **Research held apart from design** — a mid-plan scope change re-runs only design and validation on the held
+  findings, re-researching just the surface the change adds.
 
 ## Planning Probes
 

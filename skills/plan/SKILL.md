@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-222725"
+  version: "2026.12.04-233101"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -88,6 +88,9 @@ Proceed to Step 1 only when every blocker resolves.
    schema, or hot path → ask one `[HUMAN-IN-LOOP]` question before any design fan-out: absorb it (`wk-pr-takeover`),
    stack on it, or stay independent. Stalled (draft, no recent activity) → offer absorb first. (The answer changes
    the data model; designing around the PR first forces a rewrite and a restart.)
+5. **Hold research apart from design.** Keep Step 1 findings separate from Steps 2–4 output; a mid-plan scope change
+   re-runs only the design and validation stages on the held findings, re-researching just the surface the change
+   adds. (Re-dispatching every reader per scope change re-buys findings that still hold.)
 
 Contradictions between agents → probe further, not guess. User tags a file by path AND describes its role → read
 it and compare purpose to description; mismatch + better sibling → surface before drafting.
