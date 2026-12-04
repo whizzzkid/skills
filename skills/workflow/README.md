@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.04-210220`
+**Version:** `2026.12.04-212052`
 
 ## Invocation
 
@@ -61,6 +61,8 @@ flowchart TD
   reproduction refutes the premise, and the user is asked before any edit.
 - **A claimed gap cites the file** — before saying an artifact (including one the agent wrote) lacks something, the
   agent greps it that turn and quotes the line, or labels the claim unverified.
+- **A choice question is proposed, not asked, when an input answers it** — before offering options, the agent re-reads
+  each linked doc for that decision's rule and checks the data it names, then proposes the derived answer.
 - **Lifecycle-dependent UI goes live early** — a change that leans on framework lifecycle is driven in a real browser
   right after its first wiring commit, and each browser-observed lifecycle step becomes a fake-harness regression test.
 - **Every shared screenshot matches HEAD** — any commit that changes rendered output re-runs one capture script for

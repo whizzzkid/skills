@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-210220"
+  version: "2026.12.04-212052"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -59,8 +59,10 @@ Execute without asking at each step. First match wins:
 
 - A mandated PR lifecycle authorizes push + PR creation; ask only if publishing is optional.
 - **Execution bans read broadly:** "don't run {tool}" covers all heavy local ops; check changed files only.
-- **Never ask what your inputs answer** — search plan, merged PRs, tracked config first. **Linked artifact first:**
-  prompt references a URL/PR → fetch it before parallel research.
+- **Important — never ask what your inputs answer** — search plan, merged PRs, tracked config first. Before a choice
+  question, re-read each linked doc for that decision's rule (not only the shape you fetched it for) and check the data
+  it names (status flags, membership); propose the answer. **Linked artifact first:** prompt references a URL/PR →
+  fetch it before parallel research.
 - **Curiosity ≠ commission:** clarifying question after the goal is met → answer, stop; no unasked new proposal.
 - **A turn with no new facts ends in a write** — analysis done, edit the owning file. **Verify mechanism before
   offering options** — read Y's interface before claiming "accomplish X via Y"; same for comments on an external tool's
