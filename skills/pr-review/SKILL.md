@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.03-234001"
+  version: "2026.12.04-001618"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -232,6 +232,10 @@ Failing line not in diff → environmental.
 **Shared file → check every consumer (every mode).** A changed file others include or reference (`command grep -rl`
 its path) → resolve each numbered/named reference it adds or edits (rule N, step N, section) in every consumer — one
 number can name a different rule per includer, and the diff never shows it.
+
+**Reworded or relaxed message → check every branch that renders it (every mode).** A change to a shown headline,
+warning, or severity ("doesn't block") → list each branch rendering that message or its finding (incomplete coverage,
+muted, collapsed, error) and test the claim on each; one stale branch refutes it. (Reviews trace only the default path.)
 
 **Logic branching on a context field (env var, event/payload key) → read its value in a real production run's inputs**
 (CI job env, logged payload), not only the setting code — a field always empty on one trigger path makes the branch
