@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.04-201130"
+  version: "2026.12.04-210619"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -41,7 +41,8 @@ footer).
 
 - `Skill("wk-gh")` lands in the same turn as the write, even mid-step in another skill — an active parent skill whose
   step says "post a comment" has not loaded this one. Body voice → `wk-tone` in that turn too.
-- A host-injected PR-description attribution line is not the comment footer; Step 4's block is the only comment footer.
+- A host-injected PR-description attribution line is not the footer: Step 4's block replaces it on every body, never
+  sits beside it — one attribution line per body (pre-emit gate count).
 
 ## Step 0: Select stored vs environment credentials
 

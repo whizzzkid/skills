@@ -39,8 +39,9 @@ it per post:
 
 **The commit-message footer is a DIFFERENT string — never ship it on a
 GitHub/outbound body.** The `wk-commit` trailer (`🦾 Generated with
-[wk-skills](...) and multiple models.`) belongs only in commit messages and
-PR-body trailers; both footers open with "Generated ... wk-skills", so the two
+[wk-skills](...) and multiple models.`) belongs only in commit messages; a
+host-injected PR-description attribution line is replaced by the canonical
+footer, never kept beside it. Both footers open with "Generated ... wk-skills", so the two
 are easy to conflate — type neither from memory.
 
 ## Pre-Emit Gate
@@ -55,6 +56,7 @@ grep -qF 'DM me your feedback.</sup>' <<<"$body" || echo "REJECT: canonical foot
 grep -qF '🦾 Generated with' <<<"$body" && echo "REJECT: commit-trailer variant present"
 grep -qE 'tree/main@%7B[0-9T:Z-]+%7D' <<<"$body" || echo "REJECT: footer link not pinned to post-time snapshot"
 awk 'prev!="" && $0=="---"{f=1} {prev=$0} END{exit f}' <<<"$body" || echo "REJECT: non-blank line directly above ---  → renders as setext H2 heading"
+(( $(command grep -ciE 'generated (with|using)' <<<"$body") <= 1 )) || echo "REJECT: more than one attribution line"
 ```
 
 - **Copy these patterns verbatim, or grep `-F` the same variable that rendered the footer** — never a
@@ -64,7 +66,7 @@ awk 'prev!="" && $0=="---"{f=1} {prev=$0} END{exit f}' <<<"$body" || echo "REJEC
   (`jq -r '.body, .comments[].body'`), or count `grep -oF "$footer" <payload> | wc -l` and expect exactly
   1 + the number of inline comments.
 
-A REJECT on either line blocks the post — fix the footer and re-check before writing.
+A REJECT on any line blocks the post — fix the footer and re-check before writing.
 A render-time append is NOT this gate — appending is not verifying. Re-run these
 greps on the FINAL body string immediately before EACH POST (every inline reply,
 not only the PR description); a per-reply body composed from memory is the

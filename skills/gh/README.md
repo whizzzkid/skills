@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.04-201130`
+**Version:** `2026.12.04-210619`
 
 ## Invocation
 
@@ -48,8 +48,8 @@ flowchart TD
 - **Pending-review check before replying** — a GraphQL thread reply joins the acting user's PENDING review and stays
   invisible and a REST reply fails 422, so the check runs before any reply and a thread is resolved only once its reply is visible.
 - **Loaded per write, not per parent skill:** a comment, reply, or reaction posted mid-step in another skill still
-  invokes this skill (and [`wk-tone`](../tone/README.md)) in that turn; a host-injected PR-description attribution line is never the comment
-  footer.
+  invokes this skill (and [`wk-tone`](../tone/README.md)) in that turn; a host-injected PR-description attribution line is never the
+  footer — the canonical footer replaces it, so a body carries one attribution line.
 - **Outbound comment bodies are terse:** every review body, inline comment, and reply posted for the user leads with
   the point and stops — no process notes, filler praise, or pointers to what GitHub already shows. Calling skills may
   be stricter, never looser.
