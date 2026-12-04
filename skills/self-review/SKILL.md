@@ -22,7 +22,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.11.23-193300"
+  version: "2026.12.04-224623"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-pro
@@ -40,9 +40,10 @@ non-obvious logic, critical context for human reviewers. Not a bug hunt.
 ## HARD RULES
 
 - **HARD RULE:** All GitHub reads/writes follow [`wk-gh`](../gh/README.md).
-- **HARD RULE: self-review is always a pending review** — stage via `/pulls/{n}/reviews` with `event` omitted.
-  Never use `gh api .../pulls/{n}/comments` (publishes immediately, skips
-  human-in-the-loop). Holds for single notes too.
+- **HARD RULE: self-review posts as one submitted `COMMENT` review — never left pending.** Create via
+  `/pulls/{n}/reviews` with `"event": "COMMENT"`. Never use `gh api .../pulls/{n}/comments` (scatters notes as
+  separate comments, no single review). Holds for single notes too. (A pending draft is invisible to reviewers and
+  leaves the user a submit chore.)
 - **HARD RULE — never fabricate a quantitative claim** — cite a verifiable source or state
   "conservative"; drop unsourced numbers.
 
@@ -89,7 +90,8 @@ See [pre-post-audit](references/pre-post-audit.md):
 ## Step 3: Present Comments
 
 Numbered summary: `1. path:line — rationale`. **HARD RULE — never ask "want me to
-post this?".** Opt-out only before the summary ("don't post"/"wait"); then proceed directly to Step 4; GitHub's Submit button is the human checkpoint.
+post this?".** Opt-out only before the summary ("don't post"/"wait"); then proceed directly to Step 4. The POST publishes at once,
+so the opt-out is the only checkpoint — finish Steps 2.5–3.5 first.
 
 ## Step 3.5: Validate hunk positions
 
@@ -107,11 +109,12 @@ git diff "origin/$BASE...HEAD" -- "$FILE" | grep -E '^@@' | sed -E 's/.*\+([0-9]
 
 Post immediately after Step 3 — no approval prompt.
 
-- Finish all commit-producing actions before staging; re-fetch `headRefOid` before
+- Finish all commit-producing actions before posting; re-fetch `headRefOid` before
   writing the payload.
-- **One pending review per user** — existing pending → preserve bodies (Write tool),
-  DELETE, fold valid comments into new payload, POST. Treat 422 as recovery trigger.
-- Verify `position` == `original_position` after posting; mismatch → delete and re-stage.
+- **Existing pending review blocks the POST** (GitHub allows one per user per PR) → clear it per *Updating* step 0
+  first. Treat 422 `one pending review` as that recovery trigger, not a retry.
+- Verify `position` == `original_position` after posting; mismatch → preserve the body,
+  `DELETE /pulls/comments/{id}`, re-post that note.
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/{number}/reviews \
@@ -123,30 +126,23 @@ Payload via Write tool only (Step 0.5 HARD RULE — never a heredoc). **Payload 
 make the last Edit/Write in one turn, POST in the next — never in one parallel batch (the POST may read the unedited
 file).
 
-Omit `event` → pending. `"event": "PENDING"` is invalid (422). `commit_id` = HEAD SHA.
-
-## Step 4.5: Merge-gate submission
-
-PR about to merge → submit any pending self-review with `event: "COMMENT"`.
-Surface "N comments still in draft — submitting before merge." Pending-review-only
-HARD RULE unchanged — still *created* as pending; this step *submits* it at the merge boundary.
-
-- **Handing a ready PR to the user → flag the pending draft in the hand-off.** State "N self-review comments are
-  still pending — submit them before merging." (A user-performed merge never reaches this step, so the notes go
-  public only after merge.)
+Payload carries `"event": "COMMENT"`. Omitting `event` leaves a pending draft (forbidden by the HARD RULE);
+`"event": "PENDING"` is invalid (422). `commit_id` = HEAD SHA.
 
 ## Updating an Existing Self-Review
 
 New commits on a PR with existing self-review:
 
 0. **List your reviews first** (`GET /pulls/{n}/reviews`, filter to your login) and branch on `state`:
-   - `PENDING` → steps below (preserve, DELETE, re-stage).
-   - Submitted (`COMMENTED` etc.) → its comments are already public; never re-post them. Stage a new pending review
+   - `PENDING` self-review (left by an earlier run) → preserve bodies (Write tool), DELETE it, fold still-valid
+     notes into the new `COMMENT` payload. Pending draft holding the user's own non-self-review notes → stop and ask
+     (submitting it publishes their draft).
+   - Submitted (`COMMENTED` etc.) → its comments are already public; never re-post them. Post a new `COMMENT` review
      with only new or changed notes; reply on stale threads instead of duplicating them.
 1. Resolve stale comments via `gh api`.
-2. HEAD rewritten → confirm `commit_id` still matches `headRefOid`; mismatch →
-   preserve bodies (Write tool), DELETE, re-stage against new HEAD. Also check
-   `position` vs `original_position` (pending comments report `line: null`).
+2. HEAD rewritten → compare each posted comment's `position` vs `original_position` (never `line` — null on
+   outdated or pending comments); drift → preserve the body (Write tool), `DELETE /pulls/comments/{id}`, re-post it
+   in the new review against new HEAD.
 3. Add new comments for critical changes in the new commits.
 
 ---

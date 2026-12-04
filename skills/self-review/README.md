@@ -2,7 +2,7 @@
 
 > Post inline self-review comments on your own PR to document design decisions for human reviewers.
 
-**Version:** `2026.11.23-193300`
+**Version:** `2026.12.04-224623`
 
 ## Invocation
 
@@ -27,19 +27,18 @@ sequenceDiagram
     A->>A: Parallel-path completeness audit
     A->>A: Verify code-comment claim accuracy
     A->>U: Present numbered proposed comments
-    A->>GH: POST /pulls/{n}/reviews (pending, no event field)
-    GH-->>U: Draft review visible — user submits manually
+    A->>GH: POST /pulls/{n}/reviews (event COMMENT)
+    GH-->>U: Review posted — visible to reviewers at once
 ```
 
 ## Noteworthy
 
-- **Pending drafts are flagged at hand-off** — handing a ready PR to the user names the still-pending self-review
-  comments, because a user-performed merge skips the merge-gate submission.
-- **HARD RULE: always a pending review** — comments go through `/pulls/{n}/reviews` with the
-  `event` field omitted. Never use the raw `/comments` endpoint, which publishes immediately
-  and bypasses the human-in-the-loop checkpoint.
-- `"event": "PENDING"` is **not** a valid enum value and returns HTTP 422 — omit the field
-  entirely to create a pending (draft) review.
+- **HARD RULE: one submitted `COMMENT` review, never pending** — comments go through `/pulls/{n}/reviews` with
+  `"event": "COMMENT"`, so the notes arrive as a single review that reviewers see at once. A pending draft is
+  invisible to reviewers and leaves the user a submit chore. Never use the raw `/comments` endpoint, which scatters
+  the notes as separate comments.
+- Omitting `event` leaves a pending draft, and `"event": "PENDING"` is **not** a valid enum value (HTTP 422). A
+  leftover pending self-review from an earlier run is folded into the next `COMMENT` review, then deleted.
 - **Step 0.5 POST-permission preflight** runs before context gathering in every mode, auto mode
   included — a classifier denial is surfaced up front, not after the payload is built.
 - **Payload edits and the POST never share a parallel batch** — the POST reads the payload file, so the last

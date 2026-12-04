@@ -1,6 +1,6 @@
 # Permission Pre-flight Details (Step 0.5)
 
-Pending review created via `POST repos/{owner}/{repo}/pulls/{n}/reviews` under
+Self-review `COMMENT` review created via `POST repos/{owner}/{repo}/pulls/{n}/reviews` under
 the user's identity. In auto mode the permission classifier blocks GitHub writes
 lacking an explicit allow rule — and blocks at Step 4, after the payload is
 built → wastes the work.
@@ -14,12 +14,12 @@ grep -rE 'gh api repos/.*/pulls/.*/reviews' $HOME/.claude/settings.json .claude/
 No match → surface a one-line prompt, then proceed (classifier still gates the
 actual POST — this only warns early):
 
-> Self-review posts a pending review via
+> Self-review posts a review via
 > `gh api repos/*/pulls/*/reviews` (POST). Add that to allowed Bash
 > commands to avoid a mid-flow block.
 
-Never downgrade to a published `.../comments` call to dodge the prompt →
-violates the pending-review HARD RULE.
+Never downgrade to a raw `.../comments` call to dodge the prompt →
+violates the single-`COMMENT`-review HARD RULE.
 
 ## Payload authoring — Write tool by default
 

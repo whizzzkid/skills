@@ -37,7 +37,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.04-211648"
+  version: "2026.12.04-224623"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -188,9 +188,9 @@ After draft creation (or pushing new commits to an existing PR):
 1. **Sync description** — preserve metadata per Rule 1. **HARD RULE — no-ask on drift sync.** Never ask before
    syncing drift (PR body, self-review threads, Jira, docs); ask only when sync *content* is ambiguous.
 2. **Invoke `wk-self-review` immediately.** **HARD RULE — self-review launches before the CI poll, never after CI
-   green.** Do not start item 3 until the pending self-review draft is posted. **HARD RULE — never compose inline
+   green.** Do not start item 3 until the self-review is posted. **HARD RULE — never compose inline
    comment payloads directly from `wk-pr`.** Delegate to `wk-self-review` via the Skill tool; never call
-   `gh api .../pulls/{n}/comments` (posts immediately, bypasses Submit).
+   `gh api .../pulls/{n}/comments` (scatters notes, skips the single review).
 3. **Poll CI** in the background; do not proceed while CI is failing.
 
 ## Step 4: Once CI is Green
