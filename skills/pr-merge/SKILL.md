@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.04-201441"
+  version: "2026.12.04-201628"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -165,10 +165,11 @@ Step 10 — **HARD RULE — run dead last, after every Step 8 follow-up is resol
 for open children before branch deletion. Removal: [`references/worktree-cleanup.md`](references/worktree-cleanup.md).
 
 - **HARD RULE — the precondition check is the authorization; never ask before removing the merged worktree.** All
-  hold → remove, then report: `git status --short` empty after throwaway-artifact cleanup; local `HEAD` equals the
-  merged PR's `headRefOid` (compare SHAs — a squash merge fails `merge-base --is-ancestor`); no open PR targets
-  `{head}`. The worktree being the session's CWD is not a failed precondition. Any fails → name it and ask. (Asking
-  for a step the skill already authorizes costs a round trip and reads as indecision.)
+  hold → remove, then report: `git status --short` empty after throwaway-artifact cleanup; local `HEAD` is the merged
+  PR's `headRefOid` or its ancestor (`git fetch origin "pull/{number}/head"`, then `git merge-base --is-ancestor HEAD
+  {headRefOid}` exits 0; test against `headRefOid`, never the base: a squash commit never has `HEAD` as an ancestor);
+  no open PR targets `{head}`. The worktree being the session's CWD is not a failed precondition. Any fails → name it
+  and ask. (Asking for a step the skill already authorizes costs a round trip and reads as indecision.)
 - **Worktree is the session CWD → run removal and branch delete as one sequenced call, never in parallel.** Use the
   reference's single `cd "$main" && git worktree remove … && git branch -D …` chain; every later call starts with
   `cd "$main"`. (Every Bash call starts in the session CWD; once removal deletes it, concurrent and later calls fail

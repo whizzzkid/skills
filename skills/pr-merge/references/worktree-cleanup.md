@@ -1,9 +1,9 @@
 # Terminal worktree cleanup
 
 - Run only inside a linked worktree checkout; skip from repository root.
-- Never ask before removal: a clean status, local `HEAD` equal to the merged PR's `headRefOid`, and no open PR
-  targeting `{head}` together authorize it — including when the worktree is the session's current directory. Ask
-  only when one of them fails, naming which.
+- Never ask before removal: a clean status, local `HEAD` equal to or an ancestor of the merged PR's `headRefOid`,
+  and no open PR targeting `{head}` together authorize it — including when the worktree is the session's current
+  directory. Ask only when one of them fails, naming which.
 - Capture the current worktree's path before chdir to main (Git refuses to remove the current worktree), then remove
   by that path — never `git wtr "{head}"`, which rebuilds `worktrees/{head}` and misses a directory whose name drifted
   from the branch name:
@@ -14,6 +14,11 @@
   cd "$main" && git worktree remove "$wt" && git branch -D "{head}"
   ```
 
+- Ancestor check: `git fetch origin "pull/{number}/head"` first, because the merge deleted the branch and
+  `refs/pull/` keeps the head. Then `git merge-base --is-ancestor HEAD "{headRefOid}"`: rc 0 holds, and that includes
+  equality. rc 1 means `HEAD` has commits the merged head lacks, so ask. rc ≥ 2 is an error, never a pass. A remote
+  that gained commits the worktree never pulled (a base merge pushed from elsewhere) leaves `HEAD` an ancestor with
+  nothing to lose.
 - Send that chain as one Bash call, never split into parallel calls; after it, start every call with `cd "$main"`.
   The removed worktree was the session CWD, so any call launched in parallel or later without the `cd` fails to start.
 - `git branch -D` force-deletes the local branch; the PR is already confirmed merged, so a branch-merged safety check

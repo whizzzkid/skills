@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.12.04-201441`
+**Version:** `2026.12.04-201628`
 
 ## Invocation
 
@@ -103,7 +103,7 @@ All five must pass; any failure blocks and reports what needs fixing:
   merged branch; use `--keep-branch` to opt out. A natural-language merge request
   without a cleanup preference still prompts when the repository default is off.
 - **Worktree removal needs no confirmation** — a clean status, local HEAD equal
-  to the merged PR head SHA, and no open PR targeting the branch authorize it,
+  to or an ancestor of the merged PR head SHA, and no open PR targeting the branch authorize it,
   even when the worktree is the session's current directory. In that case removal
   and branch delete run as one sequenced call, never in parallel.
 - **Cleanup covers PRs the merge closed** — every PR named by a closing keyword whose `ClosedEvent.closer` is the
