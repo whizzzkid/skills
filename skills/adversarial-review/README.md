@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.04-001809`
+**Version:** `2026.12.04-230106`
 
 ## Invocation
 
@@ -62,6 +62,10 @@ flowchart TD
   [`wk-pr-review`](../pr-review/README.md),
   [`wk-pr-takeover`](../pr-takeover/README.md), and readers consume records.
   Fix rounds validate recorded findings without re-running sweeps or a subagent.
+- **A stack is reviewed once** — with unreviewed lower layers, the top layer's run diffs the whole stack against the
+  default branch, attributes each finding to the lowest layer that adds the line, and records a verdict for every
+  covered layer head; fixes land on that layer and propagate upward per [`wk-pr`](../pr/README.md)'s stacking rules.
+  An unignored `.review-playground/` goes in the local `info/exclude`, never a committed `.gitignore`.
 - **[`wk-pr-merge`](../pr-merge/README.md) is record-only** — missing clearance
   or genuinely new work returns to the completion gate; merge never dispatches.
 - **Fresh adversarial subagent** — the diff is piped directly, never hand-transcribed; the subagent stays coverage-aware, refactor-aware, relocation-aware, and introduction-claim-aware, auth-boundary-aware (background fetches on public pages are re-checked against a moved auth boundary in a no-session browser), and transaction-state-aware (a change or fix sketch that disconnects, resets, or swaps a connection is traced through every open transaction and savepoint), and fail-safe-policy-aware (a promised safe outcome on dependency failure is checked on its raise path, a repeated call, every later call site in the same unit of work, and any noise filter — not only at its entry point). The brief states only environment facts proven by a command, with a

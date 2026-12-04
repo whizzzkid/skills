@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.04-001809"
+  version: "2026.12.04-230106"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -91,6 +91,12 @@ fi
 git fetch origin "$BASE" --quiet
 MERGE_BASE=$(git merge-base HEAD "origin/$BASE")
 ```
+
+- **Stacked PR → review the whole stack once.** `BASE` is a parent layer and a lower layer's head has no clear record →
+  run from the top layer with `BASE="$DEFAULT"`: one dispatch over the cumulative diff, never one per layer. Attribute
+  each finding to the lowest layer whose own diff adds the line; Step 6 writes the verdict record for every layer head
+  the diff covers. (Per-layer diffs miss cross-layer interactions and multiply dispatches; a top-only record leaves
+  every lower layer's merge gate without one.)
 
 Refuse to proceed on uncommitted changes. Build the surface map:
 
@@ -171,6 +177,9 @@ a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff
 
 - Create `.review-playground/` only if needed (never commit a `.gitignore` entry for it); confine writes there. One
   script per runtime-behavior finding; drive each with the production runtime.
+  - `git check-ignore -q .review-playground` fails → append `.review-playground/` to
+    `$(git rev-parse --git-path info/exclude)` (local, uncommitted, shared by every worktree). (Unignored, it shows as
+    untracked and reads as uncommitted work on re-invoke.)
 - **Important — scope every local run to the changed examples; never a suite or a whole spec directory.** CI owns suite
   pass/fail (a green local run adds nothing; a red one is usually environmental, not a PR defect). Name the changed
   method's spec file and filter to it (`<runner> <spec-file> -e '<changed method>'`). Spend local effort driving the
@@ -208,6 +217,7 @@ Deduplicate by `(file, line, category)`, then return one verdict.
   each finding's fingerprint, reproducer, and fix sketch. Caller fixes and re-invokes.
 - **Suggestions only:** print suggestions; offer A/B/C: fix all in-line, clear with TODO, or defer to tracked work. Auto
   mode defaults to A when every fix-sketch is <10 lines, else B.
+- **Stack review (Step 1):** write each record once per covered layer head, not only for the top.
 
 Bot reviewers (`*[bot]`) present → also: bots retract and repost replacement threads post-push, so re-fetch after push
 and match by `(path, line, body_excerpt)`, not REST comment ID; emit `session_resolved_classes` keyed by
@@ -221,7 +231,8 @@ design change (not a contained fix), offer *narrow/revert the triggering change 
 PR* alongside fix-inline — prefer it when the blocker sits in complexity this PR introduced (removing that code often
 beats adding more to make it correct). Then:
 
-1. Caller fixes each blocker via `wk-commit` (one atomic commit per fix).
+1. Caller fixes each blocker via `wk-commit` (one atomic commit per fix). Stack → fix on the finding's attributed layer
+   (Step 1), bottom-up, then propagate upward per `wk-pr`'s stacking rules; never hand-rebase a pushed layer.
 2. Fix every structurally-parallel sibling in the same round. For a value/message/constant-reporting defect, grep the
    entire changed file for every site of the same shape; fix each unless divergence is justified.
 3. Re-invoke: delta maps only to recorded findings → validate those findings, skip full sweeps and subagent; all fixed →
