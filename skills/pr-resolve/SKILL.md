@@ -53,7 +53,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.11.24-185103"
+  version: "2026.12.04-172207"
   model:
     openai: gpt-5.6-terra
 ---
@@ -82,19 +82,26 @@ sync/fetch (Steps 2–3); never drop tail steps (9.4 learnings, 9.5 CI wait+loop
    feedback:** keep them active when their review was submitted before the user joined the PR (takeover, co-author:
    `submittedAt` precedes the user's first commit on the branch) or its state is `CHANGES_REQUESTED`; reply with the
    fix SHA and resolve like any reviewer thread.
-7. **Base cleanliness.** Conflict markers or `$BEHIND > 0` → integrate first. Bot reviews are first-class;
-   adversarial-review gates merge, not push.
+7. **Base cleanliness.** **Important:** conflict markers, `$BEHIND > 0`, or a conflicting merge state → integrate
+   first, whatever the comment count. Bot reviews are first-class; adversarial-review gates merge, not push.
 
 ## Step 1: Identify the PR
 
-`gh pr view --json ...` (commands.md §1). Extract `{owner}`, `{repo}`, `{number}`, `{base_branch}`, `{head_sha}`.
+`gh pr view --json ...` (commands.md §1). Extract `{owner}`, `{repo}`, `{number}`, `{base_branch}`, `{head_sha}`,
+`{mergeable}`, `{merge_state}` (`mergeable`, `mergeStateStatus`).
 Co-author: `$PR_AUTHOR != $CURRENT_USER` → treat both as self for exclusion (minus Hard Rule 6's reviewer-era
 exception), add `Co-authored-by:` per commit.
 
 ## Step 2: Sync Branch (commands.md §2)
 
-**HARD RULE — Step 2 is unconditional.** Run fetch + ahead/behind before triaging any comment, whatever the branch
-state; "already up to date" is an outcome, not a skip reason. Step 9's test-merge is not a sync substitute.
+**HARD RULE — Step 2 is unconditional: fetch, ahead/behind, AND integration.** Run before triaging any comment,
+whatever the branch state or comment count; "already up to date" is an outcome, not a skip reason. Step 9's test-merge
+is not a sync substitute.
+
+- `$BEHIND > 0`, `mergeable: CONFLICTING`, or `mergeStateStatus: DIRTY` → integrate (item 3) before any report; never
+  offer the sync as an optional follow-up. `UNKNOWN` → re-query until computed. (Integration read as subordinate to
+  the comment workload leaves a conflicting PR unmerged.)
+- Zero unresolved comments → terminal state is "branch integrated and mergeable", never "nothing to resolve".
 
 1. Conflict-marker pre-flight first: `git diff --check`; markers → resolve before fetch.
 2. Reconcile remote PR branch → fetch, rebase if remote ahead.

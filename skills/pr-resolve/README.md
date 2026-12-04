@@ -4,7 +4,7 @@
 > and manage the full resolution cycle from branch sync through push, CI
 > polling, and session retro.
 
-**Version:** `2026.11.24-185103`
+**Version:** `2026.12.04-172207`
 
 ## Invocation
 

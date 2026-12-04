@@ -6,7 +6,7 @@ to keep the skill body lean. Every command here is load-bearing; use exactly.
 ## Step 1 — Identify the PR
 
 ```bash
-gh pr view --json number,title,body,baseRefName,headRefName,url,headRefOid
+gh pr view --json number,title,body,baseRefName,headRefName,url,headRefOid,mergeable,mergeStateStatus
 ```
 
 Co-author detection:
