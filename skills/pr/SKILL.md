@@ -37,7 +37,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.04-172426"
+  version: "2026.12.04-211648"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -197,8 +197,8 @@ After draft creation (or pushing new commits to an existing PR):
 
 1. **`wk-pr-resolve` drift check** — surface and resolve drift in description, self-review threads, reviewer comments.
 2. **Sync description + check off CI items** — tick satisfied test-plan items; re-sync after every state change.
-3. **HARD RULE — self-review is mandatory after CI green.** If Step 3's self-review was skipped, invoke now. No
-   size/scope exemption; skipping requires explicit user instruction this session — never silent skip.
+3. **Important:** **HARD RULE — self-review is mandatory after CI green.** If Step 3's self-review was skipped,
+   invoke now. No size/scope exemption; skipping requires explicit user instruction this session — never silent skip.
 4. **Address automated feedback** — fetch unresolved `reviewThreads` (GraphQL, per Rule 5; REST comments carry no
    resolution state) plus review bodies. Fix small correct findings in-round; defer only large, contested, or
    out-of-scope ones.
@@ -212,6 +212,10 @@ rounds don't reset it; applies to every draft the session opened, not only the l
 - **HARD RULE — check off the test-plan boxes before `gh pr ready`, not after.** Tick boxes verified by local checks;
   leave unverified unticked; re-sync when CI goes terminal. Every identifier written while ticking comes from a
   command this turn (Rule 4).
+- **Important:** **HARD RULE — no `gh pr ready` until `wk-self-review` has run for this PR this session.** Every
+  diff size, one-line included (Step 4 item 3). Not run → invoke it now, then ready; after ready, dispatch the gate
+  below. A skipped mandatory step is run, never only disclosed in the hand-off. (Tiny diffs read as exempt skipped
+  both reviews.)
 - `gh pr ready` → confirm: "PR #{number} is marked ready for review: {url}"
 
 ### Adversarial-review gate (after ready, before merge)

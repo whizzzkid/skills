@@ -3,7 +3,7 @@
 > Create and manage GitHub pull requests — draft creation, stacking, CI polling, self-review, and marking
 > ready — with adversarial review gating every transition.
 
-**Version:** `2026.12.04-172426`
+**Version:** `2026.12.04-211648`
 
 ## Invocation
 
@@ -62,6 +62,9 @@ flowchart TD
   it. Finding-response commits and tree-identical rewrites preserve clearance;
   only unmatched new work gets a delta-scoped review. Clear lineage is required
   before merge or `--auto` enablement. No size exemption.
+- **Self-review gates `gh pr ready`:** no PR is marked ready until [`wk-self-review`](../self-review/README.md) has
+  run for it this session, whatever the diff size; a skipped mandatory step is run on discovery, never only confessed
+  in the hand-off.
 - **Review threads are re-polled after every push:** green CI and a merge state of "review required" never mean only
   approval is left. Before any status report the skill queries unresolved `reviewThreads` (GraphQL) once each bot
   reviewer has reviewed the current head, and treats any open thread as work.
