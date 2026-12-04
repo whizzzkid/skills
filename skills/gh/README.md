@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.04-172426`
+**Version:** `2026.12.04-201130`
 
 ## Invocation
 
@@ -104,6 +104,10 @@ flowchart TD
 - **Green visible checks can still omit a required context:** when merge state is
   blocked, compare ruleset requirements against the current HEAD rollup; an
   absent context is a blocker without a failure.
+- **Platform-behavior claims cite a reference or a probe:** before saying what a keyword, event, or API does, the
+  agent quotes the matching skill reference; with no reference and no cheap probe, it labels the claim unverified and
+  gives the post-event check. A field that does not cover the case (`closingIssuesReferences` for a PR target) is not
+  evidence.
 - **"Can't block merge" is a cited claim:** before calling a check or red build advisory, read the branch's
   ruleset rules and classic protection and cite the required contexts; pipeline config never proves it.
 - **Stack metadata is not a gate SHA:** use `gh stack view --json` for topology

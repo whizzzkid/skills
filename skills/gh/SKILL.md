@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.04-172426"
+  version: "2026.12.04-201130"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -197,6 +197,13 @@ gh api "repos/{owner}/{repo}/rules/branches/{branch}" \
   --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]'
 gh api "repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks" --jq '.contexts'  # 404 = no classic rule
 ```
+
+**A claim about how GitHub behaves cites a loaded reference or a probe, never memory.** Before telling the user what a
+keyword, event, or API does, grep the active skills' `references/` for the topic and quote the matching rule. Nothing
+covers it and no cheap probe exists → label the claim "unverified" and give the post-event check. Cite only a field
+that covers the case: `closingIssuesReferences` lists issues only, so an empty list proves nothing about a PR target.
+A closing keyword's effect on a PR shows as a `ClosedEvent` whose `closer` is the merging PR (a manual close leaves
+`closer` null). (Remembered platform behavior goes stale; the references hold the field-verified corrections.)
 
 ## Retrying transient API failures
 

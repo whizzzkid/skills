@@ -18,5 +18,7 @@ reversed it: every PR named by `Closes #N` in a merged combined dependency PR ca
 `closer` is that merged PullRequest, with the merger as actor, seconds after the merge. A manual `gh pr close`
 leaves `closer` null, so the event is the keyword's. Probe:
 `gh api graphql` → `pullRequest.timelineItems(itemTypes:[CLOSED_EVENT]){... on ClosedEvent{closer{__typename}}}`.
+The merged PR's `closingIssuesReferences` stays empty even then: it indexes issues only, so it is no evidence
+either way for a PR target (re-probed 2026-12-04).
 
 **Where** — Step 2, PR body composition, whenever a PR supersedes or references another PR for closure.
