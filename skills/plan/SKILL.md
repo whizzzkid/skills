@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.03-233409"
+  version: "2026.12.04-220436"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -84,6 +84,10 @@ Proceed to Step 1 only when every blocker resolves.
    codebase topology (files, modules, entry points, blast radius); B — spec/ticket context (Jira ACs, specs/ADRs, open
    PRs on same files); C — test coverage/history (existing tests, tested vs untested behaviors); D — prior art
    (closest implementation, shared helpers/lib modules).
+4. **Overlapping open PR → scope question before design.** Research finds an open PR touching the same tables,
+   schema, or hot path → ask one `[HUMAN-IN-LOOP]` question before any design fan-out: absorb it (`wk-pr-takeover`),
+   stack on it, or stay independent. Stalled (draft, no recent activity) → offer absorb first. (The answer changes
+   the data model; designing around the PR first forces a rewrite and a restart.)
 
 Contradictions between agents → probe further, not guess. User tags a file by path AND describes its role → read
 it and compare purpose to description; mismatch + better sibling → surface before drafting.
@@ -128,7 +132,8 @@ criteria, parallel budget, exclusions, numbered phases.
   lift into helper, migrate existing caller (separate commit), extend.
 - **Duplication probe:** adding to a large mixed-content file (>200 lines) → grep it for the function/event/feature
   name first; match → remove/replace/merge, never add alongside. New spec → grep open PRs; found → stack and
-  extend. New skill → ask if it's a new verb on an existing skill's noun; yes → add routing mode.
+  extend unless the Step 1 overlap answer chose otherwise. New skill → ask if it's a new verb on an existing
+  skill's noun; yes → add routing mode.
 - **Rule-set doc sync:** diff modifies check/validator/rule file → grep guides for count-enumerations; add sync step.
 - **Tool/producer swap:** tool swap → probe replacement defaults match prior behavior; identify gap-closing flags.
   Lookup→scan switch → audit upstream producer; add filter step.
@@ -150,8 +155,8 @@ Check before presenting; flag every failure inline (`⚠️ MISSING: …`) and r
 - Every `[AGENT-READY]` has concrete instructions; every `[HUMAN-IN-LOOP]` names the decision.
 - No unjustified sequential ordering; parallel budget = max phase width; every phase boundary has a commit.
 - All 10 mandatory elements present. Arch artifact → element 9 present. Ticket → Jira lifecycle steps present.
-- Jira pre-flight, user artifacts, prefactor, duplication, rule-set sync, tool/producer swap, frequency,
-  secret-ownership probes each ran when applicable. Self-generated findings: fold immediately as mandatory
+- Jira pre-flight, user artifacts, overlapping-PR, prefactor, duplication, rule-set sync, tool/producer swap,
+  frequency, secret-ownership probes each ran when applicable. Self-generated findings: fold immediately as mandatory
   corrections; re-present only when scope/phasing/PR count changes.
 
 ## Step 5: Present and Wait for Approval

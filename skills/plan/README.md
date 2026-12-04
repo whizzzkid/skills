@@ -2,7 +2,7 @@
 
 > Use when planning any non-trivial task — grills for ambiguities, researches the codebase in parallel, validates from multiple personas, and produces an explicitly-numbered, agent-parallelizable plan ready for [wk-workflow](../workflow/README.md) execution.
 
-**Version:** `2026.12.03-233409`
+**Version:** `2026.12.04-220436`
 
 ## Invocation
 
@@ -20,7 +20,7 @@ flowchart TD
     C --> D{Resolved?}
     D -- no --> C
     D -- yes --> E
-    B -- no --> E[Step 1: Research — gates + parallel agents]
+    B -- no --> E["Step 1: Research — gates + parallel agents<br/>overlapping open PR: absorb, stack, or independent?"]
     E --> F[Step 2: Multi-persona analysis<br/>Implementor · Reviewer · Security · Ops · Product]
     F --> G{Unresolved concerns?}
     G -- scope conflict --> C
@@ -65,6 +65,9 @@ Before agent dispatch, clear these gates in order:
 - **Jira ticket pre-flight** — resolve ticket status before any exploration.
 - **User-provided artifacts first** — read URLs, PRs, files, build IDs, or stack frames before spawning agents.
 - **MCP-before-client check** — prefer MCP for interactive third-party calls when available.
+- **Overlapping open PR question** — when research finds an open PR on the same tables, schema, or hot path, ask once
+  whether to absorb it (via [wk-pr-takeover](../pr-takeover/README.md)), stack on it, or stay independent before any
+  design work; a stalled draft is offered for absorption first.
 
 ## Planning Probes
 
@@ -72,7 +75,8 @@ Run these probes during research and validation:
 
 - **Prefactor probe** — lift shared logic before adding a new caller of an existing pattern.
 - **Intra-file duplication probe** — grep large mixed-content files before adding a new block.
-- **Spec pre-flight** — extend an in-flight spec on an open PR before creating a new one.
+- **Spec pre-flight** — extend an in-flight spec on an open PR before creating a new one, unless the overlap
+  question chose otherwise.
 - **New-capability probe** — add a mode to an existing skill before scaffolding a standalone skill.
 - **Rule-set doc sync probe** — sync authoring guides that enumerate rule counts.
 - **Tool-swap flag-parity probe** — verify replacement tool defaults and flags.
@@ -108,5 +112,6 @@ Run these probes during research and validation:
 |---|---|
 | [wk-workflow](../workflow/README.md) | Phase 1 delegates to this skill; executes the approved plan |
 | [wk-jira](../jira/README.md) | Step 1 pre-flight fetches ticket acceptance criteria via Stage 0+1+2 |
+| [wk-pr-takeover](../pr-takeover/README.md) | Step 1 overlap question — an absorbed open PR is taken over before design |
 | [wk-adversarial-review](../adversarial-review/README.md) | Every plan includes exactly one adversarial review step, at the completion gate |
 | [wk-arch-review](../arch-review/README.md) | Mandatory element 9 — owns the authoring path: one review at draft-complete, before the plan is presented |
