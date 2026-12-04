@@ -48,6 +48,18 @@ SUBAGENT CONTRACT (mandatory):
 - YOUR SHELL MAY SKIP THE USER'S PROFILE: a CLI `command not found` or an unset env var (e.g. `$GITHUB_ORG`) → retry once as `. "$HOME/.profile" >/dev/null 2>&1; <cmd>` before reporting the domain unavailable; still failing → report the exact error.
 ```
 
+## Orchestrator: dispatch
+
+Relocated from `SKILL.md` Stage 2 to hold the body under its size ceiling; each rule's headline stays inline.
+
+- **Brief exact tool names, not just keywords.** Before dispatch, load each roster connector's schemas once in main
+  (`select:<name>,…`); give every agent its exact names beside the ToolSearch keyword (keyword hits can be auth
+  stubs or omit the tool, yielding a false `tool_unavailable`).
+- **Split carry-over rechecks before dispatch.** Never hand each agent the whole prior-page index: pre-split by
+  domain, order each subset oldest/highest-priority first, state an item cap fitting the word cap. Over-cap subset →
+  extra agent for that domain; still-unchecked items keep prior text tagged "not reverified", never shown checked.
+  (A full-index recheck burns the budget early; ordering makes the cap cut the tail, not the head.)
+
 ## Orchestrator: truncated results
 
 - A result that ends mid-item or mid-section is truncated, not complete — never compile from it as if whole.
