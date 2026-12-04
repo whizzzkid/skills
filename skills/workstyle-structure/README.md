@@ -2,7 +2,7 @@
 
 > Layout & structure gate for code the agent writes — imports-at-top, guard clauses, bounded nesting, single-responsibility, no nested, multi-line, or in-argument ternaries, no magic values, no boolean traps, no dead code, and a duplication threshold that triggers wk-refactor.
 
-**Version:** `2026.11.30-225145`
+**Version:** `2026.12.04-001809`
 
 ## Invocation
 
@@ -22,7 +22,8 @@
 - **No magic numbers/strings** — name semantic literals as constants.
 - **No boolean-trap parameters** — use options objects, keyword args, or enums.
 - **No commented-out code** — delete it; explain anything preserved.
-- **Avoid duplication** — three near-identical sites is the lift threshold.
+- **Avoid duplication** — three near-identical sites is the lift threshold; a constant one side already owns is fixed
+  or read there, never mirrored into a second language.
 - **Invoke [`wk-refactor`](../refactor/README.md)** when duplication is frequent (≥ 3 in-diff sites or ≥ 5 repo copies).
 
 ## Noteworthy

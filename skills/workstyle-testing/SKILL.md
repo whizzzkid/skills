@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.03-222703"
+  version: "2026.12.04-001809"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -112,6 +112,11 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   with a mutation that changes behavior unambiguously (e.g. a
   per-caller lock name), never a truthiness trick the language may
   not honor. (A spec that stays green without the fix is vacuous.)
+- **Mutate the call site, not only the unit.** A new or changed
+  helper with its own spec → also revert its caller to the old path
+  and re-run the caller's tests; still green → the wiring is
+  untested, so add a caller-level test. (A unit spec proves the
+  helper works, never that anything calls it.)
 - **Race specs force the window open.** For check-then-act races, a
   start barrier is not enough: wrap the check step in a bounded
   rendezvous (each thread waits, with timeout, until all have

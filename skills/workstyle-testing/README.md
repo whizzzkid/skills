@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.12.03-222703`
+**Version:** `2026.12.04-001809`
 
 ## Invocation
 
@@ -29,6 +29,8 @@
   visibility are not proof.
 - A regression test is trusted only after it runs red with the fix defeated; check-then-act race specs wrap the
   check step in a bounded rendezvous so the race window actually opens.
+- A new helper's spec is backed by a call-site mutation: revert the caller to its old path; a still-green caller
+  suite means the wiring is untested.
 - Every blocking wait in a test (FIFO/socket read, child `wait`, lock acquire) runs under a hard timeout — a portable
   `perl -e 'alarm N; exec @ARGV'` wrapper, since stock macOS lacks GNU `timeout` — with a fresh pipe per case and
   background writers killed and reaped in teardown, so a hang fails instead of stalling the suite. A bounded blocking

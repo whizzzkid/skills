@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.03-234001"
+  version: "2026.12.04-001809"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -175,9 +175,9 @@ a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff
   pass/fail (a green local run adds nothing; a red one is usually environmental, not a PR defect). Name the changed
   method's spec file and filter to it (`<runner> <spec-file> -e '<changed method>'`). Spend local effort driving the
   change's failure paths (timeouts, exhausted retries, malformed/partial responses, degraded deps, non-zero exits).
-- Mutation-test each new test: flip a conditional, hardcode a return, swap args, remove an assertion → green = fake
-  test. **Each cycle inherits that scoping** — N mutations × a full directory is the dominant cost, and a killing test
-  is by construction among the changed examples.
+- Mutation-test each new test: flip a conditional, hardcode a return, swap args, remove an assertion, revert a new
+  call site to its old path → green = fake test (or untested wiring). **Each cycle inherits that scoping** — N
+  mutations × a full directory is the dominant cost, and a killing test is by construction among the changed examples.
   - Matcher/filter comparing field X → confirm the test fixtures set X to a production-realistic non-zero value; a
     helper's zero default lets a `spec.X == f.X` mutant survive (empty equals empty). Report the fixture gap.
   - Guard test (golden, snapshot, drift/regen check) killing a mutant → obey its failure message literally (paste its

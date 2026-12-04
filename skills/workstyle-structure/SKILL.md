@@ -19,7 +19,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.30-225145"
+  version: "2026.12.04-001809"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -110,6 +110,10 @@ Manual: `/wk-workstyle-structure scan` (full working tree) · `/wk-workstyle-str
   - Two duplicates can stay; copy-paste the third time means lift.
   - Pure-coincidence similarity (same shape, unrelated semantics)
     is not duplication — do not force an abstraction across it.
+  - A value one side already owns as a constant (another
+    language, service, or config) → fix it on the owning side or
+    read it from there; never mirror it in a second language. (A
+    mirrored constant drifts with no test to catch it.)
 - **Invoke `wk-refactor` when duplication is frequent.** If the
   current change touches ≥ 3 near-identical sites, or the codebase
   already carries ≥ 5 copies of a pattern the change extends,
