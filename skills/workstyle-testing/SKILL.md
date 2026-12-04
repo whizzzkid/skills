@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-001809"
+  version: "2026.12.04-200716"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -117,6 +117,15 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   and re-run the caller's tests; still green → the wiring is
   untested, so add a caller-level test. (A unit spec proves the
   helper works, never that anything calls it.)
+- **End every bats `[[ ]]` or `(( ))` that is not the test's last
+  command in `|| false`.** Bash older than 4.1 (stock macOS
+  `/bin/bash` 3.2, which bats's `#!/usr/bin/env bash` runs when it is
+  first on `PATH`) exempts both from errexit, so a false mid-test check
+  is inert and the test stays green; `[ ]` and plain commands still
+  fail. Run mutants and new tests under bash ≥ 4.1 as well
+  (`PATH="$(brew --prefix)/bin:$PATH" bats …`); a green bash 3.2 run
+  is weaker evidence than a bash 5 CI run. (An inert check accepts any
+  output, so a suite stays green locally while CI fails it.)
 - **Race specs force the window open.** For check-then-act races, a
   start barrier is not enough: wrap the check step in a bounded
   rendezvous (each thread waits, with timeout, until all have
