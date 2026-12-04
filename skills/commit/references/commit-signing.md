@@ -1,7 +1,7 @@
 # Commit Signing
 
-All commits MUST be signed. Never use `--no-gpg-sign`, `-n`, or
-`git -c commit.gpgsign=false`.
+All commits MUST be signed — WIP, parking, and local-only commits included. Never
+use `--no-gpg-sign`, `-n`, or `git -c commit.gpgsign=false`.
 
 ## Pre-Signing Verification
 

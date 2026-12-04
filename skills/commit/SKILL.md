@@ -25,7 +25,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.03-203632"
+  version: "2026.12.04-232646"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -96,7 +96,10 @@ it produces is agent-created.
 
 ## Commit Signing
 
-- Sign all commits. Never use `--no-gpg-sign`, `-n`, or `git -c commit.gpgsign=false`.
+- **Important — sign every commit; a commit's lifetime grants no exemption.** Never use `--no-gpg-sign`, `-n`, or
+  `git -c commit.gpgsign=false`. A WIP or parking commit (the stash alternative before a branch switch), a local-only
+  commit, or one a later soft-reset discards is signed when made. (A "throwaway" commit reads as exempt; the rule has
+  no such carve-out.)
 - **Important — on signing failure, probe the login shell before touching or proposing any config change.** Config
   files lacking the key prove nothing: signing config often arrives as env (`GIT_CONFIG_PARAMETERS`,
   `GIT_CONFIG_COUNT`) exported only by the login profile, which a non-login agent shell never inherits.

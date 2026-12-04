@@ -2,7 +2,7 @@
 
 > Use when creating git commits or pushing code. Enforces conventional commits with emoji, commit signing, and safe push behavior.
 
-**Version:** `2026.12.03-203632`
+**Version:** `2026.12.04-232646`
 
 ## Invocation
 
@@ -52,8 +52,9 @@ flowchart TD
 - **Hooks are never bypassed** — `--no-verify` and every env/config disable (`LEFTHOOK=0`, `HUSKY=0`, `SKIP=`)
   are the same forbidden bypass; satisfy the failing gate instead (fix a red test or lint in reach, never hand
   the push back). With unowned untracked files in the tree, stage explicit paths, never a directory.
-- **Signing is non-negotiable** — `--no-gpg-sign`, `-n`, and `git -c commit.gpgsign=false` are forbidden. For
-  signed merges or rewrites, verify the configured key and SSH agent from the exact execution shell before starting.
+- **Signing is non-negotiable** — `--no-gpg-sign`, `-n`, and `git -c commit.gpgsign=false` are forbidden, WIP and
+  parking commits included. For signed merges or rewrites, verify the configured key and SSH agent from the exact
+  execution shell before starting.
   If only the login shell exposes both, run there with the verified key through one-shot `git -c`; only a completed
   signed commit with a raw `gpgsig` header proves success. On a signing failure, a key missing from config files
   proves nothing: probe the login shell for env-delivered config (`GIT_CONFIG_PARAMETERS` / `GIT_CONFIG_COUNT`,
