@@ -37,7 +37,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.03-234629"
+  version: "2026.12.04-172426"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash

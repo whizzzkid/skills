@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.04-100015"
+  version: "2026.12.04-172426"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -122,16 +122,22 @@ Projections needing shell values (`gh --jq` takes no `--arg`) and endpoint quoti
 
 Route all GitHub write operations (PR create/edit, review comments, inline replies, issue comments, thread state
 changes) through this skill. Build JSON bodies with `jq -n`, never heredocs. Review `comments[]` take line anchors only
-— off-diff findings go in the review body (file-level exists only on the single-comment endpoint). **Important:** check for
-the acting user's PENDING review (`GET /pulls/{n}/reviews`, `state == PENDING`) before any thread reply — GraphQL
-joins that draft invisibly, REST `/replies` 422s; resolve a thread only
-after its reply is visible, never in the same chained command. REST
-`/replies` 422 `one pending review` → **Important:** stop and ask the user to submit or discard their draft, or to
-approve adding the replies to it; then reply in every thread. Never submit or delete the draft yourself; never react
-without an in-thread reply; never move thread answers to an issue comment (issue comments carry non-thread findings
-only). Resolve
-repo names from the API, not URLs. Use the reactions API for emoji responses. Full API surface rules, endpoint gotchas,
-and pending-review guards: [`references/github-api-surfaces.md`](references/github-api-surfaces.md).
+— off-diff findings go in the review body (file-level exists only on the single-comment endpoint). **Important:** check
+for the acting user's PENDING review (`GET /pulls/{n}/reviews`, `state == PENDING`) before any thread reply — GraphQL
+joins that draft invisibly, REST `/replies` 422s; resolve a thread only after its reply is visible, never in the same
+chained command. REST `/replies` 422 `one pending review` → **Important:** stop and ask the user to submit or discard
+their draft, or to approve adding the replies to it; then reply in every thread. Never submit or delete the draft
+yourself; never react without an in-thread reply; never move thread answers to an issue comment (issue comments carry
+non-thread findings only). Resolve repo names from the API, not URLs. Use the reactions API for emoji responses. Full
+API surface rules, endpoint gotchas, and pending-review guards:
+[`references/github-api-surfaces.md`](references/github-api-surfaces.md).
+
+**Read-modify-write of a PR/issue body: gate the write on the read.** Run from the repo or pass
+`-R owner/repo`. PATCH only when the read exits 0, the captured file is non-empty (`test -s`), and every substring
+being replaced is present (`command grep -qF`); any gate fails → stop, never write. Re-fetch after the write. (Run
+outside the repo, the read fails `not a git repository` yet `> file` leaves it empty, and `-F body=@file` blanks the
+body.) Blanked body → restore the prior revision from GraphQL `userContentEdits`; gated sequence and recovery query:
+[`references/github-api-surfaces.md`](references/github-api-surfaces.md).
 
 **HARD RULE — outbound comment bodies are terse: the point, then the footer.** Covers every comment surface posted for
 the user: review bodies, inline comments, replies, PR/issue conversation comments (PR/issue descriptions follow their

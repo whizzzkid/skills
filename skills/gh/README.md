@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.04-100015`
+**Version:** `2026.12.04-172426`
 
 ## Invocation
 
@@ -82,6 +82,9 @@ flowchart TD
   timestamp — so readers see the skills as they were when the message posted, not moving HEAD.
 - **PR-body footer placement is server-verified:** after create/edit, re-fetch the returned body and rerun the footer
   gate; generated reference metadata is preserved before the final footer, with one bounded corrective resubmission.
+- **Body read-modify-write is gated on the read:** a read run outside the repo fails yet leaves an empty capture, so
+  the PATCH runs only after the read exits 0, the capture is non-empty, and every replaced substring is present. A
+  blanked body is restored from GraphQL `userContentEdits`.
 - **Rollup union rules sit in their own section:** `Reading statusCheckRollup` is placed ahead of the `--watch`
   guidance and applies to every consumer — the watch subcommand, a hand-rolled `until` poll, or a one-shot readiness
   check. CheckRun nodes carry `.status`/`.conclusion`; commit Status nodes carry `.state` with `.status == null`, so a

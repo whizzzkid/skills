@@ -9,13 +9,14 @@ title: PR description metadata preservation
 - Automation-generated blocks: `**Build:** [...]` links, `<details>` context sections, generator footer lines
 - Any line that begins with a recognized keyword the PR system or CI bot owns
 
-**Why this matters:** `gh pr edit --body-file` and `gh pr edit --body` replace the entire body with no merge. There is no recovery path — silently dropping `Closes #N` means the linked issue stays open after merge; dropping `Co-authored-by:` erases contributor attribution from the GitHub commit graph.
+**Why this matters:** `gh pr edit --body-file` and `gh pr edit --body` replace the entire body with no merge. Recovery is manual (prior revisions live only in GraphQL `userContentEdits`; see `wk-gh` Step 3) — silently dropping `Closes #N` means the linked issue stays open after merge; dropping `Co-authored-by:` erases contributor attribution from the GitHub commit graph.
 
 **How to preserve:**
 
 ```bash
-# Read current body before any edit
-CURRENT_BODY=$(gh pr view {number} --json body --jq .body)
+# Read current body before any edit; stop if the read failed or came back empty
+CURRENT_BODY=$(gh pr view {number} --json body --jq .body) || exit 1
+[[ -n "$CURRENT_BODY" ]] || exit 1
 
 # Extract metadata lines
 CLOSES=$(echo "$CURRENT_BODY" | grep -E '^(Closes|Fixes|Resolves|Refs) #')

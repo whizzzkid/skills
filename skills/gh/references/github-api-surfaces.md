@@ -69,6 +69,33 @@ overwrites the description with a blank body while reporting success. Always
 re-fetch after any body edit — `gh pr view --json body --jq '.body | length'` — a
 "Body updated" message is not proof the content survived.
 
+**Gate every body read-modify-write on the read.** A read run outside the repo
+fails `not a git repository` (rc 1) yet `> file` leaves an empty file; a chained
+`-F body=@file` PATCH then overwrites the body with `""`. Run from the repo or
+pass `-R`, and stop on any failed gate:
+
+```bash
+set -euo pipefail
+gh pr view "$n" -R "$owner/$repo" --json body --jq .body > "$cur"
+test -s "$cur"
+command grep -qF -- "$old_text" "$cur"   # every substring being replaced
+# ...write the edited body to "$next"...
+test -s "$next"
+gh api -X PATCH "repos/$owner/$repo/pulls/$n" -F body=@"$next"
+gh pr view "$n" -R "$owner/$repo" --json body --jq '.body | length'
+```
+
+**Recover a blanked body from `userContentEdits`.** Nodes are newest-first and each
+`diff` holds that revision's full body, so node 0 is the current (blanked) body and
+node 1 the prior one:
+
+```bash
+gh api graphql -f o="$owner" -f r="$repo" -F n="$n" -f query='
+  query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){
+    pullRequest(number:$n){userContentEdits(first:5){nodes{editedAt diff}}}}}' \
+  --jq '.data.repository.pullRequest.userContentEdits.nodes[1].diff' > "$restored"
+```
+
 **A pending review silently swallows a GraphQL reply.** When the acting user
 already has a PENDING review on the PR, the `addPullRequestReviewComment`
 mutation with `inReplyTo` set but `pullRequestReviewId` omitted attaches the
