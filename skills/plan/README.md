@@ -2,7 +2,7 @@
 
 > Use when planning any non-trivial task — grills for ambiguities, researches the codebase in parallel, validates from multiple personas, and produces an explicitly-numbered, agent-parallelizable plan ready for [wk-workflow](../workflow/README.md) execution.
 
-**Version:** `2026.12.04-220436`
+**Version:** `2026.12.04-222725`
 
 ## Invocation
 
@@ -94,6 +94,9 @@ Run these probes during research and validation:
 - **Test-environment options are probed first** — every precondition a live test needs is checked read-only before the
   environment is offered; an unprobed option is labelled "unverified".
 - **HARD RULE:** Do not start executing any step until the user explicitly approves the plan — silence is not approval.
+- **The plan ends the turn unless approval is unambiguous:** auto mode proceeds in the same turn only when scope is
+  unchanged since the approving prompt and no decision or unseen default is open; proceeding re-states the plan summary
+  at the end of the turn so it is not buried under tool output.
 - **HARD RULE:** Stop at Step 0 when requirements are vague, missing acceptance criteria, or conflicting — planning a wrong requirement produces more rework than grilling.
 - **The plan is checked against the ticket's outcome, not just its bullets:** the problem statement is restated as a post-merge outcome and the plan must achieve it.
 - **Claimed savings are measured first:** when acceptance criteria promise fewer requests or lower latency, the plan models the request sequence before and after and measures the baseline; a contradicting model goes to the user before any fix is drafted.

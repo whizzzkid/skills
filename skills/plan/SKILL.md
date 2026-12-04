@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-220436"
+  version: "2026.12.04-222725"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -167,6 +167,12 @@ Post this summary, then the full plan block:
 
 **HARD RULE: Do not execute until user approves.** Silence is not approval. Auto mode + unambiguous imperative in
 original prompt = approval — present and proceed same turn.
+
+- **Same-turn proceed needs unchanged scope and no open decision.** Proceed same turn only when scope is unchanged
+  since the approving prompt AND the plan carries no `[HUMAN-IN-LOOP]` step, open question, or assumed default the
+  user has not seen. Otherwise end the turn on the plan — it is the message's final content. Proceeding → re-state
+  the summary at the end of the turn's final message. (A plan followed by a long tool run scrolls away unseen; a
+  mid-session scope expansion was never approved.)
 
 After approval → hand off to `wk-workflow` (`Skill(wk-plan, args="<task>")` from its Phase 1); the approved plan
 replaces Phase 1 and `wk-workflow` skips its own planning.
