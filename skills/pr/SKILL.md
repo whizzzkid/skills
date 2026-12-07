@@ -37,7 +37,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.04-224623"
+  version: "2026.12.07-233526"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -73,10 +73,11 @@ Create and manage GitHub PRs: draft mode, stacking, and a post-creation workflow
    `$BEST_BASE != $DEFAULT_BRANCH` → surface the A/B/C prompt first.
 4. **Verify every claim from its source, not memory.** Re-read source files before writing behavioral descriptions;
    quote severity ladders directly. External-capability claims cite upstream source at composition time.
-   **Important:** every identifier (run id, SHA, URL incl. issue-tracker host — resolve it via the tracker connector's
-   accessible-resources call or a sibling PR body, PR number) in the body or any follow-up (ticket comment, CI watch, self-review,
-   cross-link) comes from a command run this turn. A new PR's number comes from `gh pr create` stdout — never
-   extrapolated from earlier PRs (others open in between).
+   **Very important:** every identifier (run id, SHA, URL incl. issue-tracker host — resolve it via the tracker
+   connector's accessible-resources call or a sibling PR body, PR number) in the body or any follow-up (ticket comment,
+   CI watch, self-review, cross-link) comes from a command run this turn. A new PR's number comes from `gh pr create`
+   stdout — never extrapolated from earlier PRs (others open in between). Send a write citing it (supersede comment,
+   `gh pr close --comment`) only after the create returns — never in the same parallel batch (wk-gh sequencing rule).
 5. **HARD RULE — re-poll review threads before every status report after a push.** Green CI plus a `reviewDecision`
    / merge state never proves "only approval left": bots post inline findings under an empty review body. Query
    unresolved `reviewThreads` via GraphQL

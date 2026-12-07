@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.07-230820"
+  version: "2026.12.07-233526"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -139,6 +139,12 @@ being replaced is present (`command grep -qF`); any gate fails → stop, never w
 outside the repo, the read fails `not a git repository` yet `> file` leaves it empty, and `-F body=@file` blanks the
 body.) Blanked body → restore the prior revision from GraphQL `userContentEdits`; gated sequence and recovery query:
 [`references/github-api-surfaces.md`](references/github-api-surfaces.md).
+
+**A write that cites a returned identifier waits for the call that returns it.** A cross-link, supersede comment, or
+close comment naming a new PR/issue number, comment id, or run id goes in a later tool call than the create —
+never in the same parallel batch or a backgrounded chain. Read the value from the create's stdout, then compose.
+(Composed early, the number is extrapolated from the last one seen; PRs and issues share one sequence, so the guess
+lands on the wrong item.)
 
 **HARD RULE — outbound comment bodies are terse: the point, then the footer.** Covers every comment surface posted for
 the user: review bodies, inline comments, replies, PR/issue conversation comments (PR/issue descriptions follow their
