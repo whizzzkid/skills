@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.04-210619"
+  version: "2026.12.07-230820"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -205,6 +205,13 @@ covers it and no cheap probe exists → label the claim "unverified" and give th
 that covers the case: `closingIssuesReferences` lists issues only, so an empty list proves nothing about a PR target.
 A closing keyword's effect on a PR shows as a `ClosedEvent` whose `closer` is the merging PR (a manual close leaves
 `closer` null). (Remembered platform behavior goes stale; the references hold the field-verified corrections.)
+
+**HARD RULE — a force-push is never a history purge.** Before telling the user old commits will be gone from a GitHub
+repo (going public, scrubbing a leak), probe what a push cannot rewrite: `git ls-remote origin 'refs/pull/*'` and
+`gh api "repos/{owner}/{repo}/forks" --jq length`. Any PR ref or fork → old commits stay fetchable by SHA, from the PR
+page, and in forks; offer only a fresh single-commit repo (rename the old one to free the URL) or a GitHub Support
+purge request. Rotate a leaked secret first either way. (GitHub marks `refs/pull/*` read-only; a push rewrites
+branches only.)
 
 ## Retrying transient API failures
 
