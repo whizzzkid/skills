@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.07-225756"
+  version: "2026.12.07-230410"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -32,7 +32,7 @@ Phases run ascending; review gate = Phase 5.5 (post-publish; no Phase 4).
 
 ## Mandatory Activation
 
-Fire on EVERY task producing code changes, a commit, a push, a PR, or a CI build: no opt-out, no "too small" exemption.
+Fire on EVERY task producing code changes, a commit, push, PR, or CI build — no opt-out, no "too small" exemption.
 Resumed session → re-invoke before writing. A planning discussion is NOT a substitute — invoke before the first
 Edit/Write/Bash.
 
@@ -54,7 +54,8 @@ Execute without asking at each step. First match wins:
    parent skill (a parent's "post a comment" step loads nothing; a host attribution reminder is not the footer).
 3. CI fails or review blocks → automatic fix loop, up to 3 attempts.
 4. Terminal directive as a question ("merge?", "push?") → query state, act now; never wait/poll.
-5. Defect diagnosed, owning file known → edit it now; never re-state tradeoffs.
+5. Defect diagnosed / analysis done, owning file known → edit it now; never re-state tradeoffs. A turn with no new
+   facts ends in a write.
 6. Feedback mid-action → finish the authorized action, then adjust.
 
 - A mandated PR lifecycle authorizes push + PR creation; ask only if publishing is optional.
@@ -64,17 +65,16 @@ Execute without asking at each step. First match wins:
   it names (status flags, membership); propose the answer. **Linked artifact first:** prompt references a URL/PR →
   fetch it before parallel research.
 - **Curiosity ≠ commission:** clarifying question after the goal is met → answer, stop; no unasked new proposal.
-- **A turn with no new facts ends in a write** — analysis done, edit the owning file. **Verify mechanism before
-  offering options** — read Y's interface before claiming "accomplish X via Y"; same for comments on an external tool's
-  behavior ([how](references/verify-cli-flags.md#tool-behavior-claims)).
+- **Verify mechanism before offering options** — read Y's interface before claiming "accomplish X via Y"; same for
+  comments on an external tool's behavior ([how](references/verify-cli-flags.md#tool-behavior-claims)).
 - **Read before asserting a gap** — grep the artifact (yours included) that turn and quote the line, else label it
   unverified. (Session memory of what you wrote is not the file.)
 - **Announce-and-invoke same turn:** a skill counts only if its `Skill` call is in the response. Presence + routing:
   [`skill-reference`](references/skill-reference.md).
 
 **HARD RULE — needs shell? then no worktree isolation.** `isolation: "worktree"` blocks Bash, Grep, Glob —
-Read/Edit/Write only, with no runtime error. Decide at dispatch: tests, lint, build, commit, push, PR → never
-`isolation: "worktree"`; else skip isolation, or the coordinator runs shell ops on worktree paths after agents finish.
+Read/Edit/Write only, with no runtime error. Decide at dispatch: tests, lint, build, commit, push, PR → skip
+isolation, or the coordinator runs those shell ops on worktree paths after agents finish.
 
 **Continuity:** the Phase 1 plan is the session contract: enumerate every deliverable before acting. Interrupted →
 update plan, re-state top item, resume earliest incomplete.
@@ -84,7 +84,6 @@ update plan, re-state top item, resume earliest incomplete.
   sub-agent's "targets met" is not plan completion.
 - Item not being done → defer it explicitly, with a reason, same message; never drop it silently. A mid-work gap that
   defeats the ticket's stated outcome is in scope — fix it or ask, never self-defer.
-- Final gate: re-read plan; every step finished or explicitly deferred.
 
 ## Phase 1: Plan
 
@@ -115,9 +114,9 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
   no protection → commit to default. Branch only on PR-gated evidence, detached HEAD, unrelated dirty work, or request.
 - **HARD RULE — upstream OSS pre-flight before first edit.** Public repo owned by someone other than the user or
   `$GITHUB_ORG` (`gh repo view --json visibility,owner`) → read every contributor-facing guide first (`CONTRIBUTING*`,
-  `.github/` templates, `AGENTS.md`, AI-contribution policy — full list in Details); record and follow each obligation
-  (issue-first, DCO `Signed-off-by:`, commit format, changelog, test/lint, docs build) — the project's rule wins over a
-  wk-* default. Search issues and PRs (`--state all`) before any work; duplicate or in-flight PR → stop and ask.
+  templates, AI policy; full list in Details); record and follow each obligation (issue-first, DCO `Signed-off-by:`,
+  commit format, changelog, test/lint, docs build) — the project's rule wins over a wk-* default. Search issues and
+  PRs (`--state all`) before any work; duplicate or in-flight PR → stop and ask.
   Details: [`oss-upstream-contribution`](references/2026-10-23_oss-upstream-contribution.md).
 - **Low noise upstream:** one focused PR, minimal diff; no drive-by refactors/reformatting, self-review inline
   comments, draft churn, or progress-only comments. Batch fix-ups, push rarely. Never put internal names,
@@ -180,10 +179,10 @@ Code standards:
 ## Phase 3: Test
 
 **HARD RULE — select execution environment before validation.** Before first build/lint/test, inspect container,
-devcontainer, runner, repo instructions; use the documented runnable container, else say so before host fallback. Tests running a tool's `init`/`apply`
-(host-mutating) → container only, never the host.
-Explicit validation waiver short-circuits provisioning — never build an env for a removed gate; name what stays
-unverified. Mixed toolchains: [announce subsystem ownership](references/environment-guardrails.md).
+devcontainer, runner, repo instructions; use the documented runnable container, else say so before host fallback.
+Tests running a tool's `init`/`apply` (host-mutating) → container only, never the host. Explicit validation waiver
+short-circuits provisioning — never build an env for a removed gate; name what stays unverified. Mixed toolchains:
+[announce subsystem ownership](references/environment-guardrails.md).
 
 - **An environment failure blocks only the gates that need it.** Registry auth, credentials, daemon, or install
   failure → keep implementing and committing; surface the blocker once (fix CTA, no retry loop) scoped to the gates it
@@ -206,10 +205,9 @@ concurrency, off-by-one). Verify:
 - **Dependent verification fails fast** — run expected-red and green gates separately (one shell → `set -euo pipefail`).
 - **Never take a verdict from `$?` after a pipe** (`wk-workstyle-shell`).
 - **Important — a "slow" build is a hang until its processes prove busy; diagnose before optimizing.** Before
-  changing flags, caching, or parallelism: list build processes' elapsed time and CPU; ~0% CPU → sample its stack;
-  pinned SDK/toolchain → minimal repro with vs without inherited header/SDK env
-  ([commands](references/environment-guardrails.md)). (A 0%-CPU process is blocked; no flag fixes a lock wait or
-  mixed-toolchain headers.)
+  changing flags, caching, or parallelism, run the [diagnosis](references/environment-guardrails.md) (elapsed time +
+  CPU; sample ~0%-CPU stacks; pinned SDK → repro without inherited header env). (A 0%-CPU process is blocked; no flag
+  fixes a lock wait or mixed-toolchain headers.)
 - User-loadable artifact: [`build last`](references/2026-08-04_final-development-build.md); generated:
   [`acceptance`](references/2026-08-01_generated-artifact-acceptance.md). Data-only change → compare published set
   membership/count before vs after.
@@ -256,15 +254,14 @@ the lifecycle its author knew; it passed what the browser broke.)
 ## Phase 5: PR
 
 **HARD RULE — "push succeeded" / "PR created" is NOT "work complete".** After push, `gh pr view 2>/dev/null`; no open
-PR on a feature branch → `wk-pr` immediately (commit-to-default per the Phase 2 probe needs no PR). PR open → Phase 6
-CI watch, same turn.
+PR on a feature branch → `wk-pr` immediately (commit-to-default per the Phase 2 probe — never re-decided — needs no
+PR). PR open → Phase 6 CI watch, same turn.
 
-- **Repo convention:** the Phase 2 probe decides it; never re-decide. **Important:** follow-up branch → fetch, then
-  branch from `origin/<default>`, never `FETCH_HEAD` (linked worktrees share it).
+- **Important:** follow-up branch → fetch, then branch from `origin/<default>`, never `FETCH_HEAD` (linked worktrees
+  share it).
 - **Upstream issue — find, else create, before the PR.** OSS upstream, once local validation passes: reuse the
-  pre-flight's issue; none → `gh issue create --repo <owner/repo>` per the project's template, labels, title convention
-  (repro/motivation, no solution dump); link it with the project's closing keyword. Issue-first → file at pre-flight,
-  wait for a maintainer ack if the guide requires one.
+  pre-flight's issue, else [file one](references/2026-10-23_oss-upstream-contribution.md) per the project's template
+  (problem, not patch); link it with the closing keyword. Issue-first → file at pre-flight, await any required ack.
 - `wk-pr` (never raw `gh pr create`) after tests and Phase 3.5/3.6 pass. **Important:** each stacked PR independently
   completes Phases 5→6.5.
 - **Post-push sync:** `wk-commit` handles PR description sync and stale comment resolution. **HARD RULE:** auto-sync
@@ -337,7 +334,7 @@ Confirm each before claiming done:
 - [ ] PR description current; all threads resolved; version pins exact; scripts have correct permissions
 - [ ] Diagrams use Mermaid; regexes use named captures; ADRs for arch decisions
 - [ ] Upstream OSS: guides followed, issue found or filed and linked, docs + website updated
-- [ ] Session retro via `wk-retro`; every plan step finished or deferred
+- [ ] Session retro via `wk-retro`; plan re-read, every step finished or explicitly deferred
 
 ## Post-Completion
 
