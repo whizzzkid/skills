@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.11.28-052600"
+  version: "2026.12.07-223925"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -109,6 +109,16 @@ Branch name: `dependabot/combined-updates`, or `dependabot/combined-updates-<YYY
   registry-credential export in the same exec shell (re-derive it from that script; never paste the secret literal
   into the command). Why: a lifecycle script's `export` dies with its shell, so container creation installs fine while
   every later exec session fails registry auth.
+- **A scoped re-resolve needs credentials for every source, not just the bumped package's.** Bundler fetches every
+  Gemfile source's index, so a missing private-source credential (`Authentication is required`) fails even an
+  all-public `bundle lock --conservative --update <gem>`. Credential unobtainable (absent from the host, no setup path
+  supplies it) → hand-pin per bump instead:
+  - Read the package's spec block from Dependabot's lockfile (`git show origin/<branch>:<lockfile>`); check every
+    dependency constraint in it against the base lockfile's versions.
+  - All satisfied → edit the version line, add any new dependency lines from that block (and its `CHECKSUMS` line when
+    the lockfile has that section), commit. Any unsatisfied → it needs a transitive bump; exclude that PR and report it.
+  - Report the local install, build, and test gates as unverified (never passed); CI green is then the only gate.
+    (Verified: a scoped update of a public gem fails auth on an unrelated private source.)
 - Track which PRs applied cleanly and which conflicted. Cherry-pick fails irrecoverably for a PR → skip it, log it,
   continue with the rest.
 

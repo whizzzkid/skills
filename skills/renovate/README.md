@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.11.28-052600 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.07-223925 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -78,6 +78,11 @@ flowchart TD
   reproduces the provisioning script's registry-credential export in the same
   exec shell; a deterministic red is rerun with forwarded config-override vars
   unset before any bump takes the blame.
+- **Missing private-source credentials fall back to a hand-pin** — a scoped
+  re-resolve fetches every source's index, so an absent credential blocks even
+  public bumps; each bump is then pinned from Dependabot's lockfile block when
+  base already satisfies its constraints, and local gates are reported
+  unverified with CI as the gate.
 
 ## Integration
 
