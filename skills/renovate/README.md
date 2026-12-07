@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.07-224727 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.07-225447 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -80,7 +80,8 @@ flowchart TD
   unset before any bump takes the blame.
 - **Missing private-source credentials fall back to a hand-pin** — a scoped
   re-resolve fetches every source's index, so an absent credential blocks even
-  public bumps; each bump is then pinned from Dependabot's lockfile block when
+  public bumps. The hand-pin runs only after wk-cloudsmith's refresh-then-forward
+  sequence fails (a missing API-key env var does not count); each bump is then pinned from Dependabot's lockfile block when
   base already satisfies its constraints, and local gates are reported
   unverified with CI as the gate.
 - **Per-bump commits run hooks** — lockfile-only commits are never

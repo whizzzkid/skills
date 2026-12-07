@@ -2,7 +2,7 @@
 
 > Use when creating or debugging a devcontainer for a Rails app (or any mise-managed project).
 
-**Version:** `2026.11.24-234606`
+**Version:** `2026.12.07-225447`
 
 ## Invocation
 

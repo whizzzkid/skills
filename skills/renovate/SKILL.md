@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.07-224727"
+  version: "2026.12.07-225447"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -106,13 +106,16 @@ Branch name: `dependabot/combined-updates`, or `dependabot/combined-updates-<YYY
   - Why: a grouped PR's lockfile can carry transitive majors and platform entries its title and body never name, and
     the Step 1 confirmation covers only the named bumps; Step 4's audit catches them only after they landed.
 - Regenerating inside a container (`devcontainer exec`, `docker compose exec`) → reproduce the provisioning script's
-  registry-credential export in the same exec shell (re-derive it from that script; never paste the secret literal
-  into the command). Why: a lifecycle script's `export` dies with its shell, so container creation installs fine while
-  every later exec session fails registry auth.
+  registry-credential export in the same exec shell (re-derive it from that script, or forward the host's refreshed
+  credential by name per [wk-cloudsmith](../wk-cloudsmith/README.md); never paste the secret literal into the
+  command). Why: a lifecycle script's `export` dies with its shell, so container creation installs fine while every
+  later exec session fails registry auth.
 - **A scoped re-resolve needs credentials for every source, not just the bumped package's.** Bundler fetches every
   Gemfile source's index, so a missing private-source credential (`Authentication is required`) fails even an
-  all-public `bundle lock --conservative --update <gem>`. Credential unobtainable (absent from the host, no setup path
-  supplies it) → hand-pin per bump instead:
+  all-public `bundle lock --conservative --update <gem>`. First run
+  [wk-cloudsmith](../wk-cloudsmith/README.md)'s refresh-then-forward HARD RULE first (resolve probe, setup-tool token
+  group, forward by name); a missing API-key env var is not "unobtainable". All three failed → hand-pin per bump
+  instead (it skips local gates, so never take it while a credential is reachable):
   - Read the package's spec block from Dependabot's lockfile (`git show origin/<branch>:<lockfile>`); check every
     dependency constraint in it against the base lockfile's versions.
   - All satisfied → edit the version line, add any new dependency lines from that block (and its `CHECKSUMS` line when

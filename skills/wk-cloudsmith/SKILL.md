@@ -8,7 +8,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.11.28-053819"
+  version: "2026.12.07-225447"
   model:
     openai: gpt-5.6-terra
 ---
@@ -76,11 +76,11 @@ container never receives it and the script falls back to the default.
 
 ## Bundler credentials for a Cloudsmith gem source
 
-Bundler ignores `CLOUDSMITH_API_KEY`; it reads credentials per gem-source **hostname**, so derive the variable name.
-The export below is for contexts handed a minted key (CI, a manually started container); a host auth failure takes the
-last bullet instead.
+Bundler ignores `CLOUDSMITH_API_KEY`; it reads credentials per gem source, so derive the variable name. The export
+below is for contexts handed a minted key (CI, a manually started container); an auth failure takes the HARD RULE
+below instead.
 
-- Name: the source hostname, periods → two underscores, uppercased, `BUNDLE_`-prefixed (`dl.cloudsmith.io` →
+- Name: the source hostname, periods → `__`, hyphens → `___`, uppercased, `BUNDLE_`-prefixed (`dl.cloudsmith.io` →
   `BUNDLE_DL__CLOUDSMITH__IO`). Value: `USERNAME:PASSWORD`, username the literal `token`:
 
   ```bash
@@ -91,12 +91,30 @@ last bullet instead.
   variable.
 - A **manually started** container does not inherit the project's provisioning export, so `bundle install` 401s there
   while project tooling works: read that script for the exact name rather than reconstructing it.
-- **Host `bundle install` auth failure (`Bad username or password`) → run the setup tool's Bundler token group; never
-  export a personal API key as a `BUNDLE_*` override.** Setup tools split registry auth into a CLI-login group and
-  per-package-manager entitlement-token groups (`<registry>-bundler`, `-npm`, `-pip`, …); only the latter writes
-  Bundler credentials. List the doctor groups, run the Bundler token group then the install group, and confirm the
-  user Bundler config's mtime moved. (A passing login group that leaves that file untouched fixed nothing; a personal
-  key masks the unprovisioned token.)
+- **HARD RULE: private-source auth failure (`Authentication is required`, `Bad username or password`) → refresh, then
+  forward; a missing API-key env var is never a blocker.** Bundler never reads that var, so its absence proves nothing:
+  never ask the user to export a key because it is unset. Host or container, in order:
+  1. **Probe by resolving, never by key lookup:** `bundle lock --print --update > /dev/null` on the host. Bundler
+     checks the full source-URL key before the host key (`self[uri.to_s] || self[uri.host]`), so an empty
+     `bundle config get <host>` or env var is a false negative. (Bare `--print` on an unchanged lockfile skips the
+     index fetch and passes vacuously; `--update` forces it and still writes nothing — verified.)
+  2. **Probe fails → refresh via the setup tool's Bundler token group.** Setup tools split registry auth into a
+     CLI-login group and per-package-manager entitlement-token groups (`<registry>-bundler`, `-npm`, `-pip`, …); only
+     the latter writes the user Bundler config's per-source-URL keys. List the doctor groups, run the Bundler token
+     group then the install group, confirm that config's mtime moved, re-probe. (A passing login group that leaves the
+     file untouched fixed nothing.)
+  3. **Container → forward by name.** A container has its own Bundler config and receives only the env vars its
+     compose file forwards, so refreshed host credentials never reach it alone. Export the source-URL value under the
+     derived name on the host, then pass the name only (keeps the value out of argv):
+
+     ```bash
+     export BUNDLE_<HOST>="$(bundle config get --parseable '<source-url>' | sed 's/^[^=]*=//')"
+     docker exec -e BUNDLE_<HOST> <container> bundle install
+     ```
+
+  - Never print the value; never export a personal API key as a `BUNDLE_*` override (it masks the unprovisioned
+    token and swaps the user's identity for the project's entitlement).
+  - "Unobtainable" means all three steps ran and failed; only then report a blocker or take a caller's fallback.
 
 ## Org and repo naming
 
