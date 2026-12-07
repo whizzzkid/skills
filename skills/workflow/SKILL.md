@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-212052"
+  version: "2026.12.07-225756"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -129,6 +129,13 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
   later-phase code inflates review and locks in unvalidated design.)
 - **Subtractive-first:** try removal/simplification before adding code. Shared integrations → grep 2-3 sibling repos
   first.
+- **HARD RULE — weigh every addition against the user's stated goal, not its local edge case.**
+  - New prompt, flag, or config key → grep its reader in the same change before committing; none → delete it.
+  - Prefer the tool's native commands; a wrapper subcommand must save real keystrokes, stay a few lines, and pass
+    everything else through.
+  - User's process choice forces a workaround → say "this is X done by hand; X is simpler" before automating it.
+  - A non-interactive or headless run never overwrites a stored machine fact; it keeps the stored value.
+  - (Each addition looked justified alone; together they left the user unable to operate their own setup.)
 - Step by step; after each: (1) tests, (2) `wk-workstyle`, (3) `wk-docs` for affected docs, (4) `wk-commit`. Never
   batch steps, defer docs, or skip tests between commits. Print before/after SHAs on branch-rewriting ops.
 - **HARD RULE — never commit while a parallel agent may hold a mutated file.** Agents possibly live → confirm every
@@ -173,7 +180,8 @@ Code standards:
 ## Phase 3: Test
 
 **HARD RULE — select execution environment before validation.** Before first build/lint/test, inspect container,
-devcontainer, runner, repo instructions; use the documented runnable container, else say so before host fallback.
+devcontainer, runner, repo instructions; use the documented runnable container, else say so before host fallback. Tests running a tool's `init`/`apply`
+(host-mutating) → container only, never the host.
 Explicit validation waiver short-circuits provisioning — never build an env for a removed gate; name what stays
 unverified. Mixed toolchains: [announce subsystem ownership](references/environment-guardrails.md).
 

@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.04-212052`
+**Version:** `2026.12.07-225756`
 
 ## Invocation
 
@@ -115,6 +115,10 @@ flowchart TD
   prefer its runnable devcontainer before proposing task-specific host installs.
 - **Each phase PR ships only its phase's deliverable:** scaffolding, fields, or config that only a later phase of a
   multi-phase spec uses waits for that phase.
+- **Every addition is weighed against the user's goal:** a new prompt, flag, or config key needs a reader in the same
+  change; native tool commands beat a diverging wrapper; a workaround forced by the user's process choice is named
+  ("X by hand; X is simpler") before it is automated; headless runs keep stored machine facts; tests that run a tool's
+  `init`/`apply` run in a container.
 - **A new step inherits only the guards that ran before it:** any bound or format assumption on an input cites a
   validation already run at that call site, else it gets a local guard and a malformed-input sad-path test.
 - **The current dedicated task branch is authoritative:** do not propose
