@@ -2,7 +2,7 @@
 
 > Use when creating or debugging a devcontainer for a Rails app (or any mise-managed project).
 
-**Version:** `2026.12.07-225447`
+**Version:** `2026.12.07-231121`
 
 ## Invocation
 
@@ -43,6 +43,6 @@ flowchart TD
 - **Guard the test suite against dev-only env overrides** — Compose `environment:` applies to every process, so an
   opt-in override also flips the test run; unset it in a test support file and prove the guard with a negative control.
   Settle the branch before `devcontainer up` — post-create reads the live tree, so a mid-install switch breaks the bundle.
-- **Prepare the test DB the way CI does** — `RAILS_ENV=test db:prepare` loads seeds into a fresh DB and skews
+- **Prepare the test DB the way CI does** — `RAILS_ENV=test db:prepare` (or `db:reset`) loads seeds into a fresh DB and skews
   count-based tests; use CI's recipe or `db:test:prepare`.
 - **Do not stream startup output when Compose resolves host credentials** — prefer file-backed secrets; otherwise capture under `umask 077`, print only an exact-value-redacted copy, and verify with a canary. This covers every `devcontainer up` call (retries and trace runs too); a `tail` pipe is not redaction, and a leak already in tool output is reported to the user for rotation.

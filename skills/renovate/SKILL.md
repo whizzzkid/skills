@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.07-225447"
+  version: "2026.12.07-231121"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -167,6 +167,10 @@ Detect the package manager from repo root:
   upgrade; fix it or exclude that PR (it stays open, no `Closes` line), then rerun until green.
 - Red gate → rerun it on base (`origin/main` and its lockfile) before blaming a bump; red there too → pre-existing,
   not the update's.
+- Count or uniqueness assertions fail en masse (expected 0, got N) → check the test DB for seed or leftover rows before
+  blaming a bump. Rebuild it schema-only under the test env (`db:drop db:create db:schema:load`, or
+  `db:test:prepare`), never `db:prepare` or `db:reset`: both seed a DB they create, and CI's fresh DB has no seeds.
+  Recipe detail: [wk-devcontainer](../devcontainer/README.md) troubleshooting.
 - Deterministic red in a container → before blaming a bump, list forwarded config-override var **names** (compare
   `env | cut -d= -f1` against the compose `environment:` block; never print values) and rerun with them unset; green
   unset → environment-induced, not the update's. Why: host vars the compose file forwards override the test-env config a

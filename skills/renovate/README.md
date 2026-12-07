@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.07-225447 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.07-231121 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -60,6 +60,9 @@ flowchart TD
   construction site across the workspace, and network-client defaults are
   timed against an unreachable and an invalid endpoint. A green suite is not
   evidence of safety.
+- **Mass count failures are checked for seeded rows first** — the test DB is
+  rebuilt schema-only (`db:drop db:create db:schema:load` or `db:test:prepare`),
+  never with `db:prepare` or `db:reset`, which seed a DB they create.
 - **Derived artifacts regenerate against fresh isolated state** — a throwaway,
   freshly migrated DB, scoped to the bumped packages; never the shared dev DB.
 - **Adversarial review** runs when any major change exists or the diff touches
