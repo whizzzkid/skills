@@ -31,7 +31,7 @@ env-vars:
   - EMPLOYER
 metadata:
   author: whizzzkid
-  version: "2026.11.20-211119"
+  version: "2026.12.07-231004"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -72,6 +72,8 @@ If `$WK_SKILLS_HOME` is unset, tell the user:
 ## Step 2: Reflect through 4 lenses
 
 1. **What went wrong?** — errors, wrong assumptions, user corrections, API failures, unexpected behavior.
+   **User-supplied fixes count:** a remediation command or instruction the user gave for a failure is a capture even
+   when not phrased as a correction ("run X" carries the fix; unrecorded, the next session repeats the failure).
 2. **What was missing?** — steps the skill should have included, uncovered edge cases, unavailable tools.
 3. **What worked well?** — succeeding approaches, patterns worth reinforcing.
 4. **What surprised you?** — non-obvious discoveries future runs should know.
@@ -101,6 +103,8 @@ to a named CLI tool, command, or external app (`curl`, `jq`, `gh`, `bk`, `docker
 workflow step → set `SKILL_NAME` to that tool (e.g., `curl`), not the skill that surfaced it.
 
 - Pick the tool over the workflow whenever the fix is "use flag X / avoid pattern Y with tool Z".
+- A user-supplied remediation for a tool or environment failure → record its command shape (scrubbed per this step)
+  under that tool's skill, so the next failure of that class loads it.
 - Create a new `wk-<tool>` skill once it would hold ≥2 distinct non-obvious findings for that tool; it must declare
   `model-invocable: true` so the agent auto-loads it whenever about to invoke that tool.
 

@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.07-230410`
+**Version:** `2026.12.07-231004`
 
 ## Invocation
 
@@ -79,8 +79,8 @@ flowchart TD
   without asking, and anything not done is deferred explicitly with a reason, never silently dropped; a gap that
   defeats the ticket's stated outcome is in scope and never self-deferred.
 - **Live learning capture is a Mandatory Activation rule** — invoke
-  [`wk-learn`](../learn/README.md) immediately on a correction, scope redirect,
-  self-caught error (a verifier refuting a claim or a negative control that stays green counts, even mid fix loop), or
+  [`wk-learn`](../learn/README.md) immediately on a correction, scope redirect, user-supplied fix (even one not
+  phrased as a correction), self-caught error (a verifier refuting a claim or a negative control that stays green counts, even mid fix loop), or
   tool/environment/API failure that needed a non-obvious workaround, before
   continuing; also invoke it after every skill run. Labelled HIGH-PRIORITY (rung 5); a repair of your own output
   (corrected PR body, replaced watcher, fallback after an API error) is a trigger.

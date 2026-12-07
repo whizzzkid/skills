@@ -61,6 +61,8 @@ redirected the agent:
   on`, `that's wrong`, `not that`, `revert`, `undo`.
 - User corrections naming a tool or skill the agent just invoked ("you shouldn't
   have run X", "we don't use Y here").
+- User messages supplying a remediation command or fix-it instruction after a
+  failed tool call — no stop-word needed ("run X", "use Y instead").
 - Permission denials surfaced as user prose (user typed a rejection rather than
   clicking deny).
 

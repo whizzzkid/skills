@@ -2,7 +2,7 @@
 
 > Post-completion learning capture for any wk-* skill. Writes a structured learning file for later distillation via wk-sharpen.
 
-**Version:** `2026.11.20-211119`
+**Version:** `2026.12.07-231004`
 
 ## Invocation
 
@@ -35,6 +35,9 @@ flowchart TD
 ## Noteworthy
 
 - **Not every run produces a learning:** If all four reflection lenses (wrong, missing, worked, surprised) are empty, no file is written — avoiding noise in the learnings directory.
+- **User-supplied fixes are captures:** a remediation command or instruction the user gives for a failure is recorded
+  even when not phrased as a correction, and a tool or environment fix routes to that tool's skill so the next failure of
+  that class loads it.
 - **Scan mode is runtime-aware:** `wk-learn scan` uses the active runtime's
   transcript provider when available. With no matching session transcript, it
   scans current-conversation history and labels the result degraded rather than

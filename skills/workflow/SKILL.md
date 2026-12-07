@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.07-230410"
+  version: "2026.12.07-231004"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -37,11 +37,12 @@ Resumed session → re-invoke before writing. A planning discussion is NOT a sub
 Edit/Write/Bash.
 
 **HARD RULE — HIGH-PRIORITY: live learning capture.** Invoke [`wk-learn`](../learn/README.md) immediately on user
-correction, scope redirect, self-caught error (verifier refuting your claim, negative control staying green, any "I
-was wrong about X" — even mid fix loop; every repair of your own output: corrected PR body, replaced watcher, fallback
-after an API error), or a tool/environment/API failure needing a non-obvious workaround (a caught error, not routine
-progress) — in the response that catches it, before continuing or ending it. Invoke after every skill run; never ask
-or offer. Phase 8 retro only verifies live capture.
+correction, scope redirect, user-supplied fix (a remediation command or instruction, even unphrased as a correction),
+self-caught error (verifier refuting your claim, negative control staying green, any "I was wrong about X" — even mid
+fix loop; every repair of your own output: corrected PR body, replaced watcher, fallback after an API error), or a
+tool/environment/API failure needing a non-obvious workaround (a caught error, not routine progress) — in the response
+that catches it, before continuing or ending it. Invoke after every skill run; never ask or offer. Phase 8 retro only
+verifies live capture.
 
 ### Autonomy Rules
 
