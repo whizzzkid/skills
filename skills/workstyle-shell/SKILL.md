@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-200750"
+  version: "2026.12.07-011420"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -54,6 +54,10 @@ Manual: `/wk-workstyle-shell scan` (full working tree) · `/wk-workstyle-shell c
 - **`[[ … ]]`** over `[ … ]` in bash. In a bats test body, end any `[[ ]]` that is not the last command in `|| false`
   (bash 3.2 exempts it from errexit; `wk-workstyle-testing`).
 - **Heredoc** for multi-line strings; avoid concatenated `echo` chains.
+  - **Never let a heredoc body contain its own terminator line.** The first body line equal to the delimiter closes
+    it; every later line runs as shell code (`unexpected EOF while looking for matching`, or it silently executes).
+    Generated text (Python, a nested script, a payload quoting a heredoc) → write it to a file first; a heredoc that
+    must stay → use a delimiter the payload cannot contain (`<<'PYEND'`) and grep the body for it before running.
 - **Named constants** for magic values at the top of the script.
   - **Never give a `readonly` constant a name anything later assigns.** An env prefix (`VAR=x cmd`), `local VAR`,
     `for VAR in`, and `read VAR` are all assignments; on a readonly name each is a runtime error (`VAR: readonly
@@ -65,21 +69,30 @@ Manual: `/wk-workstyle-shell scan` (full working tree) · `/wk-workstyle-shell c
   still reporting clean. Run a new install/bootstrap script end to end once on a clean host (lint and `bash -n` miss
   runtime-only errors).
 - **`printf '%s'` over `echo` for any captured payload** — `echo` interprets `\r`/`\n`/`\t` and corrupts structured text; prefer a direct pipe.
-- **One-line comment above each function** in scripts with ≥3 functions —
-  describe what it does and any non-obvious output format (e.g.
-  `# Returns the OS name lowercased for package lookup`). Function names lack
-  type signatures/docstrings, so this is the only signal about inputs, side
-  effects, and output shape. Single-/two-function scripts may skip it.
-- **Capture a non-zero exit with `|| rc=$?`, never `cmd; rc=$?`.** Under
-  `set -e`, the `;` separator does not suppress `errexit` — a command that exits
-  non-zero terminates the script before the `rc=$?` assignment runs. Only `||`
-  suppresses `errexit` on its left operand. Initialize `rc=0` first, then
-  `cmd || rc=$?`. Flag any `cmd; rc=$?` (any variable name) in a `set -e` script.
+- **One-line comment above each function** in scripts with ≥3 functions — describe what it does and any non-obvious
+  output format (e.g. `# Returns the OS name lowercased for package lookup`). Function names lack type
+  signatures/docstrings, so this is the only signal about inputs, side effects, and output shape. Single-/two-function
+  scripts may skip it.
+- **Capture a non-zero exit with `|| rc=$?`, never `cmd; rc=$?`.** Under `set -e`, the `;` separator does not suppress
+  `errexit` — a command that exits non-zero terminates the script before the `rc=$?` assignment runs. Only `||`
+  suppresses `errexit` on its left operand. Initialize `rc=0` first, then `cmd || rc=$?`. Flag any `cmd; rc=$?` (any
+  variable name) in a `set -e` script.
 
   ```bash
   rc=0
   http_code=$(helper ...) || rc=$?   # captures 2 instead of exiting
   ```
+
+- **A sourced file or library function must survive its caller's `set -e`.** Login-shell profiles and libraries run
+  inside shells you don't control, so every by-design non-zero is an abort there:
+  - Guard each call whose failure is the designed path with `|| :` and a comment — `wait` on a reader you killed
+    returns 143 (128+SIGTERM); `kill` on an already-exited watchdog returns 1. Errexit fires first, so a trailing
+    `return 0` never runs. Any other call keeps its status.
+  - Never end a function with `[ cond ] && cmd` — a false `cond` becomes the function's non-zero return. Use
+    `if …; then …; fi`.
+  - Test it: source under `set -e` in every target shell (`dash`/`sh`, `bash`, `zsh`), calling it both directly and
+    inside `$(…)`; then drop one guard and confirm the test goes red. Non-POSIX `bash` does not inherit errexit in
+    `$(…)`, so a broken loader passes there and aborts under `dash`, `zsh`, and bash's own `sh` mode.
 
 - **Register a cleanup trap the moment you create a temp file or dir** — `trap
   'rm -rf "$tmp"' EXIT INT TERM`, in the same commit, never deferred to a later

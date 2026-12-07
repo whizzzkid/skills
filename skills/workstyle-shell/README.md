@@ -2,7 +2,7 @@
 
 > Enforces safe, idiomatic shell conventions in scripts and compound ad-hoc commands.
 
-**Version:** `2026.12.04-200750`
+**Version:** `2026.12.07-011420`
 
 ## Invocation
 
@@ -17,11 +17,12 @@
 - Quote every variable — `"$var"` not `$var`; unquoted variables split on whitespace.
 - `local` for all variables inside functions.
 - `[[ … ]]` over `[ … ]` in bash; in a bats test body, a `[[ ]]` that is not the last command ends in `|| false`.
-- Heredoc for multi-line strings; avoid concatenated `echo` chains.
+- Heredoc for multi-line strings; avoid concatenated `echo` chains. Never let a heredoc body contain its own terminator line — the first match closes it and the rest runs as shell code; write generated text (Python, a nested script) to a file, or use a delimiter the payload cannot contain (`<<'PYEND'`).
 - Named constants for magic values at the top of the script.
 - Never give a `readonly` constant a name anything later assigns — an env prefix (`VAR=x cmd`), `local`, `for`, or `read` on a readonly name is a runtime `readonly variable` error that `bash -n` and shellcheck both pass; name the pin distinctly (`TOOL_VERSION="$TOOL_PIN" cmd`) or `export` the constant.
 - A new script must reach the lint gate (its file count rises, or lint the path directly) and run end to end once — a gate globbing fixed directories skips a new root-level file while still reporting clean.
 - One-line comment above each function (scripts with ≥3 functions) — describe what it does and any non-obvious output format.
+- A sourced file or library function must survive its caller's `set -e` — guard each by-design failure (`wait` on a killed reader → 143, `kill` on an exited watchdog → 1) with `|| :`, never end a function with `[ cond ] && cmd`, and test by sourcing under `set -e` in `dash`/`sh`, `bash`, and `zsh`, directly and inside `$(…)`, then mutation-check by dropping a guard; non-POSIX `bash` does not inherit errexit in `$(…)` and hides the abort.
 - Every variable a `trap` body names is declared at script scope before the first function — checked when the trap is written; a `local` is out of scope at exit, and under `set -u` the trap aborts *after* output printed, turning a correct run into a non-zero exit.
 - No `${VAR:?msg}` guard when an `EXIT` trap is registered — bash 3.2 resets `$?` to 0 on `:?` failure; use an explicit `if [[ -z … ]]; then exit 1; fi`.
 - Probe capability, don't parse error text — branch on exit code against a known-good input, since stderr wording differs across GNU/BSD/BusyBox and fails closed on the variant it was meant to handle.
