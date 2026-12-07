@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.07-223925"
+  version: "2026.12.07-224727"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -116,9 +116,15 @@ Branch name: `dependabot/combined-updates`, or `dependabot/combined-updates-<YYY
   - Read the package's spec block from Dependabot's lockfile (`git show origin/<branch>:<lockfile>`); check every
     dependency constraint in it against the base lockfile's versions.
   - All satisfied → edit the version line, add any new dependency lines from that block (and its `CHECKSUMS` line when
-    the lockfile has that section), commit. Any unsatisfied → it needs a transitive bump; exclude that PR and report it.
+    the lockfile has that section), commit (hooks run; next bullet). Any unsatisfied → it needs a transitive bump;
+    exclude that PR and report it.
   - Report the local install, build, and test gates as unverified (never passed); CI green is then the only gate.
     (Verified: a scoped update of a public gem fails auth on an unrelated private source.)
+- **Per-bump commits are ordinary commits — hooks run, lockfile-only included.** Follow
+  [wk-commit](../commit/README.md)'s hook HARD RULE: never `--no-verify` or an env/config disable. A hook that needs an
+  installed bundle fails when a source credential is unobtainable → an out-of-reach blocker: stop and ask the user
+  before committing; never commit around it. (Verified: a bypassed per-bump commit hid a type-check hook that fails
+  without the bundle.)
 - Track which PRs applied cleanly and which conflicted. Cherry-pick fails irrecoverably for a PR → skip it, log it,
   continue with the rest.
 
@@ -129,7 +135,7 @@ for branch in <dependabot_branches>; do
   <scoped_update <named_packages>>                      # then pin each to its advertised version
   <package_manager_install>
   git add <manifest> <lockfile>
-  git commit -C "origin/$branch"
+  git commit -C "origin/$branch"                        # hooks run: never --no-verify
 done
 ```
 

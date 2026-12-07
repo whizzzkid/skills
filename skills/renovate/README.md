@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.07-223925 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.07-224727 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -83,12 +83,16 @@ flowchart TD
   public bumps; each bump is then pinned from Dependabot's lockfile block when
   base already satisfies its constraints, and local gates are reported
   unverified with CI as the gate.
+- **Per-bump commits run hooks** — lockfile-only commits are never
+  hook-exempt (no `--no-verify` or env disable); a hook that fails because the
+  bundle cannot install without an unobtainable credential stops the run for
+  the user's call.
 
 ## Integration
 
 - Invokes [wk-gh](../gh/README.md) for org-scoped GitHub operations.
 - Invokes [wk-adversarial-review](../adversarial-review/README.md) when a major
   change or code change is detected.
-- Invokes [wk-commit](../commit/README.md) for the combined commit.
+- Invokes [wk-commit](../commit/README.md) for the combined and per-bump commits.
 - Invokes [wk-pr](../pr/README.md) for PR creation.
 - Invokes [wk-pr-merge](../pr-merge/README.md) for the single-PR merge.
