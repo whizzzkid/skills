@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.12.04-222005`
+**Version:** `2026.12.08-214229`
 
 ## Invocation
 
@@ -29,6 +29,8 @@
   visibility are not proof.
 - A regression test is trusted only after it runs red with the fix defeated; check-then-act race specs wrap the
   check step in a bounded rendezvous so the race window actually opens.
+- A spec that injects behavior by wrapping or stubbing a method records each injection and asserts it fired; the
+  code may reach the same behavior through a sibling method, leaving the stub unreached and the spec vacuous.
 - A new helper's spec is backed by a call-site mutation: revert the caller to its old path; a still-green caller
   suite means the wiring is untested.
 - A bats `[[ ]]` or `(( ))` that is not the test's last command ends in `|| false`: bash older than 4.1 (stock macOS

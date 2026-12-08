@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-222005"
+  version: "2026.12.08-214229"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -107,11 +107,19 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   matcher matches its own literal; when the dependency rewords the
   message, every stubbed test stays green while production stops
   matching.)
-- **A regression test is trusted green only after it ran red.** Run
-  it once with the fix defeated and require a failure. Defeat the fix
-  with a mutation that changes behavior unambiguously (e.g. a
-  per-caller lock name), never a truthiness trick the language may
-  not honor. (A spec that stays green without the fix is vacuous.)
+- **Important:** **A regression test is trusted green only after it
+  ran red.** Run it once with the fix defeated and require a failure.
+  Defeat the fix with a mutation that changes behavior unambiguously
+  (e.g. a per-caller lock name), never a truthiness trick the language
+  may not honor. (A spec that stays green without the fix is vacuous.)
+- **An injected behavior must prove it fired.** A spec that injects a
+  race, fault, or concurrent winner by wrapping or stubbing a method
+  (`and_wrap_original`, a monkeypatch, a spy) → record each injection
+  (append to a list, or `have_received`) and assert it ran at least
+  once, beside the end-state assertion. (Code can reach the same
+  behavior through a sibling method — a relation's finder instead of
+  the class-level one — so the stub never runs and the end-state
+  assertion passes on the unfixed code too.)
 - **Mutate the call site, not only the unit.** A new or changed
   helper with its own spec → also revert its caller to the old path
   and re-run the caller's tests; still green → the wiring is
