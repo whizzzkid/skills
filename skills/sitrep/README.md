@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.04-171140`
+**Version:** `2026.12.08-174848`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -52,6 +52,10 @@ reported afterwards in the response.
   `**📅 date**` due-dates. Every weekday label is recomputed from its date
   before writing; a source or agent weekday that disagrees is corrected and
   the correction noted.
+- **One user zone per run** — Step 0 resolves your zone from the primary
+  calendar (shell zone only as a flagged fallback; mail-header offsets never
+  count), and every date, window bound and late-night cutoff derives from it.
+  Meta and every agent brief state the zone and offset.
 - **Actionable means checkbox** — every item you must act on, each link in a
   list included, is its own checkbox item; action sections (such as the
   GitHub Inbox of merges and review requests) sit directly under ASAP, one

@@ -4,7 +4,8 @@ class: recipe
 
 # Step 0 bootstrap recipes
 
-Canonical env/path resolution, push-destination gate, and SilverBullet start probe for both sub-commands.
+Canonical env/path resolution, user-timezone resolution, push-destination gate, and SilverBullet start probe for
+both sub-commands.
 
 ## Verify environment and paths
 
@@ -35,6 +36,8 @@ SITREP_REPO=$(cd "$SITREP_REPO" && pwd -P) || { echo "SITREP_REPO does not exist
 test -n "$EMPLOYER"    || { echo "EMPLOYER is not set"; exit 1; }
 SITREP_PORT="${SITREP_PORT:-3000}"
 
+# USER_TZ comes from "Resolve the user's timezone" below; unset → shell zone (Meta: "zone unverified").
+test -z "$USER_TZ" || export TZ="$USER_TZ"
 TODAY=$(date +%Y-%m-%d)
 YEAR=$(date +%Y); MONTH=$(date +%m); DAY=$(date +%d); WEEK=$(date +%V)
 LIVE_FILE="$SITREP_REPO/$EMPLOYER/live.md"
@@ -45,6 +48,38 @@ WEEK_MEM_FILE="$SITREP_REPO/$EMPLOYER/.dismissed/$YEAR-W$WEEK.jsonl"
 
 mkdir -p "$SITREP_REPO/$EMPLOYER" "$SNAPSHOT_DIR" "$(dirname "$WEEK_MEM_FILE")"
 ```
+
+## Resolve the user's timezone
+
+Machine, calendar and mail zones can all differ (travel, a remote shell, a server clock). Resolve one zone in main
+before any date is computed, then hand it to every consumer — an agent that infers its own offset files evidence
+against the wrong midnight.
+
+- **Source order:** the primary calendar's zone (an IANA field, when the connector exposes one) → the offset on a
+  timed event of the primary calendar (all-day events carry none) → the shell zone, labelled "zone unverified" in Meta.
+- **Never from mail.** A `Date:` header carries the sender's offset; convert it, never adopt it.
+- **Calendar ≠ shell → calendar wins.** Meta records both, e.g. `zone: <calendar zone> (shell <shell offset>)`.
+- **Offset-only → POSIX zone string.** Sign inverts (POSIX counts west of UTC); one offset holds for one date, so
+  re-read it for a window that crosses a DST change.
+
+```bash
+# _offset_tz -0700 → '<-0700>+7:00'; TZ='<-0700>+7:00' date +%z prints -0700.
+_offset_tz() {
+  local o="$1" s h m
+  s=${o:0:1}; h=${o:1:2}; m=${o:3:2}
+  if [[ $s == - ]]; then s=+; else s=-; fi
+  printf '<%s>%s%d:%s' "$o" "$s" "$((10#$h))" "$m"
+}
+USER_TZ="${CAL_IANA_ZONE:-}"                                   # IANA name from the connector, when exposed
+test -n "$USER_TZ" || { test -z "${CAL_OFFSET:-}" || USER_TZ=$(_offset_tz "$CAL_OFFSET"); }
+test -z "$USER_TZ" || export TZ="$USER_TZ"
+echo "zone=${USER_TZ:-shell (unverified)} offset=$(date +%z) shell_offset=$(env -u TZ date +%z)"
+```
+
+- **Every bound from this zone.** `$TODAY`, snapshot paths, each window's epoch bounds, and the 04:00 late-spill
+  cutoff all use `TZ="$USER_TZ"`; print each bound beside its `+%z` so a reader sees the offset it used.
+- **Brief it verbatim.** Every agent brief states the zone name and offset; agents convert source stamps into it
+  and report a disagreement, never a re-derived window.
 
 ## Verify push destination
 

@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.04-171140"
+  version: "2026.12.08-174848"
   model:
     openai: gpt-5.6-terra
 ---
@@ -118,15 +118,19 @@ it equals its git toplevel (may be a parent repo). Recipes:
   runtime start/restart; failing `docker info` with the CLI = runtime down, never "no container": compose file present
   → [`wk-colima`](../colima/README.md), then `docker compose up -d`; "not installed" only with no compose file and no
   `silverbullet` binary. `SB_STATE` matrix + why: bootstrap.md.
+- **Resolve the user's zone once; derive every date and bound from it.** The primary calendar's zone wins (IANA
+  field, else the offset on its timed events) over the shell zone; no calendar → shell zone, Meta says "zone
+  unverified". Mail-header offsets are the sender's, never evidence. Compute `$TODAY` and every epoch bound from it;
+  state zone + offset in Meta and every brief; agents convert stamps, never re-derive bounds. Recipe: bootstrap.md.
 
 ## Sub-command: start
 
 - **Stage 0.5 — Close unfinished prior day.** **HARD RULE — close before overwrite.** Prior `date:` with no valid end
   state → full `end` flow first; failure stops `start`. User explicitly declares it closed → skip the rollover, carry
   its open spans, note it in Meta. Any rollover → one shared gather for both flows, one window per day (epoch bounds
-  shell-computed, never hand-typed); user late-night spill (before 04:00 local) counts for the closed day, labelled
-  `late, after midnight`. Dirty tracked non-artifact → stop; untracked → ignore, never stage. Details:
-  [`missed-end-rollover.md`](references/missed-end-rollover.md).
+  shell-computed in the Step 0 zone, never hand-typed); user late-night spill (before 04:00 in that zone) counts for
+  the closed day, labelled `late, after midnight`. Dirty tracked non-artifact → stop; untracked → ignore, never stage.
+  Details: [`missed-end-rollover.md`](references/missed-end-rollover.md).
 - **Stage 1 — Load previous live.md.** Read `$LIVE_FILE`: open `data-done="false"` → carry-over, completed → count.
   Canonical state is `data-done` (legacy glyphs read-only). Resolve previous working day from frontmatter. Read
   `$PREV_SNAPSHOT_FILE`; treat `## Achievements` as candidate evidence, never freshness waiver.

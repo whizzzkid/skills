@@ -61,11 +61,11 @@ prerequisite to today's overwrite, not a separate required invocation.
   Stage 2; never relaunch (explicit per-part bounds keep the windows apart).
   - Roster = union of both rosters, one agent per domain; prepend the subagent
     contract to each.
-  - Every brief states each window as explicit half-open bounds in the user's
-    timezone: one per day from the closed day up to today (closed day, each gap
+  - Every brief states each window as explicit half-open bounds in the Step 0
+    zone (`$USER_TZ`, name + offset): one per day from the closed day up to today (closed day, each gap
     day, today). Parts B and C query only the past-day windows, part A only today.
   - Compute every epoch bound in the shell from the ISO date and zone
-    (`TZ=<zone> date -j -f '%Y-%m-%d %H:%M:%S' '<date> 00:00:00' +%s`) and paste
+    (`TZ="$USER_TZ" date -j -f '%Y-%m-%d %H:%M:%S' '<date> 00:00:00' +%s`) and paste
     the printed value; tell each agent to check one bound against a known
     message timestamp. (A hand-typed bound landed an hour off.)
   - Three-part return: **A** open now (today's `start`), **B** per-day evidence,

@@ -6,12 +6,13 @@ class: principle
 
 ## Evidence window
 
-- Resolve the previous-workday start and end once in the user's timezone.
+- Resolve the previous-workday start and end once in the Step 0 zone (`$USER_TZ`;
+  `bootstrap.md` → Resolve the user's timezone), never an agent-inferred one.
 - Carry a source timestamp and canonical URL or record ID with every candidate.
 - Keep only evidence timestamped inside the resolved half-open window.
 - **Late-night spill belongs to the working day it ends.** Convert every source
-  stamp to the user's timezone first (a tracker can stamp the prior evening in
-  its own zone). User-authored evidence stamped after the window's end but
+  stamp to the Step 0 zone first (a tracker can stamp the prior evening in
+  its own zone; a mail header carries the sender's). User-authored evidence stamped after the window's end but
   before 04:00 local the next day, and before that day's `start`, counts for
   the earlier working day: list it labelled `late, after midnight` with its
   local timestamp, and state the reclassification in Meta (plus the closed

@@ -55,6 +55,9 @@ Relocated from `SKILL.md` Stage 2 to hold the body under its size ceiling; each 
 - **Brief exact tool names, not just keywords.** Before dispatch, load each roster connector's schemas once in main
   (`select:<name>,…`); give every agent its exact names beside the ToolSearch keyword (keyword hits can be auth
   stubs or omit the tool, yielding a false `tool_unavailable`).
+- **State the zone in every brief.** Give each agent the Step 0 zone name and offset beside every window bound; agents
+  convert source stamps into it and report a disagreement, never re-derive a window. (Agents that each read a different
+  source's offset re-derived conflicting windows and misfiled pre-midnight evidence as late.)
 - **Split carry-over rechecks before dispatch.** Never hand each agent the whole prior-page index: pre-split by
   domain, order each subset oldest/highest-priority first, state an item cap fitting the word cap. Over-cap subset →
   extra agent for that domain; still-unchecked items keep prior text tagged "not reverified", never shown checked.
