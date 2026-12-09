@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.09-190243"
+  version: "2026.12.09-191201"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -112,20 +112,14 @@ never the flag.
   the author reads a comment.)
 - Gate fails → post pending as usual; tell the terminal "approve requested; held as pending: {reasons}".
 - **Approve submit denied by the permission layer** → never retry, resubmit as `COMMENT`, or open a second review;
-  report its `html_url`, payload path, and the exact `events` POST. Preflight and recovery:
-  [`references/permission-denials.md`](references/permission-denials.md).
+  report and preflight per [`references/permission-denials.md`](references/permission-denials.md).
 
 ## Focus Argument
 
 `user_focus` = free text after the last recognized token (quotes optional); empty → none. **Extra care, not
-exclusive scope** — never suppresses other findings.
-
-- Phase 1: split into `review_focus` items tagged `source: user`, ranked ahead of author asks; grep each to the
-  files/symbols it names; unmatched → say so in the announce line, never guess.
-- Phase 3: pass `user_focus` verbatim to `wk-adversarial-review` as the priority target; every mode (incl. `light`)
-  attacks each item with at least one targeted run on the Review Modes axes.
-- Phase 4: findings post inline as usual; report each item's outcome (finding / clean, with evidence) in the terminal;
-  never quote or answer it in the review body (private steering, not an author ask).
+exclusive scope** — never suppresses other findings. Phase 1 ranks it first; Phase 3 passes it verbatim to
+`wk-adversarial-review`, ≥1 targeted run per item in every mode; outcomes go to the terminal, never the body. Steps:
+[`references/focus-argument.md`](references/focus-argument.md).
 
 ## Phase 1: Context
 
@@ -186,8 +180,7 @@ ask for number/URL, then `gh pr checkout`.
 ## Phase 2: Existing review comments
 
 Fetch, classify stale threads, build the exclusion list via
-[`references/graphql-unresolved-threads.md`](references/graphql-unresolved-threads.md) (REST bodies, GraphQL
-`isResolved`/`isOutdated`).
+[`references/graphql-unresolved-threads.md`](references/graphql-unresolved-threads.md).
 
 - **Stale when:** `position` null; file changed after `updated_at`; line content mismatches. Categorize **stale
   (fixed)** / **stale (unclear)** / **active**; bodies naming absent files → **stale (superseded)** — unless renamed:
@@ -200,10 +193,10 @@ Fetch, classify stale threads, build the exclusion list via
   [references/re-review-follow-up.md](references/re-review-follow-up.md); a modified file proves an attempt, not a fix —
   run its per-finding checks (pattern-wide grep, fix-made contradictions, your applied suggestions as new code).
 - **Own pending draft** (current user's `state: PENDING` review — an interrupted run or the user's own draft) → fetch
-  its body + `/reviews/{id}/comments` now. Footer-marked comments are unverified candidates: re-verify in Phase 3,
-  re-anchor from the current-head blob (`line: null`); never exclusion-list or re-review entries (the author never saw
-  them). Unfootered comments are the user's → carry verbatim. Phase 5 recreates the union via the append path (a
-  second create 422s), or reuses the draft per its no-delta shortcut (`commit_id` = `PR_HEAD`, set unchanged).
+  its body + `/reviews/{id}/comments` now. Footer-marked comments are unverified candidates: re-verify in Phase 3;
+  never exclusion-list or re-review entries (the author never saw them). Unfootered comments are the user's → carry
+  verbatim. Re-anchor + Phase 5 recreate (a second create 422s) or no-delta reuse:
+  [posting-pending-review](references/posting-pending-review.md#append-to-existing-pending-review).
 
 ## Phase 3: Adversarial investigation
 
@@ -223,7 +216,7 @@ comments from un-run reasoning.
 - **Concurrency/lock findings need real separate connections.** A single-connection spec (transactional fixtures, one
   snapshot) is never a faithful harness for a deadlock or race claim. Build the winner/losers (or stale-snapshot)
   harness per [`references/concurrency-lock-harness.md`](references/concurrency-lock-harness.md); compare against a
-  mutant (lock variant, or the change reverted) — identical results mean the probe cannot see the effect.
+  mutant.
 
 **HARD RULE — check derivation before contradicting a figure.** Grep the artifact for its derivation rule; read a timing
 constant's whole comment block before replacing it. Refuted but derivation unstated → clarity suggestion, not drop.
@@ -271,10 +264,8 @@ sentences.
   batch/round numbers, "rule N" with no list defined in the repo → `suggestion:` asking for a readable name or legend.
 - **HARD RULE — attribute agent evidence:** "My agent ran `<X>` and found `<Y>`", never bare "I verified" — in inline
   comments and body. Bare first-person only for the human's own posture.
-- Prefer ` ```suggestion ` fences for concrete diff-line replacements: exact whitespace (verify with `cat -A`); one
-  fence = one contiguous range, split non-adjacent fixes; fence lines replace exactly `start_line..line` — a context
-  line goes inside the range or out of the fence (else it duplicates); lines outside diff → anchor a nearby diff line,
-  plain example, note manual apply.
+- Prefer ` ```suggestion ` fences for concrete diff-line replacements; whitespace, range, and out-of-diff rules:
+  [`references/suggestion-fences.md`](references/suggestion-fences.md).
 - Quoted hostile payloads (repro strings, test inputs) → code span or fence, never bare, in own and the user's drafts
   (a bare `@<team>` mention, `#<n>` ref, or URL pings or links live on post).
 - **HARD RULE — no duplicates** (same file/line range + same concern). Check the Phase 2 exclusion list. Human dup →
@@ -299,7 +290,7 @@ POST (422 on `"PENDING"`).
 
 Recheck the head before each POST, append by delete+recreate, post follow-ups live:
 [references/posting-pending-review.md](references/posting-pending-review.md). **Head moved since Phase 1 → never post
-the stale payload**; run its five-step re-derive (lineage, drop/re-probe, review delta, re-anchor all, new `commit_id`, recheck).
+the stale payload**; run its five-step re-derive at the new head.
 
 **HARD RULE — the draft DELETE is a destructive write a permission layer may deny.** Write the union payload (every
 unfootered comment verbatim) to disk first; DELETE as its own Bash call. Denied (hook-rewrite → one identical retry

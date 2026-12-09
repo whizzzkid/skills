@@ -74,6 +74,8 @@ warn in the Phase 4 summary that the approval may be refused.
 GitHub allows no append — delete review, recreate with full comment set. Pending comments return `line: null`; rebuild
 from scratch.
 A draft found in Phase 2 recreates the same way: re-verified candidates plus the user's unfootered comments verbatim.
+Re-anchor each footer-marked candidate from the current-head blob (its `line` is null); a second create POST 422s, so
+the union always goes through this delete+recreate path or the no-delta shortcut below.
 
 **No-delta shortcut:** draft `commit_id` == `PR_HEAD` and the re-verified comment set (path + body, no adds, drops, or
 edits) equals the intended payload → skip the DELETE and recreate. Approve gate passes → submit the existing draft
