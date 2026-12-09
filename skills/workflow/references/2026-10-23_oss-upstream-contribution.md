@@ -31,7 +31,7 @@ local validation).
 
 ## Low-noise rules
 
-- One focused PR; no unrelated refactors, reformatting, or dependency bumps.
+- One focused PR, minimal diff; no unrelated refactors, reformatting, or dependency bumps.
 - No self-review inline comments, no progress-only comments, no repeated draft/ready toggles.
 - Batch fix-ups locally; push rarely. Follow the PR template exactly.
 - No internal names, ticket keys, company data, or internal URLs in public text.
@@ -39,7 +39,7 @@ local validation).
 ## Upstream issue
 
 - Search first: `gh issue list --repo <owner/repo> --search "<terms>" --state all` and the same for `gh pr list`.
-  An open PR solving it → stop and ask; never open a competing PR.
+  An open PR solving it → stop and ask; never open a competing PR. Issue found (e.g. at pre-flight) → reuse it.
 - None found → after local implementation and validation pass, `gh issue create --repo <owner/repo>` using the
   matching template, labels, and title convention. Describe the problem (repro or motivation), not the patch.
 - Link from the PR body with the project's closing keyword.

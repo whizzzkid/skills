@@ -14,5 +14,6 @@ silently drops the request.
 
 (c) Process-match waits differ per OS: procps `pgrep` (Linux) skips only
 itself, so the waiter's own wrapper shell matches; macOS/BSD `pgrep` skips
-itself and its ancestors but not sibling waiters. Either way a process-match
-wait loop can outlive its target — wait on the completion notification.
+itself and its ancestors but not sibling waiters. `pgrep -f` and `ps | grep`
+both match their own and sibling waiters. Either way a process-match wait
+loop can outlive its target — wait on the completion notification.

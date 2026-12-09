@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.07-231004"
+  version: "2026.12.09-191414"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -119,9 +119,8 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
   commit format, changelog, test/lint, docs build) — the project's rule wins over a wk-* default. Search issues and
   PRs (`--state all`) before any work; duplicate or in-flight PR → stop and ask.
   Details: [`oss-upstream-contribution`](references/2026-10-23_oss-upstream-contribution.md).
-- **Low noise upstream:** one focused PR, minimal diff; no drive-by refactors/reformatting, self-review inline
-  comments, draft churn, or progress-only comments. Batch fix-ups, push rarely. Never put internal names,
-  tickets, data, or URLs in public text.
+- **Low noise upstream** per Details' low-noise rules; never put internal names, tickets, data, or URLs in public
+  text.
 - **Pre-patch routing:** `.md` → [`wk-markdown`](../markdown/README.md); Mermaid → [`wk-mermaid`](../mermaid/README.md);
   arch-bearing → [`wk-arch-review`](../arch-review/README.md) detector, then draft-complete gate.
 - **Scope each phase PR to that phase's stated deliverable.** Multi-phase spec/plan → build only what the current
@@ -150,9 +149,8 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
   premise refuted: read the framework path that should produce it, then ask before any edit. (A fix for a race the
   framework prevents passes every test while its negative control stays green.)
 
-Edit-scope pre-flights: enumerate every affected site (callers, `replace_all` occurrences, brief identifiers, guards,
-harness reachability, contract owners, false-positive class, migrated files' audit findings); fix all in one pass before
-tests: [`edit-scope-preflights`](references/edit-scope-preflights.md).
+Edit-scope pre-flights: enumerate every affected site; fix all in one pass before tests:
+[`edit-scope-preflights`](references/edit-scope-preflights.md).
 
 - **A new step inherits only the guards that ran before it.** Step consumes an input → walk entrypoint → new call,
   listing the validations run by that line; every bound or format assumption in code or comments cites one, else guard
@@ -206,9 +204,8 @@ concurrency, off-by-one). Verify:
 - **Dependent verification fails fast** — run expected-red and green gates separately (one shell → `set -euo pipefail`).
 - **Never take a verdict from `$?` after a pipe** (`wk-workstyle-shell`).
 - **Important — a "slow" build is a hang until its processes prove busy; diagnose before optimizing.** Before
-  changing flags, caching, or parallelism, run the [diagnosis](references/environment-guardrails.md) (elapsed time +
-  CPU; sample ~0%-CPU stacks; pinned SDK → repro without inherited header env). (A 0%-CPU process is blocked; no flag
-  fixes a lock wait or mixed-toolchain headers.)
+  changing flags, caching, or parallelism, run the [diagnosis](references/environment-guardrails.md). (A 0%-CPU
+  process is blocked; no flag fixes a lock wait or mixed-toolchain headers.)
 - User-loadable artifact: [`build last`](references/2026-08-04_final-development-build.md); generated:
   [`acceptance`](references/2026-08-01_generated-artifact-acceptance.md). Data-only change → compare published set
   membership/count before vs after.
@@ -260,9 +257,9 @@ PR). PR open → Phase 6 CI watch, same turn.
 
 - **Important:** follow-up branch → fetch, then branch from `origin/<default>`, never `FETCH_HEAD` (linked worktrees
   share it).
-- **Upstream issue — find, else create, before the PR.** OSS upstream, once local validation passes: reuse the
-  pre-flight's issue, else [file one](references/2026-10-23_oss-upstream-contribution.md) per the project's template
-  (problem, not patch); link it with the closing keyword. Issue-first → file at pre-flight, await any required ack.
+- **Upstream issue — find, else create, before the PR** (OSS upstream, after local validation):
+  [file one](references/2026-10-23_oss-upstream-contribution.md#upstream-issue). Issue-first → file at pre-flight,
+  await any required ack.
 - `wk-pr` (never raw `gh pr create`) after tests and Phase 3.5/3.6 pass. **Important:** each stacked PR independently
   completes Phases 5→6.5.
 - **Post-push sync:** `wk-commit` handles PR description sync and stale comment resolution. **HARD RULE:** auto-sync
@@ -294,9 +291,8 @@ Fix CI until green, alongside Phase 5.5.
 - **Important — start the CI watch in the same turn as every PR create or push, and complete it.** Never report a
   phase or PR done before CI is green or a diagnosed failure is surfaced; never hand off. Long watches → background;
   **interleave** independent tasks.
-- **Wait on a background task's completion notification, never a process-match loop** — `pgrep -f`/`ps | grep`
-  matches its own and sibling waiters, outliving the target ([per-OS](references/platform-api-traps.md)). Must probe
-  → bracket one char (`[t]ask`).
+- **Wait on a background task's completion notification, never a process-match loop**
+  ([per-OS](references/platform-api-traps.md)). Must probe → bracket one char (`[t]ask`).
 - Diagnosis: [`ci-diagnosis-table`](references/ci-diagnosis-table.md). Fix ordering:
   [`ci-fix-candidate-ordering`](references/ci-fix-candidate-ordering.md).
 - Fix loop: (1) targeted fix, (2) failing gate locally, (3) `wk-commit`, (4) push, (5) update PR, (6) re-enter. Max 3
