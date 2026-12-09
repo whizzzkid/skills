@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.04-001618"
+  version: "2026.12.09-190243"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -240,6 +240,11 @@ muted, collapsed, error) and test the claim on each; one stale branch refutes it
 **Logic branching on a context field (env var, event/payload key) → read its value in a real production run's inputs**
 (CI job env, logged payload), not only the setting code — a field always empty on one trigger path makes the branch
 dead.
+
+**New external API call → check the credential it runs with (every mode).** Read the token's declared scope where it
+is minted (workflow `permissions:`, app-token step, service-account role) and compare with the endpoint's documented
+requirement; missing → `question:` naming the scope. (Faked-HTTP specs pass regardless; in production every call can
+403, and fail-closed handling turns that into a silent deny.)
 
 **Bot findings:** route each through the same engine → `Confirmed` / `Refuted` / `Inconclusive`. Silent skip forbidden.
 

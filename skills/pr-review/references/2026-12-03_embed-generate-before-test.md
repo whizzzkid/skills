@@ -19,3 +19,7 @@ is not Refuted.
 the runner from the repo's test entrypoint …; a wrong-runner failure is not that run"). Not escalated: the agent ran
 the generate step and did not score the claim Refuted, so the rule held in the same session. This file only records the
 Go embed case.
+
+**Variant (2026-12-09)** — The embedded dir may be staged by a Dockerfile or CI step rather than `go:generate`. Read
+that step and reproduce it before calling the run red; the same wrong-runner rule applies. Not escalated: the report
+names the trap, not a claim scored Refuted on it.
