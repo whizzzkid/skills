@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.07-011420"
+  version: "2026.12.09-190243"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -139,9 +139,12 @@ Manual: `/wk-workstyle-shell scan` (full working tree) · `/wk-workstyle-shell c
     non-trivial loop → write a `bash` script file and run it with `bash`.
     - **Applies to every recipe you write down**, not only commands you run: a fenced block in a skill, reference, or
       doc that an agent may execute is a zsh command. Grep the edited fence for these names before committing.
-  - **HIGH-PRIORITY: never hold a command in a string.** `g="git -C dir"; $g add` fails under zsh: no split, so the
-    whole string is the command name (`no such file or directory`, rc 127). Use an array (`g=(git -C dir);
-    "${g[@]}" add`) or a function; a multi-step repro → a `bash` script file.
+  - **HIGHER-PRIORITY: never rely on an unquoted parameter to split.** zsh never word-splits `$var`, in any position.
+    - **Command in a string:** `g="git -C dir"; $g add` makes the whole string the command name (`no such file or
+      directory`, rc 127). Use an array (`g=(git -C dir); "${g[@]}" add`) or a function; a multi-step repro → a
+      `bash` script file.
+    - **Row into fields:** `set -- $r` sets one positional, so every per-row call gets one malformed argument. Read
+      fields with `read -r a b <<< "$r"`, or loop rows with `while read -r a b; do …; done` over a pipe or heredoc.
   - **Replay a foreign snippet under its own interpreter.** Verifying a CI step or another tool's script → run it
     verbatim via `bash -c` (or its declared shell), never in the agent's login shell, and swap platform-specific tools
     for the CI host's equivalent (`stat -c` vs `stat -f`). (A zsh replay of an unquoted `for e in $LIST` loops once:

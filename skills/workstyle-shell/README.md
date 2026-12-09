@@ -2,7 +2,7 @@
 
 > Enforces safe, idiomatic shell conventions in scripts and compound ad-hoc commands.
 
-**Version:** `2026.12.07-011420`
+**Version:** `2026.12.09-190243`
 
 ## Invocation
 
@@ -49,7 +49,7 @@
   script variable, including in compound ad-hoc commands and recipes written into skill or doc fences — it is a special
   array tied to `PATH`, so scalar assignment replaces the executable search path. Never assign `status` either (zsh
   read-only; the assignment aborts). Prefer role-specific names such as `doc_path` and `rc`.
-- **HIGH-PRIORITY:** never hold a command in a string — `g="git -C dir"; $g add` runs the whole string as one command name under zsh (`no such file or directory`, rc 127); use an array (`"${g[@]}" add`) or a function, and a `bash` script file for a multi-step repro.
+- **HIGHER-PRIORITY:** never rely on an unquoted parameter to split — a command in a string (`g="git -C dir"; $g add` runs the whole string as one command name under zsh, rc 127; use an array `"${g[@]}" add`, a function, or a `bash` script file) or a row into fields (`set -- $r` sets one positional; use `read -r a b <<< "$r"`).
 - Never pair `|| echo <default>` with a command that prints on its non-zero path, and never let that fallback carry a *verdict* — `grep -c` writes `0` *and* returns rc=1 (so the default appends rather than substitutes), while `scan || echo NONE` maps rc=1 "matched nothing" and rc>=2 "never read the input" onto one clean branch. Only stderr separates the two, so a scan that redirects it keeps no signal; discriminate all three statuses and treat rc>=2 as an aborting scan failure.
 - **Important:** Portability breaks in *both* directions — a zsh-only glob qualifier is reparsed, not ignored, when
   `bareglobqual` is off. `*.md(N)` silently means "files ending `.mdN`", so it reports `no matches found` on a
