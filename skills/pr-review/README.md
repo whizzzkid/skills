@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.09-191201`
+**Version:** `2026.12.09-201006`
 
 ## Invocation
 
@@ -117,6 +117,9 @@ flowchart TD
 - **A reworded message is checked on every branch that shows it:** when the diff rewords or relaxes a headline,
   warning, or severity, each branch that renders the same message or finding (incomplete coverage, muted, collapsed)
   is listed and the claim tested on each — a review that traces only the default path misses the stale copies.
+- **A restored doc sentence is caught by its history:** when the diff edits a doc sentence about a guard or
+  permission, `git log -S` on the old and new wording shows whether base removed it on purpose; a long-lived branch
+  that re-adds it is a regression, and the control it describes is checked against its source.
 - **A leftover pending draft is re-verified, not trusted:** a pending review the current user already holds on the PR
   (an interrupted earlier run, or the user's own draft) is read in Phase 2. Agent-authored comments in it become
   candidate findings that are re-checked and re-anchored at the current head; the user's own comments carry over

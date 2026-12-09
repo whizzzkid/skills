@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.09-191201"
+  version: "2026.12.09-201006"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -229,6 +229,10 @@ number can name a different rule per includer, and the diff never shows it.
 **Reworded or relaxed message → check every branch that renders it (every mode).** A change to a shown headline,
 warning, or severity ("doesn't block") → list each branch rendering that message or its finding (incomplete coverage,
 muted, collapsed, error) and test the claim on each; one stale branch refutes it. (Reviews trace only the default path.)
+
+**Edited doc sentence about a guard or permission → `git log -S '<phrase>' -- <file>` on old and new wording (every
+mode).** Base removed it on purpose and the branch re-adds it → stale-branch regression; check the control it claims
+against its source. (A restored sentence reads as an ordinary edit in the diff.)
 
 **Logic branching on a context field (env var, event/payload key) → read its value in a real production run's inputs**
 (CI job env, logged payload), not only the setting code — a field always empty on one trigger path makes the branch
