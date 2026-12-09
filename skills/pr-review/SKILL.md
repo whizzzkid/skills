@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.09-201006"
+  version: "2026.12.09-201147"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -331,6 +331,10 @@ drop the open. `open` denied → print `html_url` in the summary; never retry. T
 > "Pending review with N comments — {html_url}. Submit on GitHub when ready."
 
 Approved → > "Approved with N comments — {html_url}."
+
+**Always print the exact posted body — verdict line plus footer — in a fenced `markdown` block in the terminal** after
+every create, recreate, or approve. (GitHub's pending-review UI may drop the root comment at submit; the user pastes
+it back by hand.)
 
 ## Post-Completion
 

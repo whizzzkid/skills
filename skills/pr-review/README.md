@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.09-201006`
+**Version:** `2026.12.09-201147`
 
 ## Invocation
 
@@ -76,6 +76,8 @@ flowchart TD
 - **The review body is the verdict line plus the footer** — with or without concerns. Inline comments carry the
   substance; a pre-POST gate cuts every extra sentence that is not an un-anchored concern, a `Re:` answer, an
   evidenced bot reply, or the auto-merge-disabled note. Review depth is reported in the terminal, never on GitHub.
+- **The posted body is echoed in the terminal** — after every create, recreate, or approve, the exact root comment
+  (verdict line plus footer) prints in a fenced markdown block, since GitHub's pending-review UI may drop it at submit.
 - **Verifier severity is a draft** — verifier prompts carry the severity definitions verbatim, and every
   verifier-assigned `concern` is re-mapped against them before the approve gate; a blocker that needs non-default
   config becomes a `suggestion`, one that needs unpinned external behavior a `question`.
