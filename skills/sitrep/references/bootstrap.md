@@ -78,6 +78,9 @@ echo "zone=${USER_TZ:-shell (unverified)} offset=$(date +%z) shell_offset=$(env 
 
 - **Every bound from this zone.** `$TODAY`, snapshot paths, each window's epoch bounds, and the 04:00 late-spill
   cutoff all use `TZ="$USER_TZ"`; print each bound beside its `+%z` so a reader sees the offset it used.
+- **Carried times follow the zone.** Resolved zone ≠ the zone the prior page quotes → convert every carried clock
+  time (meeting starts, deadlines) into the new zone and relabel the zone in section headers; carried text embeds the
+  zone it was written in, so an unconverted line is off by the offset difference.
 - **Brief it verbatim.** Every agent brief states the zone name and offset; agents convert source stamps into it
   and report a disagreement, never a re-derived window.
 

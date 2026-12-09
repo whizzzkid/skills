@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.08-174848"
+  version: "2026.12.09-190243"
   model:
     openai: gpt-5.6-terra
 ---
@@ -121,7 +121,9 @@ it equals its git toplevel (may be a parent repo). Recipes:
 - **Resolve the user's zone once; derive every date and bound from it.** The primary calendar's zone wins (IANA
   field, else the offset on its timed events) over the shell zone; no calendar → shell zone, Meta says "zone
   unverified". Mail-header offsets are the sender's, never evidence. Compute `$TODAY` and every epoch bound from it;
-  state zone + offset in Meta and every brief; agents convert stamps, never re-derive bounds. Recipe: bootstrap.md.
+  state zone + offset in Meta and every brief; agents convert stamps, never re-derive bounds. Zone ≠ prior page's →
+  convert every carried clock time and relabel the zone in section headers (carried text embeds the old zone).
+  Recipe: bootstrap.md.
 
 ## Sub-command: start
 
@@ -208,6 +210,10 @@ it equals its git toplevel (may be a parent repo). Recipes:
     text holds `<` outside canonical markup before writing. `end` Stage 5 and every post-commit patch (Stage 7
     write-back) reuse it, named fields, never a second helper
     ([why](references/rendering-contract.md#patching-an-existing-page)).
+    - **jq traps:** advance a counter with `.n += 1 | . as $s` — `(.n += 1) as $s` leaves `.` un-incremented, so every
+      span repeats one `data-t`. Literal text swaps use `split($old) | join($new)` after asserting `$old` occurs
+      (abort on a miss), never `sub`/`gsub` (regex: a `(` errors). Row loops: `while read -r a b`, never zsh
+      `set -- $r` (no word-split; [`wk-workstyle-shell`](../workstyle-shell/README.md)).
     - **Line checks strip the final newline first.** Build the page in a variable, run every assertion, write only on
       all-pass; split lines after removing the trailing newline (its empty tail reads as a blank line, aborting a
       valid page).

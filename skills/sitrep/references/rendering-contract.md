@@ -87,6 +87,11 @@ assertion stay inline; this section carries the full recipe and the failure each
 - **One generator, named fields.** `start` Stage 4, `end` Stage 5, and every post-commit patch reuse one generator;
   never a second helper — hand-typed handlers and IDs drift; a positional helper put item text in `data-done`; a
   literal `<word>` parses as a tag and nests every column inside the first.
+- **jq generator traps.** Thread state through `.`: `.n += 1 | . as $s | .out += [... $s.n ...]`; the form
+  `(.n += 1) as $s | .out += [...]` binds the incremented copy to `$s` but leaves `.` at the old counter, so every
+  span gets the same `data-t` (the uniqueness assertion catches it). A literal text swap inside jq is
+  `split($old) | join($new)`, guarded by `index($old) != null` (abort on a miss); `sub`/`gsub` read the pattern as a
+  regex, so an unbalanced `(` errors and `.`/`*` match more than intended. Verified on jq 1.8.
 - **Patch lines without eating `\#`.** Replace a line in place via shell parameter substitution, never a
   `sed`/`awk` replacement (both strip the `\` from `\#`); `\#` count before = after, else re-patch. Assert each
   substitution's target exists before writing; abort on a miss (a missed target is a silent no-op).
