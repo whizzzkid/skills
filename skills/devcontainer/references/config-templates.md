@@ -45,7 +45,7 @@ services:
       MISE_TRUSTED_CONFIG_PATHS: /workspace
       # Copy CONFIG__ overrides from .buildkite/docker/compose.yml:
       CONFIG__DATABASE__CREDENTIALS: '{"host": "db", "port": 3306, "username": "root", "password": ""}'
-      CONFIG__DATABASE__SSL_MODE: preferred   # NOT required -- Docker MySQL has no TLS
+      # SSL: copy CI's keys; stock mysql:8.0 serves TLS (self-generated certs), so `required` works
       CONFIG__DATABASE__SSL_CAPATH: ""
       CONFIG__REDIS__HOST: redis
       CONFIG__REDIS__SSL: "false"
@@ -81,7 +81,9 @@ volumes:
 Key decisions:
 - `context: ..` -- build context must be project root
 - `MISE_TRUSTED_CONFIG_PATHS: /workspace` -- trusts `mise.toml` after bind mount
-- `ssl_mode: preferred` -- Docker MySQL has no TLS; `required` causes SSL error
+- No `ssl_mode` override -- stock `mysql:8.0` generates certs and negotiates TLS; relax only on a reproduced error
+  that CI's compose for the same image also overrides
+- No compose `ports:` -- `forwardPorts` reaches the app; any published port is `127.0.0.1:<host>:<container>`
 - `depends_on.condition: service_healthy` -- waits for real readiness
 - `bundle-cache:/usr/local/bundle` -- persists gems; only works with `BUNDLE_PATH` in Dockerfile
 - Host config mounts: `mise/config.toml:ro` (global mise settings), `~/.claude` (Claude Code r/w)

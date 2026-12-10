@@ -15,7 +15,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.12.10-173619"
+  version: "2026.12.10-181239"
   model:
     openai: gpt-5.6-terra
 ---
@@ -44,6 +44,9 @@ grep -E "redis|sidekiq|elasticsearch" Gemfile | head -10  # extra services neede
 
 - Read all four.
 - CI compose → exact image versions, service names, `CONFIG__` keys. Copy them, don't guess.
+- **Diff the dev compose env against CI before writing any override.** Each key (or value) the dev file adds beyond CI
+  for the same image needs a reproduced error as its reason, never a premise. (Copied "the image lacks X" comments
+  are how a false premise weakens a guard.)
 - DB adapter in `Gemfile`: `trilogy` → no `libmysqlclient-dev` needed; `mysql2` → needs it.
 - **The base image sets the apt list.** The minimal list in the templates holds only for the `jdx/mise` base. A slim
   official language image (`ruby:<ver>-slim`) purges its build headers after compiling Ruby, so a native-extension gem
@@ -57,6 +60,11 @@ See [references/config-templates.md](references/config-templates.md) for
 complete Dockerfile, docker-compose.yml, and devcontainer.json templates with
 key decisions and HARD RULEs (no manual PATH/shim wiring, no COPY mise.toml,
 no env var the app conditionally defaults).
+
+**HARD RULE: bind every published host port to loopback.** Write `127.0.0.1:<host>:<container>` in every compose
+`ports:` entry, override, and `docker run -p`; prefer `forwardPorts` (publishes nothing). The short form
+`<host>:<container>` binds all host interfaces, and dev-mode auth stubs (mock admin, passwordless sign-in) then sign in
+anyone on the LAN.
 
 - **Important — a dev-only `environment:` override ships with a test-suite guard.** Compose env reaches every process
   in the container regardless of app env, so an opt-in override (feature flag, config-source var) also flips the test
@@ -177,7 +185,8 @@ services:
 docker compose -p "$proj" -f .devcontainer/docker-compose.yml -f <override.yml> up -d
 ```
 
-- Host access still needed → remap instead of reset: `ports: !override ["<free host port>:<container port>"]`.
+- Host access still needed → remap instead of reset:
+  `ports: !override ["127.0.0.1:<free host port>:<container port>"]` (loopback HARD RULE).
 - Then run the `postCreateCommand` steps by hand (only `devcontainer up` runs them) and prove the lookup with
   `devcontainer exec --workspace-folder . true` before relying on any hook.
 - Features declared → plain compose never applies the CLI's features overlay; confirm the tools the hooks need exist in
@@ -211,7 +220,7 @@ docker compose -p "$proj" -f .devcontainer/docker-compose.yml -f <override.yml> 
 |---------|-----------|-----|
 | `ruby: command not found` in postCreateCommand | Manual `ENV PATH` or `mise activate` line missing (old pattern) — or jdx/mise image version predates built-in activation | Upgrade to `ghcr.io/jdx/mise:2026.5.6+`; remove manual PATH/activate lines |
 | Gems reinstall on every restart | `BUNDLE_PATH` not set in Dockerfile; named volume bypassed | Add `ENV BUNDLE_PATH="/usr/local/bundle"` and `ENV BUNDLE_APP_CONFIG="/usr/local/bundle"` |
-| `SSL is required but the server doesn't support it` | `CONFIG__DATABASE__SSL_MODE: required` | Change to `preferred` |
+| `SSL is required but the server doesn't support it` | Server image really serves no TLS (stock `mysql:8.0` does: it generates certs on first start) | Never pre-emptive: reproduce this exact error first. CI's compose runs the same image with no override → the premise is false; fix the client config. `preferred` only for a reproduced error that CI also overrides |
 | `mise.toml is not trusted` | Bind mount replaces the `/workspace` that was trusted at build time | Set `MISE_TRUSTED_CONFIG_PATHS: /workspace` in compose environment |
 | Build fails: file not found during COPY | `context: .devcontainer` instead of project root | Set `context: ..` on the app build |
 | DB connection uses `localhost` | Service hostname confusion | Use `db` (service name) as MySQL host inside Compose network |
@@ -219,6 +228,7 @@ docker compose -p "$proj" -f .devcontainer/docker-compose.yml -f <override.yml> 
 | Dependency install fails on registry `401` in a fresh container | Expired package-registry credential; the provisioning script treats the registry as the only source | Not a hard stop — refresh, then forward the host credential by name (`wk-cloudsmith` → private-source auth HARD RULE); still unobtainable → seed the dependency volume from a sibling container's volume on the same daemon and install offline (`wk-docker` → *Seed a Dependency Volume from a Sibling*) |
 | `down` reports success but containers stay up | Teardown used bare `-f` with no `-p` → empty/wrong project | Pin `-p` to the lowercased `<basename>_devcontainer` to match `devcontainer up`/VS Code |
 | Startup output contains a host credential | CLI printed the interpolated Compose model | Use file-backed secrets, or capture under `umask 077` and print only an exact-value-redacted copy; already leaked → tell the user which var, so they can rotate it |
+| A published dev port answers from another host on the LAN | Short-form `<host>:<container>` mapping binds all interfaces | Rewrite as `127.0.0.1:<host>:<container>` (or drop it for `forwardPorts`) |
 | `port is already allocated` bringing the stack up | A sibling worktree's stack of the same project already publishes that host port | Attach a throwaway container to the running stack's network and volumes with nothing published; hooks use `devcontainer exec` → ports-reset + labels override instead — *Host port already bound by a sibling worktree* |
 | `bundle install` 401s in a manually-started container or a later `devcontainer exec` session | Bundler credentials come from a hostname-derived `BUNDLE_<HOST>` var the provisioning script exports in its own shell; neither a manual `docker run` nor a later `exec` session inherits it | Export it in the same command shell, or forward the host's refreshed value by name (`docker exec -e <NAME>`; `wk-cloudsmith` → *Bundler credentials for a Cloudsmith gem source*) |
 | `devcontainer up` fails "building the Docker Compose images" while a plain base build succeeds | Compose bake requests an fs entitlement for the CLI's temp features Dockerfile | Trace-log the real error, prefix `BUILDX_BAKE_ENTITLEMENTS_FS=0` on the CLI call; plain compose only when nothing uses `devcontainer exec` — *`devcontainer up` fails at the image build* |

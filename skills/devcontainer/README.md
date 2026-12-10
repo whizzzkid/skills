@@ -2,7 +2,7 @@
 
 > Use when creating or debugging a devcontainer for a Rails app (or any mise-managed project).
 
-**Version:** `2026.12.10-173619`
+**Version:** `2026.12.10-181239`
 
 ## Invocation
 
@@ -26,6 +26,10 @@ flowchart TD
 ## Noteworthy
 
 - **Check `.buildkite/docker/compose.yml` first** — it is the authoritative source for `CONFIG__` env var keys, service image versions, and SSL mode settings; copy them, don't guess.
+- **Bind published ports to loopback** — `127.0.0.1:<host>:<container>`, or `forwardPorts` with nothing published;
+  the short form binds every host interface, and dev-mode auth stubs then sign in anyone on the LAN.
+- **Every env key beyond CI needs a reproduced reason** — stock `mysql:8.0` serves TLS, so never pre-emptively relax
+  `ssl_mode`; only a reproduced error that CI's compose for the same image also overrides justifies it.
 - **Never add `ENV PATH=.../shims` or `eval "$(mise activate bash)"` to the Dockerfile** — the `jdx/mise` image already configures both; manual additions cause double-activation bugs.
 - **Never `COPY mise.toml` or `RUN mise install` in the Dockerfile** — use `auto_install = true` in `mise.toml` instead; tools install on first container start when the workspace bind-mounts.
 - **`BUNDLE_PATH` and `BUNDLE_APP_CONFIG` must both be set** in the Dockerfile to `/usr/local/bundle`; without them the named `bundle-cache` volume is bypassed and gems reinstall on every restart.
