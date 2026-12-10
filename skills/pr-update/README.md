@@ -4,7 +4,7 @@
 > patch-replay for a large draft, or rebase on explicit opt-in — with conflict
 > resolution, re-validation, and remote-history-safe publishing.
 
-**Version:** 2026.12.04-173126
+**Version:** 2026.12.10-183815
 
 ## Invocation
 
@@ -66,6 +66,10 @@ stateDiagram-v2
   after its parent merged), only the unpushed commits are cherry-picked onto
   the live tip and pushed as a fast-forward; a `gh stack` layer propagates
   base changes through `gh stack sync` rather than a merge.
+- **Worktree-bound commit hooks pin every stack layer to one worktree:** When
+  commit hooks run through a container mounting a single worktree, each layer is
+  committed from that worktree (patch, detach the sibling, switch, apply, commit,
+  merge upward), because a sibling-worktree commit cannot find the container.
 - **Merge state is re-checked after CI, not assumed:** once CI on the integrated head is terminal, the PR's state
   and merge status are re-read. A busy base can make it conflicted again, and a PR merged mid-watch hands off to
   [`wk-pr-merge`](../pr-merge/README.md) instead of being integrated again.

@@ -27,7 +27,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.04-173126"
+  version: "2026.12.10-183815"
   internal: false
   model:
     openai: gpt-5.6-terra
@@ -81,6 +81,10 @@ exit early, already up to date. Then, before Stage 2:
 - **Stacked chains — work bottom-up:** update parent first, verify, then integrate into child. Rediscover the live stack
   after each parent update. Compare trees (`git diff --quiet <verified-tip> <live-tip>`) before redoing work — a
   stack-tool rewrite gives new SHAs over an identical tree.
+  - **Commit hooks bound to one worktree (e.g. run through a devcontainer mounting a single path) → commit every
+    layer from that worktree.** Save the change as a patch, `git switch --detach` any other worktree holding the layer,
+    switch the bound worktree to it, apply, commit, merge upward; load that layer's DB schema before its specs. Or
+    start the sibling's own stack (`wk-devcontainer`). (A sibling-worktree commit fails "Dev container not found".)
 
 ## Stage 2: Choose integration strategy
 
