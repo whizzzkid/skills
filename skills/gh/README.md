@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.07-233526`
+**Version:** `2026.12.10-181418`
 
 ## Invocation
 
@@ -97,6 +97,9 @@ flowchart TD
 - **A watch exit is not the verdict:** `gh pr checks --watch` exit 0 is not green, and a non-zero
   `gh run watch --exit-status` is not red — `gh` exits 1 for command errors too. Every watch exit is followed by a
   terminal-state query (`gh run view --json status,conclusion` or the rollup) on the run resolved from the pushed SHA.
+- **A hand-rolled poll proves each poll parsed:** capture `gh` alone and exit non-zero on its failure or empty
+  output; the keep-waiting `case` arm lists expected non-terminal values only, and `*)` exits non-zero, so a jq error
+  never reads as "still running".
 - **Superseded same-head runs:** A cancelled GitHub Actions check waits when a newer run of the same workflow and
   HEAD is live; the newest matching run's terminal conclusion owns the gate.
 - **Run event is part of the gate:** Verify the trigger and run for the current ref. A successful

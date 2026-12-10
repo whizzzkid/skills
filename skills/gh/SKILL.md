@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.07-233526"
+  version: "2026.12.10-181418"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -193,6 +193,15 @@ superseded-run handling, `--json` schema differences, BLOCKED diagnosis, and wor
     non-passing `conclusion` is red.
   - Resolve the run id from the pushed SHA (`gh run list --commit <sha> --json databaseId,status,conclusion`), never
     from "latest run".
+- **Important — a hand-rolled `gh` poll proves every poll parsed; never a silent "still running".** Covers every
+  background watch loop, `until`/`while` alike. (Error text that falls into a catch-all wait arm spins the loop to its
+  time limit while CI is long green.)
+  - Capture `gh` alone and exit non-zero on its failure or empty output:
+    `out=$(gh ...) || { echo "poll $n: gh rc=$?" >&2; exit 2; }; [[ -n "$out" ]] || exit 2`.
+  - The keep-waiting `case` arm names the expected non-terminal values only (`QUEUED|IN_PROGRESS|PENDING`), anchored
+    on the expected head SHA prefix when the output carries it; `*)` prints the value and exits non-zero.
+  - Under `bash -c '...'`, pass the `--jq` filter as a positional arg, never inline with escaped quotes; print the
+    first poll and read it before trusting the watch.
 
 **HARD RULE — a "this can't block merge" claim cites the required-status list.** Before asserting a check, status, or
 red build is advisory (in a PR body, code comment, or design rationale), read both required-status sources for the
