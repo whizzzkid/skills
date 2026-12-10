@@ -3,7 +3,9 @@ name: wk-docs
 description: >-
   Check for and update documentation affected by code changes. Use when making
   code changes, adding features, modifying APIs, or when docs may be stale.
-  Bootstraps a docs structure if the project doesn't have one.
+  Bootstraps a docs structure if the project doesn't have one. Also use when
+  converting a source document (inventory, spec, notes) into stories, slides,
+  or a summary.
 allowed-tools:
   - "Bash(find docs/:*)"
   - "Bash(mkdir docs/:*)"
@@ -21,7 +23,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.10.23-200358"
+  version: "2026.12.10-091449"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -43,7 +45,8 @@ Read, Glob, and Grep may access any path (read-only).
 
 ## Claim-Grounding Gate
 
-Apply to every doc, README, announcement, and PR-body accuracy pass — not only Step 4 artifacts.
+Apply to every doc, README, announcement, PR-body accuracy pass, and source-to-artifact conversion — not only
+Step 4 artifacts.
 
 **HARD RULE — ground capability verbs, not just figures.** A pass scoped to citable numbers ships false
 capability claims untouched: a claim with no number is never examined.
@@ -53,8 +56,15 @@ capability claims untouched: a claim with no number is never examined.
   to roadmap language or cut it.
 - Audit title, subtitle, and one-line summary first: they compress hardest and are least likely to carry a
   citation.
-- **Regeneration is a transform, not a rewrite.** Rebuilding an artifact from a source file adds no claim
-  absent from that source.
+- **Important — a conversion is a transform, not a rewrite.** Covers regenerating from a source file and turning
+  an inventory, spec, or notes into stories, slides, or a summary.
+  - The source wording is authoritative: keep each item's title and intent. The user's elaborations and research
+    become supporting detail, never a replacement (a broader spoken answer silently renames the item).
+  - Add no claim absent from the source. Fill no template slot (owner, baseline, date) without one → omit it or
+    write `TBD`.
+  - Before reporting done, compare the artifact to the source item by item — count, order, sub-items, owners,
+    wording — and name every intentional difference to the user. (Drift is invisible from inside the artifact; a
+    sub-item folded into its parent only shows side by side.)
 - **A failure claim is an observation, not a property — record where it was seen.** Write "fails on `<env>`
   with `<symptom>`; unverified elsewhere", never the universal "is broken". Require a second environment to
   agree before the claim earns declarative voice or drives config (excluding a check from required gates,
