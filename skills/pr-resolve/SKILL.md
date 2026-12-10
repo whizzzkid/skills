@@ -53,7 +53,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.04-232853"
+  version: "2026.12.10-183618"
   model:
     openai: gpt-5.6-terra
 ---
@@ -161,6 +161,9 @@ conversation=N` (fetch all three surfaces) and `pending-self-review: yes|no → 
   echoed verbatim, co-author name inferred, or ambiguous batch. Auto-mode: consent scoped per write class (push ≠
   reply ≠ resolve); re-confirm only the blocked action.
 - **Step 8 — Push and Respond:** adversarial-review never dispatched here — push is ungated.
+- **Important:** re-fetch unresolved threads (commands.md §3) immediately before each reply/resolve batch and target
+  bot threads by `(path, finding title)`, never by a thread ID read before the latest push. (Review bots retract and
+  repost their threads on every push; a stale ID fails "Could not resolve to a node".) One bot triage round per push.
 - History rewritten → re-check `$AHEAD`/`$BEHIND` before pushing.
 - Draft + all reviewer threads resolved → `gh pr ready` without asking.
 - Reaction/resolve deferred on a reply held in the user's pending review → re-query that reply's `state` on every

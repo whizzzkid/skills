@@ -318,8 +318,9 @@ gh api graphql -f query='
 Reply routing & resolution rules:
 
 - Before bot replies, refresh bot thread IDs: re-run the GraphQL `reviewThreads`
-  query against post-push HEAD, match by `(path, line, root_comment.body_excerpt)`;
-  skip replies for dropped findings. A bot re-review regenerates its thread node
+  query against post-push HEAD immediately before replying, match by
+  `(path, finding title)` (the line can shift between reposts), falling back to
+  `root_comment.body_excerpt`; skip replies for dropped findings. A bot re-review regenerates its thread node
   IDs AND its finding set on every push, so **never resolve or reply using
   pre-push thread IDs** — a stale ID fails `NOT_FOUND` and resolving by it
   silently no-ops. Re-derive the `(path, line, concern)` map each push, since the

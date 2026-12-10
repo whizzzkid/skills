@@ -4,7 +4,7 @@
 > and manage the full resolution cycle from branch sync through push, CI
 > polling, and session retro.
 
-**Version:** `2026.12.04-232853`
+**Version:** `2026.12.10-183618`
 
 ## Invocation
 
@@ -99,6 +99,10 @@ sequenceDiagram
 - **Post-CI thread re-fetch:** The CI watch starts in the same turn as the push;
   when it completes, Step 3 re-runs (bot summaries included) before any "done"
   report, because review bots re-review each push.
+- **Bot thread IDs rotate per push:** Unresolved threads are re-fetched right
+  before every reply/resolve batch and bot threads are matched by
+  `(path, finding title)`, because review bots retract and repost their threads
+  on each push and a pre-push ID fails to resolve.
 - **Terminal remote-state check:** Before reporting completion, re-fetch the PR
   and confirm its head, recorded reply/resolution decisions, and required CI
   state. Local commits alone never complete a PR resolution.
