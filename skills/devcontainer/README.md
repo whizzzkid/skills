@@ -2,7 +2,7 @@
 
 > Use when creating or debugging a devcontainer for a Rails app (or any mise-managed project).
 
-**Version:** `2026.12.07-231121`
+**Version:** `2026.12.10-173619`
 
 ## Invocation
 
@@ -20,7 +20,7 @@ flowchart TD
     C --> D[Write docker-compose.yml<br/>context:..<br/>bundle-cache volume<br/>CONFIG__ overrides from CI<br/>depends_on healthcheck]
     D --> E[Write devcontainer.json<br/>postCreateCommand: bundle install + db:create<br/>rubyLsp.rubyVersionManager: mise]
     E --> F[Update mise.toml<br/>auto_install = true<br/>ruby version matches .ruby-version]
-    F --> G[Validate: run postCreateCommand<br/>Check common failure modes]
+    F --> G[Validate: run postCreateCommand<br/>Smoke-test the running app<br/>Check common failure modes]
 ```
 
 ## Noteworthy
@@ -29,6 +29,13 @@ flowchart TD
 - **Never add `ENV PATH=.../shims` or `eval "$(mise activate bash)"` to the Dockerfile** — the `jdx/mise` image already configures both; manual additions cause double-activation bugs.
 - **Never `COPY mise.toml` or `RUN mise install` in the Dockerfile** — use `auto_install = true` in `mise.toml` instead; tools install on first container start when the workspace bind-mounts.
 - **`BUNDLE_PATH` and `BUNDLE_APP_CONFIG` must both be set** in the Dockerfile to `/usr/local/bundle`; without them the named `bundle-cache` volume is bypassed and gems reinstall on every restart.
+- **The base image sets the apt list** — the minimal list holds for the `jdx/mise` base only; a slim official language
+  image purges build headers, so install `build-essential libffi-dev libssl-dev libyaml-dev git curl tzdata` or native
+  gems (`openssl`, `psych`) fail in post-create.
+- **Private gem source → mount the host Bundler config read-only** and point `BUNDLE_USER_CONFIG` at it instead of
+  forwarding a token var; Compose then resolves only a path, so nothing secret is printed.
+- **Smoke-test through the real paths** — seed demo data via the app's own create path; for a sign-in flow, take the
+  CSRF token from the target form and submit with `--data -L`, never `-X POST` (it re-sends POST after the redirect).
 - **`trilogy` adapter does not need `libmysqlclient-dev`** — only the `mysql2` adapter links against libmysqlclient; adding it for trilogy is a common unnecessary dependency.
 - **`MISE_TRUSTED_CONFIG_PATHS: /workspace` is required** in the compose environment — the bind mount replaces the `/workspace` directory that was trusted at image build time, so trust must be re-granted at runtime.
 - **Pin the Compose project name in every teardown/rebuild command** — `devcontainer up`/VS Code create the stack under the lowercased `<basename>_devcontainer` (Compose rejects uppercase project names); a bare `docker compose -f … down` targets an empty project and silently leaves it running. Prefer the `composeProjectName` that `devcontainer up` reports; the lowercased derivation is the fallback.

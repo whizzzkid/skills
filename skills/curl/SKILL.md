@@ -3,8 +3,9 @@ name: wk-curl
 description: >-
   Use whenever invoking curl to call an HTTP/HTTPS endpoint whose response is
   parsed or whose success matters — REST APIs, webhooks, health checks, file
-  downloads. Enforces transport-error-safe flags, exit-status capture, and
-  token hygiene. Auto-invoked whenever the agent is about to run a curl command.
+  downloads. Enforces transport-error-safe flags, exit-status capture,
+  redirect-safe methods, and token hygiene. Auto-invoked whenever the agent
+  is about to run a curl command.
 argument-hint: '(model-invoked; no arguments)'
 allowed-tools:
   - Bash
@@ -17,7 +18,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.10.09-171327"
+  version: "2026.12.10-173619"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -68,6 +69,18 @@ the reason); zero exit + missing expected field → API-level error.
 
 Need the HTTP status code → `curl -sS -o body.txt -w '%{http_code}'` to separate
 body from status.
+
+## Redirects — never pair `-X` with `-L`
+
+- `-X <METHOD>` sets the method for **every** request in the transfer, so under
+  `-L` curl re-sends it after a 301/302/303 instead of switching to GET (curl's
+  man page documents this side effect). A form POST answered by a redirect then
+  re-POSTs to the redirect target, which commonly rejects it.
+- Following redirects → let the data flag pick the method: `--data`/`-d` (or
+  `--data-urlencode`) implies POST, and curl downgrades to GET on 301/302/303.
+- Keep `-X` for a method no flag implies (`PUT`, `PATCH`, `DELETE`), and only
+  without `-L`. Need the method kept across a redirect on purpose →
+  `--post301`/`--post302`/`--post303`, never `-X`.
 
 ## HARD RULE — keep secrets off the command line
 

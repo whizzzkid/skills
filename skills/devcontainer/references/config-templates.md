@@ -22,6 +22,8 @@ WORKDIR /workspace
 CMD ["sleep", "infinity"]
 ```
 
+- The apt list above is minimal for the `jdx/mise` base only. A slim official language base purges its build headers →
+  use the slim-image baseline in `SKILL.md` Step 1.
 - **HARD RULE: Do NOT add `ENV PATH=.../shims` or `echo 'eval "$(mise activate bash)"' >> /etc/bash.bashrc`** -- `jdx/mise` image already configures both; manual additions double-activate.
 - **HARD RULE: Do NOT `COPY mise.toml` or `RUN mise install`** -- use `auto_install = true` in `mise.toml` instead.
 

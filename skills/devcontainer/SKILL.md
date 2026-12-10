@@ -15,7 +15,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.12.07-231121"
+  version: "2026.12.10-173619"
   model:
     openai: gpt-5.6-terra
 ---
@@ -45,6 +45,11 @@ grep -E "redis|sidekiq|elasticsearch" Gemfile | head -10  # extra services neede
 - Read all four.
 - CI compose → exact image versions, service names, `CONFIG__` keys. Copy them, don't guess.
 - DB adapter in `Gemfile`: `trilogy` → no `libmysqlclient-dev` needed; `mysql2` → needs it.
+- **The base image sets the apt list.** The minimal list in the templates holds only for the `jdx/mise` base. A slim
+  official language image (`ruby:<ver>-slim`) purges its build headers after compiling Ruby, so a native-extension gem
+  (`openssl`, `psych`) fails in `postCreateCommand` → install the baseline
+  `build-essential libffi-dev libssl-dev libyaml-dev git curl tzdata`. Probe a base before trusting it:
+  `docker run --rm <base> dpkg -s libssl-dev`.
 
 ## Steps 2-4: Write the config files
 
@@ -73,6 +78,10 @@ credential is a blocker.
   proves it value-free.
 - Raw output already reached tool output → tell the user a secret was written to local tool output (and which var),
   so they can rotate it.
+- **Private gem source → mount the host's Bundler config file, never forward a token var.** Bind-mount the host's
+  `$HOME/.bundle/config` read-only and set `BUNDLE_USER_CONFIG` to the mount path. Compose then interpolates only a path, so
+  no credential reaches the printed model or the container env. `BUNDLE_*` env vars (the Dockerfile's `BUNDLE_PATH`)
+  still beat that global file. List its key names first (never values) and drop any host-path setting it carries.
 
 **Mise profiles (optional):** keep host `mise.toml` lean; add container-only
 tools via `mise.devcontainer.toml` + `MISE_PROFILE: devcontainer` in compose.
@@ -91,6 +100,16 @@ ruby = "3.4.7"   # must match .ruby-version exactly
 
 Ruby version must match `.ruby-version` exactly → mismatch causes Bundler
 lockfile platform conflicts.
+
+## Smoke-test the running app
+
+- **Seed demo data through the app's own write path** (model create method, service, or seeds), never raw inserts or
+  hand-picked associations. Data attached to the wrong model renders as a 500, not as a seeding error.
+- **App behind sign-in → script the real form flow with a cookie jar** (`-c`/`-b`):
+  - GET the page that holds the target form and take the CSRF token from **that** form. Per-form tokens differ, so a
+    token taken from another form on the page is rejected.
+  - Submit with `--data` and `-L`, never `-X POST` (`wk-curl` → *Redirects*). `-X` re-sends POST after the 302, and a
+    sign-in strategy's request phase rejects that re-sent POST.
 
 ## Teardown / rebuild the stack
 
@@ -206,6 +225,7 @@ docker compose -p "$proj" -f .devcontainer/docker-compose.yml -f <override.yml> 
 | `devcontainer exec` finds no container; hooks that shell into it fail | Stack was started by plain `docker compose`, which never sets the CLI's `devcontainer.local_folder` / `config_file` labels | Fix the build and bring it up via `devcontainer up`; port clash only: stamp both labels in a compose override; ad hoc only: `devcontainer exec --container-id <id>` |
 | Test counts / uniqueness fail on a freshly prepared test DB | `RAILS_ENV=test bin/rails db:prepare` (and `db:reset`) runs `db/seeds.rb` whenever it initializes a DB (seeding defaults on for the primary config in every env) | Mirror CI's test-DB recipe (e.g. `db:drop db:create db:migrate`) or `bin/rails db:test:prepare` (purge + schema load, no seeds) |
 | An untouched spec that reads the real config file fails only inside the container | Compose exports a `CONFIG__<SECTION>__<KEY>` override, which the config library ranks above the YAML file | List names only (`env \| cut -d= -f1 \| command grep '^CONFIG__'`, never values), re-run with `env -u <VAR>`; passes → record the override in the PR test plan, not as a regression |
+| `openssl` (or `psych`) native extension fails in `postCreateCommand` | Slim official base image purged its build headers | Install the slim-image apt baseline (Step 1); probe the base with `dpkg -s libssl-dev` |
 | `GemNotFound` right after `postCreateCommand`'s `bundle install` | Branch switched while post-create was installing; the lockfile changed mid-install | Settle the branch first; re-run post-create after any switch |
 
 ## Post-Completion
