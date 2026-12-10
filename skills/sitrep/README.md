@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.10-155418`
+**Version:** `2026.12.10-160215`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,

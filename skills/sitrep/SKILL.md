@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.10-155418"
+  version: "2026.12.10-160215"
   model:
     openai: gpt-5.6-terra
 ---
@@ -95,35 +95,30 @@ snapshots at close; no standalone HTML.
 - **HARD RULE — push only to an approved destination.** Never `git push` until Step 0's push-destination gate sets
   `PUSH_ALLOWED=1`: `origin`'s owner must be in `.sitrep.yml` `push_owners:` (else `$GITHUB_ORG`). Unset list, no
   remote, or any other owner → commit locally, skip every push this run, tell the user to move the repo to an
-  employer-managed org. Private visibility is not approval (a personal account's private repo is a personal
-  destination; the page holds work data).
+  employer-managed org. Private visibility is not approval (a personal account's private repo is still personal; the
+  page holds work data).
   - Keep confidential figures (spend, cost, forecasts) out of the page and snapshots; link the source system.
 
-References: layout/spans/urgency/nesting/styles/patching
-[`rendering-contract.md`](references/rendering-contract.md) (HTML-block mechanics via
-[`wk-silverbullet`](../silverbullet/README.md)); span + toggle handler
-[`checkbox-span-handler.md`](references/checkbox-span-handler.md); dismissed-items week JSONL
-[`dismissed-registry.md`](references/dismissed-registry.md).
+References: [`rendering-contract.md`](references/rendering-contract.md) (layout, spans, urgency, nesting, styles,
+patching; HTML blocks via [`wk-silverbullet`](../silverbullet/README.md)),
+[`checkbox-span-handler.md`](references/checkbox-span-handler.md) (toggle handler),
+[`dismissed-registry.md`](references/dismissed-registry.md) (dismissed-items week JSONL).
 
 ## Step 0: Bootstrap (both sub-commands)
 
-Resolve `$SITREP_REPO`, `$EMPLOYER`, `$SITREP_PORT` (`.sitrep.yml` wins), export `$TODAY`, `$LIVE_FILE`,
-`$SNAPSHOT_FILE`, `$SNAPSHOT_URL`, `$WEEK_MEM_FILE`, `mkdir -p` parents, set `PUSH_ALLOWED` (push-destination gate),
+Resolve `$SITREP_REPO`, `$EMPLOYER`, `$SITREP_PORT` (`.sitrep.yml` wins), export `$TODAY` and the
+`$LIVE_FILE`/`$SNAPSHOT_*`/`$WEEK_MEM_FILE` paths, `mkdir -p` parents, set `PUSH_ALLOWED` (push-destination gate),
 ensure SilverBullet serving. Absolutize `$SITREP_REPO` first (relative → against the `.sitrep.yml` dir); never assume
-it equals its git toplevel (may be a parent repo). Recipes:
-[`bootstrap.md`](references/bootstrap.md).
+it equals its git toplevel (may be a parent repo). Recipes: [`bootstrap.md`](references/bootstrap.md).
 
 - **A failed probe is not a negative result; probe the CLI before the daemon.** Served = HTTP answer on
-  `$SITREP_PORT`. No `docker` CLI → install/link gap ([`wk-docker`](../docker/README.md) Pre-Flight), never a
-  runtime start/restart; failing `docker info` with the CLI = runtime down, never "no container": compose file present
-  → [`wk-colima`](../colima/README.md), then `docker compose up -d`; "not installed" only with no compose file and no
-  `silverbullet` binary. `SB_STATE` matrix + why: bootstrap.md.
-- **Resolve the user's zone once; derive every date and bound from it.** The primary calendar's zone wins (IANA
-  field, else the offset on its timed events) over the shell zone; no calendar → shell zone, Meta says "zone
-  unverified". Mail-header offsets are the sender's, never evidence. Compute `$TODAY` and every epoch bound from it;
-  state zone + offset in Meta and every brief; agents convert stamps, never re-derive bounds. Zone ≠ prior page's →
-  convert every carried clock time and relabel the zone in section headers (carried text embeds the old zone).
-  Recipe: bootstrap.md.
+  `$SITREP_PORT`. No `docker` CLI → install/link gap, never a runtime start; failing `docker info` with the CLI =
+  runtime down ([`wk-colima`](../colima/README.md)), never "no container" or "not installed" while a compose file
+  exists. `SB_STATE` matrix + why: bootstrap.md.
+- **Resolve the user's zone once; derive every date and bound from it.** Primary calendar's zone wins over the shell
+  zone (none → shell, Meta "zone unverified"); mail-header offsets are the sender's, never evidence. `$TODAY` and every
+  epoch bound use it; state zone + offset in Meta and every brief (agents convert, never re-derive). Zone ≠ prior
+  page's → convert carried clock times, relabel section headers.
 
 ## Sub-command: start
 
@@ -138,14 +133,13 @@ it equals its git toplevel (may be a parent repo). Recipes:
   `$PREV_SNAPSHOT_FILE`; treat `## Achievements` as candidate evidence, never freshness waiver.
   - **Same-day re-run** (`date:` = `$TODAY`) → regather every domain, or state in Meta and the response that the
     earlier gather (and its time) was reused; never present it as fresh.
-- **Stage 2 — Gather in parallel.** 5 agents; prepend
-  [`subagent-contract.md`](references/subagent-contract.md), append
-  [`yesterday-synthesis.md`](references/yesterday-synthesis.md); separate previous-workday from today.
+- **Stage 2 — Gather in parallel.** 5 agents; prepend [`subagent-contract.md`](references/subagent-contract.md),
+  append [`yesterday-synthesis.md`](references/yesterday-synthesis.md); separate previous-workday from today.
   - **Slack:** unread DMs/mentions, open threads, announcements (ToolSearch `"slack"`).
   - **Gmail:** unread needing reply, sent without reply, announcements (ToolSearch `"gmail"`).
   - **Meeting notes come from mail too.** The Gmail agent also returns every auto-generated meeting-notes mail in the
     window (notes-bot sender, subject naming the meeting), body read: decisions + the user's action items per meeting.
-    Empty notes database → inconclusive until that mail is checked; never link one unread. Same in `end`.
+    Empty notes database → inconclusive until that mail is checked; never link one unread.
   - **Calendar + Notion + Drive:** today's meetings with agendas and Notion notes; interviews lacking prep/scorecard
     (data only — Stage 2c creates). ToolSearch: `"gcal"`, `"notion"`, `"gdrive"`.
   - **GitHub:** PRs needing review (`--draft=false`), your open PRs with failing CI/comments, assigned issues, mentions.
@@ -163,10 +157,9 @@ it equals its git toplevel (may be a parent repo). Recipes:
     capped, never the whole index; still-unchecked items keep prior text tagged "not reverified", never shown checked.
     Both, and why: [`subagent-contract.md`](references/subagent-contract.md#orchestrator-dispatch).
   - Block handling: OAuth soft blocks degrade with CTA; `tool_unavailable` → replay in main; still toolless = missing
-    connector. Hook-rejected or failed calls (`blocked_calls`) → replay each in main, narrow and field-limited, before
-    compiling; still failing (429) → its items "not reverified". CLI `command not found`/unset env var = gap only
-    after the contract's `$HOME/.profile` retry. Truncated result → never compile as complete; re-request per the
-    contract.
+    connector. `blocked_calls` → replay each in main, narrow and field-limited, before compiling; still failing → its
+    items "not reverified". CLI `command not found`/unset env var = gap only after the contract's `$HOME/.profile`
+    retry. Truncated result → re-request per the contract, never compile as complete.
   - Cross-tracker pending-on-me: one merged view; compare carry-over status vs previous `live.md`, prefix
     changes `🔁 {old}→{new}`; sort by native priority (missing → lowest); `⏳` per rendering contract.
 - **Stage 2b — Auto-transition merged-PR tickets.** `start` only, before writing `live.md`: tickets in
@@ -186,9 +179,7 @@ it equals its git toplevel (may be a parent repo). Recipes:
     [`noise-filters.md`](references/noise-filters.md) over agent output **and** carry-over: register each
     drop, counts in Meta, never drop a still-owed artifact.
 - **Stage 4 — Write live.md.** Re-read `$LIVE_FILE`; keep `data-done="true"` spans; prefer `Edit` over `Write`.
-  Columns (`sitrep-row`/`sitrep-col`): **col1** Calendar + Slack + Email; **col2** Needs attention now (first) +
-  ASAP + GitHub Inbox + Auto-Actions + Jira; **col3** Meta + Standup + This Week + Notes + Backlog. Frontmatter:
-  `date`, `employer`, `generated_with`, `generated_at`. Sequential `data-t` IDs.
+  Column sections + frontmatter: [layout](references/rendering-contract.md#layout-structure).
   - **Important: actionable means checkbox.** Every item the user must act on — each link in a link list included — is
     its own `st-item` with an `st-cb` and `data-t`. Action sections sit directly under ASAP, one short line per item.
   - **Info lines are spans too:** each non-actionable line (meeting, FYI, sub-heading) is a checkbox-less
@@ -199,26 +190,24 @@ it equals its git toplevel (may be a parent repo). Recipes:
     PENDING drafts live in Needs attention now only. Open PRs only: drop merged, closed and approved PRs and every
     orphan draft on them. Never a bare count or a prose run of PR numbers.
     - **Approved = any reviewer's approval**, per Stage 7's test ([`auto-review.md`](references/auto-review.md));
-      `REVIEW_REQUIRED` (user still a required owner) keeps it. A carried "your PR" line keeps that label only once `gh pr view --json author`
-      confirms it; else re-file as a review item or drop as not the user's.
+      `REVIEW_REQUIRED` (user still a required owner) keeps it. A carried "your PR" line keeps that label only once
+      `gh pr view --json author` confirms it; else re-file as a review item or drop as not the user's.
   - **HARD RULE — Needs attention now.** First col2 section (above ASAP), `**🚨 Needs attention now**`, open checkboxes
-    in three groups: this run's review drafts (Stage 7); pending drafts (own / awaiting review; live from the Stage 2
-    GraphQL sweep, never carried); items blocking others or due today (moved, not copied; re-read live state in main
-    just before writing, never agent output). Empty group → info line saying none + count checked. Layout,
-    write-back: [`needs-attention.md`](references/needs-attention.md).
+    in three groups: this run's review drafts (Stage 7); pending drafts (live from the Stage 2 GraphQL sweep, never
+    carried); items blocking others or due today (moved, not copied; re-read live state in main just before writing,
+    never agent output). Empty group → info line saying none + count checked. Layout, write-back:
+    [`needs-attention.md`](references/needs-attention.md).
   - **Generate spans; never hand-type them.** Emit item spans from an inline generator over the compiled items (e.g. a
     `jq` filter on stdin — no script file, per the write-scope HARD RULE): sequential `data-t`, canonical
     handler and copy-block markup verbatim, `#` → `\#`, every `<`/`>` in item text → braces or a dash; assert no span
     text holds `<` outside canonical markup before writing. `end` Stage 5 and every post-commit patch (Stage 7
     write-back) reuse it, named fields, never a second helper
     ([why](references/rendering-contract.md#patching-an-existing-page)).
-    - **jq traps:** advance a counter with `.n += 1 | . as $s` — `(.n += 1) as $s` leaves `.` un-incremented, so every
-      span repeats one `data-t`. Literal text swaps use `split($old) | join($new)` after asserting `$old` occurs
-      (abort on a miss), never `sub`/`gsub` (regex: a `(` errors). Row loops: `while read -r a b`, never zsh
-      `set -- $r` (no word-split; [`wk-workstyle-shell`](../workstyle-shell/README.md)).
+    - **jq traps:** `.n += 1 | . as $s`, never `(.n += 1) as $s` (repeats one `data-t`); literal swaps via
+      `split($old) | join($new)` after asserting `$old` occurs (abort on a miss), never `sub`/`gsub`; row loops
+      `while read -r a b`, never zsh `set -- $r`.
     - **Line checks strip the final newline first.** Build the page in a variable, run every assertion, write only on
-      all-pass; split lines after removing the trailing newline (its empty tail reads as a blank line, aborting a
-      valid page).
+      all-pass.
   - **Mostly carry-over → transform the prior page in place, don't regenerate**, keyed by `data-t` (new spans from the
     generator); carried handler bytes must equal the canonical recipe, else regenerate that span. Resolve every target
     index up front (inserts highest-first); after a rollover close, transform the pre-close page (close commit
@@ -229,14 +218,12 @@ it equals its git toplevel (may be a parent repo). Recipes:
     [`rendering-contract.md`](references/rendering-contract.md#patching-an-existing-page).
 - **Stage 4b — Standup snippet.** Col3, canonical rich-copy block
   ([`standup-copy-block.md`](references/standup-copy-block.md)); format via [`wk-slack`](../slack/README.md)
-  §Standup Snippet.
+  §Standup Snippet (privacy filter + formatting); verify skin-tone emoji survive.
   - **HARD RULE — Yesterday is date-bounded multi-source synthesis.** Apply
     [`yesterday-synthesis.md`](references/yesterday-synthesis.md); reject prior standup/session memory.
   - **Yesterday:** 3-4 top-impact outcomes with PR URLs. **Today:** top 3-4 ASAP. **Blockers:** always, `None` if empty.
-  - Apply `wk-slack` privacy filter + formatting; verify skin-tone emoji survive.
 - **Stage 5 — Verify render, then open.** **HARD RULE — gate the "Live page ready" announcement on a verified render.**
-  `open` confirms nothing; containment alone cannot fail on columns nested inside each other (`closest('.sitrep-col')`
-  and scoped counts stay true). Before announcing, `browser_navigate` → `browser_evaluate`, all must hold:
+  `open` confirms nothing; containment alone misses nested columns. Before announcing, `browser_navigate` → `browser_evaluate`, all must hold:
   - **Geometry:** exactly 3 non-empty `.sitrep-row > .sitrep-col` (direct children), zero `.sitrep-col .sitrep-col`,
     and distinct, strictly increasing `getBoundingClientRect().left` across the three.
   - **Containment, not presence:** every `.st-copy-block`/`.st-item` inside a column (scoped count = global count).
@@ -281,9 +268,9 @@ it equals its git toplevel (may be a parent repo). Recipes:
   - **Slack:** unanswered DMs/mentions, notable contributions. **Gmail:** unreplied mail, notable outgoing, meeting-notes
     mail (per `start`).
   - **Lattice:** pending feedback with deadlines, new feedback.
-  - **Jira + Confluence:** user-authored activity (per `start`), unanswered comments, Confluence mentions. Full sweep:
-    `assignee = currentUser() AND statusCategory != Done`.
-  - **DX (optional):** review turnaround, cycle time, deploy frequency vs averages; unavailable → omit DX sections.
+  - **Jira + Confluence:** user-authored activity and full open-ticket sweep (per `start`), unanswered comments,
+    Confluence mentions.
+  - **DX (optional):** review turnaround, cycle time, deploy frequency vs averages.
 - **Stage 3 — Compile into two buckets.** Historical → snapshot (done items, meeting notes, achievements, feedback, DX,
   stats); pending → live.md (tomorrow's prep, untracked actions, unanswered items, Lattice requests, DX improvements,
   confirmed pending spans). Cross-validate pending against external state (GitHub merged, Jira Done, Calendar occurred,
@@ -297,8 +284,8 @@ it equals its git toplevel (may be a parent repo). Recipes:
   Template: [`snapshot-template.md`](references/snapshot-template.md). Append QPR-worthy items to
   `$SITREP_REPO/$EMPLOYER/QPR/brag-log.md`.
 - **Stage 5 — Rewrite live.md.** Re-read first; write completed keys to `$WEEK_MEM_FILE`; rewrite pending only (drop
-  completed + date-specific FYI); re-number `data-t` from `t1`. Columns: **col1** prep, **col2** carry-forward +
-  follow-ups + DX, **col3** notes. Record `end_completed_at:`.
+  completed + date-specific FYI); re-number `data-t` from `t1`; columns per
+  [layout](references/rendering-contract.md#layout-structure). Record `end_completed_at:`.
 - **Stage 6 — Open snapshot.** `open "$SNAPSHOT_URL"`; announce done/carried/documented counts.
 - **Stage 7 — Distill learnings.** `$WK_SKILLS_HOME` set + unprocessed learnings → [`wk-sharpen`](../sharpen/README.md),
   highest severity first, cap 5.

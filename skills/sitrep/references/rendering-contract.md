@@ -27,6 +27,10 @@
   a column nested inside another — the render gate asserts parentage and
   distinct, increasing left edges.
 - `data-t` is unique and sequential per page (`t1`…`tN`).
+- `start` columns: **col1** Calendar + Slack + Email; **col2** Needs attention now (first) + ASAP + GitHub Inbox +
+  Auto-Actions + Jira; **col3** Meta + Standup + This Week + Notes + Backlog.
+- `end` columns: **col1** prep; **col2** carry-forward + follow-ups + DX; **col3** notes.
+- `live.md` frontmatter: `date`, `employer`, `generated_with`, `generated_at` (`end` adds `end_completed_at:`).
 - Auto-action items already done at generation start `data-done="true"`; nested
   sub-items use `class="st-item st-nested"`.
 
@@ -92,6 +96,11 @@ assertion stay inline; this section carries the full recipe and the failure each
   span gets the same `data-t` (the uniqueness assertion catches it). A literal text swap inside jq is
   `split($old) | join($new)`, guarded by `index($old) != null` (abort on a miss); `sub`/`gsub` read the pattern as a
   regex, so an unbalanced `(` errors and `.`/`*` match more than intended. Verified on jq 1.8.
+- **Row loops over generator output.** Use `while read -r a b`, never zsh `set -- $r` (zsh does not word-split an
+  unquoted parameter, so every field lands in `$1`; [`wk-workstyle-shell`](../../workstyle-shell/README.md)).
+- **Line checks strip the final newline first.** Build the page in a variable, run every assertion, write only on
+  all-pass; split lines after removing the trailing newline (its empty tail reads as a blank line, aborting a valid
+  page).
 - **Patch lines without eating `\#`.** Replace a line in place via shell parameter substitution, never a
   `sed`/`awk` replacement (both strip the `\` from `\#`); `\#` count before = after, else re-patch. Assert each
   substitution's target exists before writing; abort on a miss (a missed target is a silent no-op).
