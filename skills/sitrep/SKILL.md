@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.09-190243"
+  version: "2026.12.10-155418"
   model:
     openai: gpt-5.6-terra
 ---
@@ -163,8 +163,10 @@ it equals its git toplevel (may be a parent repo). Recipes:
     capped, never the whole index; still-unchecked items keep prior text tagged "not reverified", never shown checked.
     Both, and why: [`subagent-contract.md`](references/subagent-contract.md#orchestrator-dispatch).
   - Block handling: OAuth soft blocks degrade with CTA; `tool_unavailable` → replay in main; still toolless = missing
-    connector. CLI `command not found`/unset env var = gap only after the contract's `$HOME/.profile` retry. Truncated
-    result → never compile as complete; re-request per the contract.
+    connector. Hook-rejected or failed calls (`blocked_calls`) → replay each in main, narrow and field-limited, before
+    compiling; still failing (429) → its items "not reverified". CLI `command not found`/unset env var = gap only
+    after the contract's `$HOME/.profile` retry. Truncated result → never compile as complete; re-request per the
+    contract.
   - Cross-tracker pending-on-me: one merged view; compare carry-over status vs previous `live.md`, prefix
     changes `🔁 {old}→{new}`; sort by native priority (missing → lowest); `⏳` per rendering contract.
 - **Stage 2b — Auto-transition merged-PR tickets.** `start` only, before writing `live.md`: tickets in

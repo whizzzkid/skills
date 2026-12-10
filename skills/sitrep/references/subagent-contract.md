@@ -45,6 +45,7 @@ SUBAGENT CONTRACT (mandatory):
 - Return every date as ISO `YYYY-MM-DD`. Never add a weekday of your own; a
   weekday from the source goes in `source_weekday` — the orchestrator recomputes it.
 - PROBE TOOLS FIRST: your domain's MCP tools may not be inherited (subagents do NOT reliably get the orchestrator's connectors). Missing → return `tool_unavailable: true` at once; never fail item-by-item. Probe by the exact tool names in your brief (`select:<name>,…`) before any keyword search — a keyword search that returns only auth stubs or unrelated tools is not proof of absence.
+- A BLOCKED CALL IS NOT THE END OF YOUR DOMAIN: a call rejected by a hook, gateway, or rate limit (e.g. "Failed to contact ... API", 429) → record `{tool, query, error}` in a `blocked_calls` list, then run every remaining query in your brief; never stop early and never return a partial domain without that list.
 - YOUR SHELL MAY SKIP THE USER'S PROFILE: a CLI `command not found` or an unset env var (e.g. `$GITHUB_ORG`) → retry once as `. "$HOME/.profile" >/dev/null 2>&1; <cmd>` before reporting the domain unavailable; still failing → report the exact error.
 ```
 
@@ -62,6 +63,11 @@ Relocated from `SKILL.md` Stage 2 to hold the body under its size ceiling; each 
   domain, order each subset oldest/highest-priority first, state an item cap fitting the word cap. Over-cap subset →
   extra agent for that domain; still-unchecked items keep prior text tagged "not reverified", never shown checked.
   (A full-index recheck burns the budget early; ordering makes the cap cut the tail, not the head.)
+- **Bound every query; replay blocked calls in main.** Field-limit and cap each brief's listings (never an unbounded
+  project-wide listing) so one rejected call loses little. Each returned `blocked_calls` entry → re-run that query in
+  main, narrow and field-limited, before compiling; still failing → its items keep prior text tagged "not reverified"
+  and Meta names the connector. (A fail-closed gateway hook rejected a few calls per agent under parallel load and
+  three agents stopped early; one narrow replay in main filled the gap in under a minute.)
 
 ## Orchestrator: truncated results
 

@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.09-190243`
+**Version:** `2026.12.10-155418`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -116,6 +116,10 @@ reported afterwards in the response.
   context, including query windows, outputs, and dependent actions before
   compiling. Calendar fallback records the five-day interview scan plus created
   block links or a no-slot/write-access result.
+- **Blocked calls replayed in main** — a gathering agent whose call is rejected by a
+  hook, gateway, or rate limit records it in `blocked_calls` and finishes its other
+  queries; the orchestrator re-runs each blocked query in main, narrow and
+  field-limited, and labels anything still failing "not reverified".
 - **Interview blocks** — a 15-min prep block before and a 45-min scorecard block
   after each interview (a user-stated length wins), created via [`wk-cal`](../cal/README.md); a block
   renders as done only after the calendar is re-listed and the block's duration
