@@ -77,6 +77,10 @@ A draft found in Phase 2 recreates the same way: re-verified candidates plus the
 Re-anchor each footer-marked candidate from the current-head blob (its `line` is null); a second create POST 422s, so
 the union always goes through this delete+recreate path or the no-delta shortcut below.
 
+**Phase 4 summary disclosure** (relocated from `SKILL.md` Phase 4; the "a disclosure, never a question" rule stays
+inline): the summary ends "Posting deletes and recreates your pending draft ({k} of your comments carried verbatim)",
+or on the no-delta path "Reusing your pending draft unchanged".
+
 **No-delta shortcut:** draft `commit_id` == `PR_HEAD` and the re-verified comment set (path + body, no adds, drops, or
 edits) equals the intended payload → skip the DELETE and recreate. Approve gate passes → submit the existing draft
 via the `events` endpoint in "Submit as approval" (body replaced there); else leave it pending, updating only a drifted body with
