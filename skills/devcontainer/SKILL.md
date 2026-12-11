@@ -15,7 +15,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.12.10-181239"
+  version: "2026.12.11-204711"
   model:
     openai: gpt-5.6-terra
 ---
@@ -53,6 +53,13 @@ grep -E "redis|sidekiq|elasticsearch" Gemfile | head -10  # extra services neede
   (`openssl`, `psych`) fails in `postCreateCommand` → install the baseline
   `build-essential libffi-dev libssl-dev libyaml-dev git curl tzdata`. Probe a base before trusting it:
   `docker run --rm <base> dpkg -s libssl-dev`.
+- **Pick the base from the internal mirror's allowed tags, never a public one.** Supply-chain gates block external
+  images, so a public base that skips a registry login fails review. Grep the mirror config (or a sibling repo's
+  compose/Dockerfile) for the exact `<registry>/<image>:<tag>`; a mirror may carry full version tags but not their
+  `-slim` variant. Document the registry login in the README.
+- **Probe the whole toolchain, never infer it from one tool.** A full image can ship `gcc` and `-dev` headers yet lack
+  `g++` or `make`: `docker run --rm <base> sh -c 'command -v gcc g++ make'`, then a real `bundle install` against the
+  lockfile (credentials mounted read-only) before committing.
 
 ## Steps 2-4: Write the config files
 

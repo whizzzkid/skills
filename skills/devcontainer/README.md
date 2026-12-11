@@ -2,7 +2,7 @@
 
 > Use when creating or debugging a devcontainer for a Rails app (or any mise-managed project).
 
-**Version:** `2026.12.10-181239`
+**Version:** `2026.12.11-204711`
 
 ## Invocation
 
@@ -36,6 +36,8 @@ flowchart TD
 - **The base image sets the apt list** — the minimal list holds for the `jdx/mise` base only; a slim official language
   image purges build headers, so install `build-essential libffi-dev libssl-dev libyaml-dev git curl tzdata` or native
   gems (`openssl`, `psych`) fail in post-create.
+- **Take the base from the internal mirror's allowed tags** — public images fail supply-chain gates, and a mirror may
+  lack a tag's `-slim` variant; probe `command -v gcc g++ make` and run a real `bundle install` before committing.
 - **Private gem source → mount the host Bundler config read-only** and point `BUNDLE_USER_CONFIG` at it instead of
   forwarding a token var; Compose then resolves only a path, so nothing secret is printed.
 - **Smoke-test through the real paths** — seed demo data via the app's own create path; for a sign-in flow, take the
