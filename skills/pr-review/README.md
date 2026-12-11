@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.09-201147`
+**Version:** `2026.12.11-175442`
 
 ## Invocation
 

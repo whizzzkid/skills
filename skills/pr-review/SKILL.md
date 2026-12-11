@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.09-201147"
+  version: "2026.12.11-175442"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -166,6 +166,9 @@ ask for number/URL, then `gh pr checkout`.
   repo → `question:`). In-repo resolver → diff effective outputs base vs head, not rows: every touched key, inputs
   from each rule's globs, each actor/modifier; a loosened output is a claim to check (a new rule can activate global
   modifiers).
+  - Claim about a pattern-based transform's effect on a value class (scrubber, masker, normalizer) → drive a
+    randomized sample of that class through base and head; report the hit rate, never one hand-picked value (shape
+    matching acts on some values only, so one sample proves neither way).
 - Announce: > "Reviewing PR #N (`{mode}`): *title* — X files, Y commits. Base: `{base}`. Author asks: {k}. Claims:
   {c}. Focus: {user_focus | none}."
 - **Architecture:** run the [`wk-arch-review`](../arch-review/README.md) detector over `gh pr diff <n> --name-only`.
