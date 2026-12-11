@@ -27,7 +27,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.10-183815"
+  version: "2026.12.11-203621"
   internal: false
   model:
     openai: gpt-5.6-terra
@@ -85,6 +85,14 @@ exit early, already up to date. Then, before Stage 2:
     layer from that worktree.** Save the change as a patch, `git switch --detach` any other worktree holding the layer,
     switch the bound worktree to it, apply, commit, merge upward; load that layer's DB schema before its specs. Or
     start the sibling's own stack (`wk-devcontainer`). (A sibling-worktree commit fails "Dev container not found".)
+  - **Lower layers rebased, upper layers merge-based → repair with merges, never a force-push** (not a `gh stack`
+    member — Stage 2). Prove each rebased lower layer content-identical apart from the base
+    (`git diff <old-lower> <new-lower>` lists only base-side changes); merge it up, take the upper side (`--ours`) only
+    on add/add conflicts over files the lower layer added; then require
+    `diff <(git diff <old-upper> HEAD) <(git diff <old-lower> <new-lower>)` empty before a fast-forward push. Either
+    proof fails → stop and surface. Read the PR timeline's `HeadRefForcePushedEvent` to learn who rewrote the layers.
+    (Rebased copies share no merge base with the old commits, so lower-layer files an upper layer edited arrive as
+    add/add; the upper side is safe only when the rewrite changed nothing but the base.)
 
 ## Stage 2: Choose integration strategy
 

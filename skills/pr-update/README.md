@@ -4,7 +4,7 @@
 > patch-replay for a large draft, or rebase on explicit opt-in — with conflict
 > resolution, re-validation, and remote-history-safe publishing.
 
-**Version:** 2026.12.10-183815
+**Version:** 2026.12.11-203621
 
 ## Invocation
 
@@ -70,6 +70,11 @@ stateDiagram-v2
   commit hooks run through a container mounting a single worktree, each layer is
   committed from that worktree (patch, detach the sibling, switch, apply, commit,
   merge upward), because a sibling-worktree commit cannot find the container.
+- **A partially rebased stack is repaired with merges, not a force-push:** when
+  lower layers were rebased while upper layers kept merge history, each rebased
+  layer is proven content-identical apart from the base, merged upward taking
+  the upper side on add/add conflicts, and checked by diff equality before a
+  fast-forward push.
 - **Merge state is re-checked after CI, not assumed:** once CI on the integrated head is terminal, the PR's state
   and merge status are re-read. A busy base can make it conflicted again, and a PR merged mid-watch hands off to
   [`wk-pr-merge`](../pr-merge/README.md) instead of being integrated again.
