@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.04-233101"
+  version: "2026.12.11-224604"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -83,7 +83,10 @@ Proceed to Step 1 only when every blocker resolves.
 3. **Parallel agents:** only when artifacts are exhausted and gaps remain, dispatch parallel `Agent` calls: A —
    codebase topology (files, modules, entry points, blast radius); B — spec/ticket context (Jira ACs, specs/ADRs, open
    PRs on same files); C — test coverage/history (existing tests, tested vs untested behaviors); D — prior art
-   (closest implementation, shared helpers/lib modules).
+   (closest implementation, shared helpers/lib modules, and the owning team's other repos for the same capability —
+   job runner, scheduler, auth). Infra choice in scope → D runs before drafting infra options or filing provisioning
+   requests, and the plan aligns with a sibling's solution or states why not. (The platform's paved road is not the
+   team's: a same-team app's existing worker setup reshaped a design and voided a provisioning request.)
 4. **Overlapping open PR → scope question before design.** Research finds an open PR touching the same tables,
    schema, or hot path → ask one `[HUMAN-IN-LOOP]` question before any design fan-out: absorb it (`wk-pr-takeover`),
    stack on it, or stay independent. Stalled (draft, no recent activity) → offer absorb first. (The answer changes
