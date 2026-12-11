@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.04-230106`
+**Version:** `2026.12.11-224330`
 
 ## Invocation
 
@@ -69,7 +69,8 @@ flowchart TD
 - **[`wk-pr-merge`](../pr-merge/README.md) is record-only** — missing clearance
   or genuinely new work returns to the completion gate; merge never dispatches.
 - **Fresh adversarial subagent** — the diff is piped directly, never hand-transcribed; the subagent stays coverage-aware, refactor-aware, relocation-aware, and introduction-claim-aware, auth-boundary-aware (background fetches on public pages are re-checked against a moved auth boundary in a no-session browser), and transaction-state-aware (a change or fix sketch that disconnects, resets, or swaps a connection is traced through every open transaction and savepoint), and fail-safe-policy-aware (a promised safe outcome on dependency failure is checked on its raise path, a repeated call, every later call site in the same unit of work, and any noise filter — not only at its entry point). The brief states only environment facts proven by a command, with a
-  fetch command for anything missing.
+  fetch command for anything missing, and names every stateful resource shared with other checkouts (DB server,
+  containers, caches) as off-limits to destructive commands; schema commands run only on a per-review database.
 - **Playground validation is mandatory** for any runtime-behavior claim — findings that cannot be reproduced in
   `.review-playground/` are downgraded from `blocker` to `question`. Every local run is scoped to the changed examples
   (never a suite or whole spec directory) — CI owns full-suite regressions, and mutation cycles inherit that scoping.

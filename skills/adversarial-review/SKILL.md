@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.04-230106"
+  version: "2026.12.11-224330"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -135,6 +135,12 @@ auth-boundary, transaction-state, fail-safe-policy). `category:` values:
   present sources, fixtures, services) with a command before dispatch (`ls <dir> | command grep <names>`); state the
   fetch command for anything missing. (A false "already installed" sends reviewers hunting for sources and burns time.)
 
+- **Brief shared stateful resources as off-limits.** Name every resource the checkout shares with other checkouts or
+  sessions (DB server, containers, caches, queues) and forbid destructive commands on it (drop, reset, purge, truncate,
+  prune). A schema/data command needs a per-review database whose name is first proven from the env's resolved config;
+  an override the env ignores (hardcoded name) hits the shared one. ("Read-only on the checkout" never covers a shared
+  server: a reviewer's drop wiped another worktree's test database.)
+
 - **Connection/session lifecycle → trace transaction state, fix sketches included.** A diff that disconnects, resets,
   reconnects, or swaps a connection or session — or a fix sketch this review proposes that does — must have the
   subagent trace every open-transaction and savepoint state on it, and which caller owns the connection at that moment.
@@ -175,8 +181,9 @@ a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff
 
 ## Step 5: Playground Validation
 
-- Create `.review-playground/` only if needed (never commit a `.gitignore` entry for it); confine writes there. One
-  script per runtime-behavior finding; drive each with the production runtime.
+- Create `.review-playground/` only if needed (never commit a `.gitignore` entry for it); confine writes there; Step 3's
+  shared-resource ban binds your own runs too. One script per runtime-behavior finding; drive each with the production
+  runtime.
   - `git check-ignore -q .review-playground` fails → append `.review-playground/` to
     `$(git rev-parse --git-path info/exclude)` (local, uncommitted, shared by every worktree). (Unignored, it shows as
     untracked and reads as uncommitted work on re-invoke.)
