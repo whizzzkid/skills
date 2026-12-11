@@ -5,15 +5,15 @@
 > Enforces running the project's canonical bootstrap (`bin/setup`) before any
 > manual gem install or environment repair. Project bootstrap scripts are
 > authoritative. Also covers regenerating Tapioca DSL RBIs in full after a
-> routes-file edit.
+> routes-file edit, and wiring config keys meant to be set from a secret.
 
-**Version:** `2026.11.13-000456`
+**Version:** `2026.12.11-224526`
 
 ## Invocation
 
 | Mode | Trigger |
 |------|---------|
-| Model-invocable | Automatic whenever a Rails/Ruby project command fails with a missing-gem or uninitialized-environment error, or after a routes-file edit in a Tapioca app |
+| Model-invocable | Automatic whenever a Rails/Ruby project command fails with a missing-gem or uninitialized-environment error, or after a routes-file edit in a Tapioca app, or when adding a secret-settable config key |
 | User-invocable | `/wk-workstyle-rails check` — report the repo's bootstrap entry point |
 
 ## Rules at a Glance
@@ -30,6 +30,10 @@
 - **After a routes edit, run a plain `bin/tapioca dsl`** — route-helper RBIs
   compile from the whole routing table, and a `tapioca dsl <Const>` call for an
   unresolvable constant deletes that RBI. Check `git status` for deletions.
+- **Trace the config library's source chain before wiring a secret-settable
+  key** — declare it per deployed env as the library requires for secret
+  lookup (a default alone is never read from the secrets store), keep a
+  dev/test default, name the env override, and state restart semantics.
 
 ## Noteworthy
 

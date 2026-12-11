@@ -6,7 +6,9 @@ description: >-
   Enforces the canonical bootstrap (`bin/setup`) before any manual gem install
   or env repair — fix the root cause, don't pivot. Project bootstrap scripts
   are authoritative. Also use after editing a routes file in a Tapioca/Sorbet
-  app — regenerate the full DSL RBI set, never a constant-scoped subset.
+  app — regenerate the full DSL RBI set, never a constant-scoped subset —
+  and when adding a config key meant to be set per environment or from a
+  secret — trace the config library's source chain before wiring it.
 argument-hint: '[check]'
 allowed-tools:
   - Read
@@ -20,7 +22,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.11.13-000456"
+  version: "2026.12.11-224526"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -49,6 +51,7 @@ uninitialized-environment error. Trigger contexts:
 - About to run `gem install` or `bundle install` manually to fix such a failure.
 - Setting up or re-initializing a checked-out Rails repo.
 - Just edited a routes file in an app that commits Tapioca DSL RBIs.
+- Adding a config key meant to be set per environment or from a secret.
 
 Manual: `/wk-workstyle-rails check` — report the repo's bootstrap entry point.
 
@@ -109,6 +112,26 @@ done
   RBI instead of refreshing it.)
 - Before staging, check `git status` for deleted RBI files — any deletion is a
   regression; stage only the RBI paths the run changed (per `wk-commit`).
+
+## Environment- or secret-configurable settings
+
+**HARD RULE — read the config library's resolution chain before wiring a
+secret-settable key.** Trace its sources in order (process cache, env vars,
+external secrets store, manifest/YAML) from the library's source, not its
+docs; "has a manifest entry" never means "settable from a secret". (A key
+added only under the manifest's default block was never looked up in the
+secrets store — that library consults it only for keys each env block
+declares as sensitive — so a stored secret would be silently ignored.)
+
+- Declare the key in **each deployed env block** the way the library
+  requires for secret lookup (e.g. a sensitive/nil marker), not only a
+  default.
+- Keep a dev/test default so local boots and specs need no secret.
+- Name the env-var override in the docs or PR.
+- State restart semantics from the cache layer: a per-process cache means a
+  changed value applies after restart, never "on the next run".
+- Note the secret must exist in every deployed env before the first reader
+  ships.
 
 ## Common Mistakes
 
