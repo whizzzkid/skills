@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.11-175442`
+**Version:** `2026.12.11-175722`
 
 ## Invocation
 
@@ -153,6 +153,9 @@ flowchart TD
 - **A reimplemented replay cannot refute a claim on its own:** when the repo's tool cannot run and a hash, checksum,
   or count is recomputed by a script, every normalization step the tool applies (split, trim, line endings, excluded
   keys) is read first, and a mismatch stays Unverified until the script matches the tool's logic.
+- **Stale-content claims are traced to the copy actually read:** when a PR says a reused image or cache made a run
+  use old files, Phase 1 greps which consumer reads the cached copy (a mount or path flag can shadow it) and hashes
+  the file in a real run's artifact against both commits before marking the claim Confirmed.
 - **Guard claims are attacked through their own failure message:** "cannot drift" or "forces a bump" claims about a
   golden or snapshot guard are replayed by mutating the input and obeying the failure message literally; a green
   without the guarded step refutes the claim.

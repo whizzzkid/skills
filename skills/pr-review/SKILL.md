@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-175442"
+  version: "2026.12.11-175722"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -150,6 +150,8 @@ ask for number/URL, then `gh pr checkout`.
     the script matches the tool's logic.
   - Env-dependent claims ("fails locally", "CI-only") → replay under `env -i HOME="$HOME" PATH="$PATH"`, then add
     each gating var singly to attribute every difference (an inherited shell env makes a "local" replay CI-like).
+  - Stale-content claims ("a reused image/cache ran old X") → grep which consumer reads the cached copy (a mount or
+    path flag can shadow it), then hash X in a real run's artifact against both commits (embedded is not read).
   - Related PRs called pending or "lands first" → check merge state; merged → re-check the follow-up steps it
     predicted. Merged stack parent not an ancestor (`git merge-base --is-ancestor <parent-merge> origin/<base>`) → it
     landed on a dead intermediate branch and the child's diff carries its changes — scope to the child's own commits
