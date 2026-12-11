@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.12.08-214229`
+**Version:** `2026.12.11-233337`
 
 ## Invocation
 
@@ -21,6 +21,8 @@
   suite that runs the tool, and is backed by one test asserting config lands under the fake `HOME`.
 - Tests assert observable behavior, not internal state or private method calls.
 - Shape/structure assertions never prove a feature works — drive the real path end-to-end against real values instead.
+- Fixtures for framework-produced objects (traces, events, request envs) are built from one captured real instance,
+  and at least one example produces them through the real framework path.
 - Sad-path tests are mandatory for every error-handling branch.
 - Code that matches a dependency's error text keeps one test that provokes the real error (a real-database canary);
   stubbed error strings cannot catch upstream message drift.

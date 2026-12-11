@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.08-214229"
+  version: "2026.12.11-233337"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -96,6 +96,16 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   asserting the observable outcome plus a negative case. Reserve
   structural/shape assertions for genuine schema-contract tests, never
   as a proxy for "it works."
+- **Build fixtures for framework-produced objects from the real
+  framework.** Code that filters or transforms objects a framework
+  emits (traces/spans, events, request envs, ORM results) → print
+  one real instance from the running stack before writing fixtures,
+  build fixtures from that captured shape, and keep at least one
+  example that produces the objects through the real framework path
+  and asserts on its output. (Auto-activated integrations add
+  wrappers, extra root nodes, or other identifiers the author never
+  expected; hand-built fixtures encode the expected shape, so every
+  example and mutant check passes while production matches nothing.)
 - **Sad-path tests are mandatory** for any error-handling branch.
   A function that throws/returns-error with no corresponding test
   is untested error handling.
