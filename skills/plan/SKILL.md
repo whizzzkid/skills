@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.11-224604"
+  version: "2026.12.11-233446"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -118,6 +118,11 @@ Surviving → one-line rationale; otherwise drop; uncertain → `[HUMAN-IN-LOOP]
   task runs. Once or twice, on machines the user controls → plan copy-paste steps with safety checks (back up → verify
   → delete), no new code. Automate only when it repeats, runs unattended, or manual steps are error-prone enough to
   warrant a test. (A sibling command makes extending it easy, not warranted; a one-off never repays new code's upkeep.)
+- **Default-flip probe — read what the default protects.** A simpler alternative flips a library or framework default
+  (especially one that keeps or discards data) → grep the library's README and source for the setting and list every
+  internal consumer before recommending it. Any consumer → state it in the recommendation; unresolved → keep the
+  user's chosen design. (Checking only who reads the data misses the library itself: retained records can back its
+  own dedup or locking.)
 - **Secret-ownership probe:** separate consumption from provisioning. Manual → operational prerequisite. Unknown →
   `[HUMAN-IN-LOOP]`. Name the platform's current secret-management surface before quoting a set-secret command; a
   CLI copied from a generator doc or README is unverified until checked against current practice — unconfirmed →
@@ -162,7 +167,7 @@ Check before presenting; flag every failure inline (`⚠️ MISSING: …`) and r
 - No unjustified sequential ordering; parallel budget = max phase width; every phase boundary has a commit.
 - All 10 mandatory elements present. Arch artifact → element 9 present. Ticket → Jira lifecycle steps present.
 - Jira pre-flight, user artifacts, overlapping-PR, prefactor, duplication, rule-set sync, tool/producer swap,
-  frequency, secret-ownership probes each ran when applicable. Self-generated findings: fold immediately as mandatory
+  frequency, default-flip, secret-ownership probes each ran when applicable. Self-generated findings: fold immediately as mandatory
   corrections; re-present only when scope/phasing/PR count changes.
 
 ## Step 5: Present and Wait for Approval

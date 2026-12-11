@@ -2,7 +2,7 @@
 
 > Use when planning any non-trivial task — grills for ambiguities, researches the codebase in parallel, validates from multiple personas, and produces an explicitly-numbered, agent-parallelizable plan ready for [wk-workflow](../workflow/README.md) execution.
 
-**Version:** `2026.12.11-224604`
+**Version:** `2026.12.11-233446`
 
 ## Invocation
 
@@ -89,6 +89,8 @@ Run these probes during research and validation:
 - **Frequency probe** — ask how often a task runs before planning new code for it; a once-or-twice task on machines
   the user controls gets copy-paste runbook steps (back up, verify, then delete), and automation is planned only for
   tasks that repeat, run unattended, or are error-prone enough to need a test.
+- **Default-flip probe** — before recommending a flip of a library default (especially one that keeps or discards
+  data), grep the library's README and source for internal consumers; state any found, else keep the user's design.
 - **Secret-ownership probe** — establish each runtime secret's provisioning
   owner and mode before assigning infrastructure or cross-repository work, and
   name the platform's current secret-management surface (or ask) before quoting
