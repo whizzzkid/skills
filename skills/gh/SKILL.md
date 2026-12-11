@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.10-181418"
+  version: "2026.12.11-160333"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -83,6 +83,17 @@ gh search prs --owner="$GITHUB_ORG" --author=@me --state=open ...
 # Issues
 gh search issues --owner="$GITHUB_ORG" --assignee=@me --state=open ...
 ```
+
+**A review queue is a union of sources, never one search's count.** (`--review-requested=@me` omitted open
+team-requested PRs that `team-review-requested:` returned; `gh search` caps at 30 results by default.)
+
+- Pass `--limit` above the search API's `total_count`
+  (`gh api -X GET search/issues -f q="<query>" --jq .total_count`); a result count equal to the limit is truncated.
+- Union `team-review-requested:$GITHUB_ORG/<slug>` for each of the user's teams
+  (`gh api user/teams --paginate --jq '.[] | select(.organization.login == env.GITHUB_ORG) | .slug'`).
+- A `review_requested` notification outlives its request (merged, closed, already reviewed): count it only after a
+  live `GET repos/{owner}/{repo}/pulls/{n}` shows it open with the user or one of their teams still requested.
+- Report the queue as "at least N" and name the sources unioned.
 
 Filter notifications to the org:
 
