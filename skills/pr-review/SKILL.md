@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-180941"
+  version: "2026.12.11-201304"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -253,6 +253,7 @@ approve gate, re-map each verifier `concern` against them — not correctness/se
 - Each verifier states every `blocker`'s preconditions (shipped defaults, non-default config, unpinned external
   behavior); re-map on them: non-default config (incl. a mistyped value) → `suggestion`, unpinned external →
   `question`; unstated → defaults. (A data-loss path reachable only under a custom setting is not critical as shipped.)
+  Advisory gate's prompt/policy diff → brief states it: `concern` only if a real failure goes wholly unreported.
 
 ## Phase 4: Review comments
 
