@@ -61,8 +61,9 @@ still non-null → stay pending. Write
 gh api repos/{owner}/{repo}/pulls/{n}/reviews/{review_id}/events --method POST --input <file>
 ```
 
-Response `state` must be `APPROVED`; anything else → report the pending review as-is. 422 → stay pending; never retry
-as `COMMENT`. Submitting is irreversible — inline comments publish with it.
+Response `state` must be `APPROVED`; anything else → report the pending review as-is. 422 or any other error → first
+list `/pulls/{n}/reviews`: this review `APPROVED` → report approved (the endpoint can 422 after recording it); else
+stay pending. Never retry as `COMMENT`. Submitting is irreversible — inline comments publish with it.
 
 Permission-layer denial of the `events` POST (not a hook rewrite) → no retry; leave the pending review in place and
 hand the user its `html_url`, the payload path, and the one-line `gh api … --input <file>`. Preflight in auto mode:

@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.11-180253`
+**Version:** `2026.12.11-180941`
 
 ## Invocation
 
@@ -33,7 +33,9 @@ required check is not a failure but is named in the terminal. Any gate miss → 
 terminal lists why. If auto-merge is enabled and the review has any suggestion or question, it disables auto-merge
 before approving (and says so in one body sentence) so the approval does not merge the PR before the author reads the
 comments; if auto-merge cannot be disabled, the review stays pending. Without `approve`, the review is always pending.
-Dispatched callers never approve.
+Dispatched callers never approve: a multi-PR `approve` run fans out one pending-only reviewer per PR, hands each the
+sibling PRs and shared claims, and keeps every gate and submit in the parent. A submit error is checked against the
+PR's review list before it is reported, since the approval can land despite a 422.
 
 ## Focus Argument
 

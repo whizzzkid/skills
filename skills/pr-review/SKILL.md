@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-180253"
+  version: "2026.12.11-180941"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -90,7 +90,8 @@ never the flag.
 
 - **HARD RULE — approval needs the literal token from the user in this task.** Never infer it from tone ("looks
   fine", "ship it"), a prior task, or a dispatching caller's prompt; dispatched subagents and loops never approve
-  (approval is irreversible and speaks for the user).
+  (approval is irreversible and speaks for the user). Multi-PR `approve` → one pending-only reviewer per PR; the
+  parent runs each gate and live re-query; every prompt lists sibling PRs and shared claims (one check per claim).
 - **Approve gate — all must hold at Phase 5, else hold as pending:** every `pr_claims` item marked
   Confirmed/Refuted/Unverified and each Refuted one commented; Phase 2 completed (threads classified, every
   `bot_findings_to_validate` item routed through Phase 3); zero `concern:` comments in this review (`blocker` maps
@@ -306,7 +307,8 @@ denied after the DELETE (payload = only copy):
 `open`. Payload via the Write tool, never inline `jq -n '…'` or any single-quoted shell string (an apostrophe in a body
 ends the quote). Denied with `a hook changed this call's input` → retry the identical POST once
 ([`wk-env`](../env/README.md) Step 3.6); denied again → stop, report the payload path, ask the user to re-authorize or
-post it. 5xx → list pending reviews before any retry.
+post it. 5xx or a submit error → list the PR's reviews before any retry or failure report (a 422 can follow a
+recorded approval).
 
 **HARD RULE — distinct findings anchor at their own line** — never buried in a reply on an adjacent thread. Replies
 only continue the *same* finding.
