@@ -15,7 +15,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.12.11-204711"
+  version: "2026.12.11-213723"
   model:
     openai: gpt-5.6-terra
 ---
@@ -120,6 +120,9 @@ lockfile platform conflicts.
 
 - **Seed demo data through the app's own write path** (model create method, service, or seeds), never raw inserts or
   hand-picked associations. Data attached to the wrong model renders as a 500, not as a seeding error.
+- **Seed per-user data for every identity the dev auth stub offers**, never only the admin. Read the mock-account list
+  from the stub's own controller or config and loop over it; then sign in as a non-admin account and fetch a per-user
+  page before calling the preview ready. (An account switcher lets the user be anyone; an empty list reads as a bug.)
 - **App behind sign-in → script the real form flow with a cookie jar** (`-c`/`-b`):
   - GET the page that holds the target form and take the CSRF token from **that** form. Per-form tokens differ, so a
     token taken from another form on the page is rejected.

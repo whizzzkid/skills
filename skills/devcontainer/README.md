@@ -2,7 +2,7 @@
 
 > Use when creating or debugging a devcontainer for a Rails app (or any mise-managed project).
 
-**Version:** `2026.12.11-204711`
+**Version:** `2026.12.11-213723`
 
 ## Invocation
 
@@ -42,6 +42,8 @@ flowchart TD
   forwarding a token var; Compose then resolves only a path, so nothing secret is printed.
 - **Smoke-test through the real paths** — seed demo data via the app's own create path; for a sign-in flow, take the
   CSRF token from the target form and submit with `--data -L`, never `-X POST` (it re-sends POST after the redirect).
+- **Seed every mock sign-in identity** — per-user demo rows for each account the dev auth stub offers, not just the
+  admin; verify by signing in as a non-admin and loading a per-user page.
 - **`trilogy` adapter does not need `libmysqlclient-dev`** — only the `mysql2` adapter links against libmysqlclient; adding it for trilogy is a common unnecessary dependency.
 - **`MISE_TRUSTED_CONFIG_PATHS: /workspace` is required** in the compose environment — the bind mount replaces the `/workspace` directory that was trusted at image build time, so trust must be re-granted at runtime.
 - **Pin the Compose project name in every teardown/rebuild command** — `devcontainer up`/VS Code create the stack under the lowercased `<basename>_devcontainer` (Compose rejects uppercase project names); a bare `docker compose -f … down` targets an empty project and silently leaves it running. Prefer the `composeProjectName` that `devcontainer up` reports; the lowercased derivation is the fallback.
