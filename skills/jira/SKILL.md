@@ -27,7 +27,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.11.23-190800"
+  version: "2026.12.11-213920"
   internal: false
   model:
     openai: gpt-5.6-terra
@@ -77,7 +77,8 @@ the org name (404s).
 
 Match `[A-Z][A-Z0-9]+-\d+`; take the first hit: 1) branch name (`git rev-parse --abbrev-ref HEAD`) 2) last commit
 (`git log -1 --pretty=%B`) 3) PR title/body (`gh pr view --json title,body`) 4) recent user prompts. Normalize to
-UPPERCASE. Multiple keys → prefer branch name; ambiguous → ask.
+UPPERCASE. Multiple keys → prefer branch name; ambiguous → ask. Commit/PR text → strip the outbound footer and
+scan with boundaries first (`wk-pr-merge` → `references/ticket-transition.md`; its `%7B<UTC>` reads as a key).
 
 **Important — no key at first development intent → offer a ticket before the first commit.** Any task turning into
 code (incl. an investigation pivoting to a fix) runs Stage 1 at that pivot; no key → skip transitions, ask once

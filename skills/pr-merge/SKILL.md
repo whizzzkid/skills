@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.04-201628"
+  version: "2026.12.11-213920"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -149,6 +149,10 @@ Always pass `--repo` (forces API merge; avoids worktree checkout failures). Edge
 
 Step 7: follow [`references/ticket-transition.md`](references/ticket-transition.md). Release requested
 (Step 7.5) → ask draft vs. publish, then `gh release create`.
+
+- **Important — detect keys only with that reference's footer strip + boundary scan, never a bare key-pattern grep.**
+  The canonical footer's encoded `%7B<UTC>` reads as a `<letter><year>-<month>` key, sending the transition after a
+  nonexistent issue.
 
 Step 8: collect from the PR body deferred section, review threads resolved as deferrals, and Step 7 tasks requiring
 manual transition. Route each via `AskUserQuestion` BEFORE cleanup: **Start now** | **Handoff prompt** |

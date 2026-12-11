@@ -2,7 +2,7 @@
 
 > Coordinate Jira ticket state with the development lifecycle and surface Jira context whenever the agent encounters a Jira artifact.
 
-**Version:** `2026.11.23-190800`
+**Version:** `2026.12.11-213920`
 
 ## Invocation
 
