@@ -2,7 +2,7 @@
 
 > Use for all Google Calendar operations — fetching events, creating events in smart free slots, checking availability, and scanning for upcoming interviews.
 
-**Version:** `2026.11.09-192225`
+**Version:** `2026.12.14-221507`
 
 ## Invocation
 
@@ -20,7 +20,7 @@ flowchart TD
     C -->|Fetch events| D[list_events with<br/>time_min/max<br/>Extract title, attendees,<br/>links, recurrence]
     C -->|Create event| E[Collect title, duration,<br/>attendees, constraints]
     E --> F{Attendees}
-    F -->|1-3| G[Fetch each calendar<br/>manually, find free windows]
+    F -->|1-3| G[list_events + get_free_busy<br/>Free-marked events never block]
     F -->|4+| H[get_free_busy across<br/>all attendee emails]
     G & H --> I[Score slots by penalty<br/>Conflicts, back-to-back, lunch]
     I --> J[Present best slot<br/>AskUser to confirm]
@@ -40,5 +40,5 @@ flowchart TD
 - **Slot ranking uses a penalty system** — conflicts add +3 per attendee, back-to-back adds +1, lunch window adds +2; lowest penalty wins with earlier-in-day as tiebreaker.
 - **All calendar-touching skills delegate here** — [`wk-sitrep`](../sitrep/README.md) calls this skill rather than calling the Gcal MCP directly.
 - **Scorecard blocks default to 45 min** (a user-stated length wins) and scan forward in 15-min steps for a window free for the full duration if the immediate post-interview slot is busy; if no same-day slot exists, it flags to the user rather than silently skipping, proposing the earliest slot that overlaps only flexible (attendee-less habit / focus) blocks — booked only on user confirmation.
-- **Unanswered and tentative events count as busy** — only declined events free a slot.
+- **Unanswered and tentative events count as busy** — only declined events and events marked Free free a slot; `list_events` omits Free/Busy, so a `get_free_busy` call on the same calendar reads it before any slot is called taken.
 - **Every created event is verified** — the day is re-listed after `create_event` to confirm start, end, duration, and zero overlap before anything is reported as created.

@@ -22,8 +22,9 @@ Scorecard (debrief sessions are already the scorecard discussion).
 
 ### A. 15-min Interview Prep block (immediately before)
 
-Check if 15 minutes before interview start are free via `list_events` on the primary calendar (single calendar —
-no free/busy needed; every non-declined event is busy, including unanswered and tentative):
+Check if 15 minutes before interview start are free via `list_events` plus one `get_free_busy` on the primary
+calendar. Busy = every non-declined event not marked Free, including unanswered and tentative; an event absent from
+the free/busy ranges is marked Free and never blocks (prep and scorecard blocks take precedence over it):
 - Free: create event `"Interview Prep -- {title}"` with description "Review
   candidate profile, questions, and role context."
 - Busy: note conflict; do not create.
@@ -35,7 +36,7 @@ or to-do item. Create via calendar MCP before any caller renders its summary.
 
 - Duration: 45 min by default; a user-stated length always wins.
 - First try immediately after interview end.
-- If busy (any non-declined event, including unanswered or tentative), scan forward in 15-min steps through the rest
+- If busy (per Step 2A: non-declined and not marked Free), scan forward in 15-min steps through the rest
   of the working day.
 - Pick the first window free for the **full** duration — never shorten the block to fit a gap.
 - No same-day slot: flag to user with warning, plus a **proposed** placement — the earliest full-duration window
@@ -47,7 +48,8 @@ or to-do item. Create via calendar MCP before any caller renders its summary.
 
 ### C. Verify every created block
 
-Re-list the day after each `create_event`; assert start, end, duration, and zero overlap with non-declined events.
+Re-list the day after each `create_event`; assert start, end, duration, and zero overlap with busy events
+(Free-marked excluded).
 Mismatch → move/resize or report `[warn]`; never report `created` before this passes.
 
 ## Step 3: Report

@@ -18,7 +18,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.11.09-192225"
+  version: "2026.12.14-221507"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -100,13 +100,19 @@ gcal.get_free_busy(
 ```
 
 Connector schema, not the raw Google API: `calendar_ids` (string list), never `items`; flat ISO strings for every
-time field. Single calendar → `list_events` instead of free/busy.
+time field. Single calendar → `list_events` for titles and RSVP, plus one `get_free_busy` on it for Free status.
 
 Count conflicting attendees per candidate slot; rank by **fewest conflicts**,
 weighted by seniority/necessity if provided.
 
-- **Busy = every event not declined.** Unanswered (no RSVP), tentative, and accepted events all block a slot; a slot
-  is free only when the full requested duration overlaps none of them. (No-RSVP events still happen.)
+- **Busy = every event not declined and not marked Free.** Unanswered (no RSVP), tentative, and accepted events all
+  block a slot; a slot is free only when the full requested duration overlaps none of them. (No-RSVP events still
+  happen.)
+- **Read Free/Busy before calling a slot taken.** `list_events` omits each event's Free/Busy (transparency) field;
+  `get_free_busy` omits Free-marked events from its busy ranges. A non-declined event absent from those ranges is
+  marked Free → overlappable: book over it at the preferred time and full length. Neither call answers → record the
+  gap in the report and query again; never report a slot busy without evidence. (A Free-marked block read as busy
+  cost a scorecard its slot.)
 
 ### Step 3: Rank candidate slots
 
@@ -142,8 +148,8 @@ gcal.create_event(
 ```
 
 **HARD RULE — verify every created event.** After `create_event`, re-list that day and assert start, end, duration
-match the request and nothing non-declined overlaps. Mismatch → move/resize or flag; never report "created" before
-the re-list passes. (A create call's success proves the write, not the placement.)
+match the request and nothing busy (per Step 2) overlaps. Mismatch → move/resize or flag; never report "created"
+before the re-list passes. (A create call's success proves the write, not the placement.)
 
 ## § Interview Prep Scan
 
