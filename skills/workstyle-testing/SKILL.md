@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.11-233337"
+  version: "2026.12.14-191909"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -102,7 +102,10 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   one real instance from the running stack before writing fixtures,
   build fixtures from that captured shape, and keep at least one
   example that produces the objects through the real framework path
-  and asserts on its output. (Auto-activated integrations add
+  and asserts on its output. Before trusting the capture, diff the
+  env vars and settings that toggle integrations between the capture
+  environment and each deployed one; any difference → recapture
+  under the deployed value. (Auto-activated integrations add
   wrappers, extra root nodes, or other identifiers the author never
   expected; hand-built fixtures encode the expected shape, so every
   example and mutant check passes while production matches nothing.)
