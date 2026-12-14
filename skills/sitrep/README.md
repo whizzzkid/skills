@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.10-160215`
+**Version:** `2026.12.14-181659`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -119,7 +119,9 @@ reported afterwards in the response.
 - **Blocked calls replayed in main** — a gathering agent whose call is rejected by a
   hook, gateway, or rate limit records it in `blocked_calls` and finishes its other
   queries; the orchestrator re-runs each blocked query in main, narrow and
-  field-limited, and labels anything still failing "not reverified".
+  field-limited, and labels anything still failing "not reverified". Every main
+  replay bounds each query by a closed date range (start and end) and, where the
+  items are known, a title filter.
 - **Interview blocks** — a 15-min prep block before and a 45-min scorecard block
   after each interview (a user-stated length wins), created via [`wk-cal`](../cal/README.md); a block
   renders as done only after the calendar is re-listed and the block's duration

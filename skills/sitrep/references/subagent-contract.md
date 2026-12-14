@@ -68,6 +68,10 @@ Relocated from `SKILL.md` Stage 2 to hold the body under its size ceiling; each 
   main, narrow and field-limited, before compiling; still failing → its items keep prior text tagged "not reverified"
   and Meta names the connector. (A fail-closed gateway hook rejected a few calls per agent under parallel load and
   three agents stopped early; one narrow replay in main filled the gap in under a minute.)
+- **Narrow = bounded on both ends.** Every main replay (`blocked_calls` or a `tool_unavailable` domain) gives each
+  query a closed date range — start and end, never a lone on-or-after bound — plus a title or subject filter when the
+  items are known, and reads only in-window rows. (A notes-database replay with only a lower bound matched every later
+  note up to the row cap; 50 rows of attendee arrays flooded main though three fell in the window.)
 
 ## Orchestrator: truncated results
 

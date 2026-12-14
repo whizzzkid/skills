@@ -50,7 +50,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.10-160215"
+  version: "2026.12.14-181659"
   model:
     openai: gpt-5.6-terra
 ---
@@ -158,7 +158,8 @@ it equals its git toplevel (may be a parent repo). Recipes: [`bootstrap.md`](ref
     Both, and why: [`subagent-contract.md`](references/subagent-contract.md#orchestrator-dispatch).
   - Block handling: OAuth soft blocks degrade with CTA; `tool_unavailable` → replay in main; still toolless = missing
     connector. `blocked_calls` → replay each in main, narrow and field-limited, before compiling; still failing → its
-    items "not reverified". CLI `command not found`/unset env var = gap only after the contract's `$HOME/.profile`
+    items "not reverified". Every main replay bounds each query: closed date range (start and end, never a lone
+    on-or-after), title filter when the items are known; read only in-window rows. CLI `command not found`/unset env var = gap only after the contract's `$HOME/.profile`
     retry. Truncated result → re-request per the contract, never compile as complete.
   - Cross-tracker pending-on-me: one merged view; compare carry-over status vs previous `live.md`, prefix
     changes `🔁 {old}→{new}`; sort by native priority (missing → lowest); `⏳` per rendering contract.
