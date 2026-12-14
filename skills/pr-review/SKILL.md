@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-201304"
+  version: "2026.12.14-182158"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -59,29 +59,28 @@ unless the user requests it in this task; existing CI output is evidence, not au
 
 ## Review Modes
 
-Args parse positionally, all optional: mode → `approve` → PR number/URL → focus (the rest). Mode tokens `light` |
-`medium` | `heavy` (case-insensitive); none → `medium`. "quick"/"skim" → `light`; "deep"/"exhaustive" → `heavy` (still
+Args, positional and optional: mode → `approve` → PR number/URL → focus (the rest). Mode `light` | `medium` |
+`heavy` (case-insensitive); none → `medium`. "quick"/"skim" → `light`; "deep"/"exhaustive" → `heavy` (still
 confirms).
 
 - **`light`** (diff, description, `pr_claims` validated; objective static review; a few minutes): **Important:** Phases
-  1, 2, 4, 5 in full — the time box shortens phases, never skips one; Phase 3 only consumes an existing clearance record, never
-  dispatches `wk-adversarial-review`. Arch/design detectors still run; a hit is not dispatched → tell the user
+  1, 2, 4, 5 in full — the time box shortens phases, never skips one; Phase 3 only consumes an existing clearance,
+  never dispatches `wk-adversarial-review`. Arch/design detectors still run; a hit is not dispatched → tell the user
   (terminal) to re-run at `medium`.
-  - Logic-bearing finding → prove it with one targeted run (single command, test, or snippet); unrun → post as
-    `question:`, never `concern:` (the Phase 3 proof rule still binds, scaled down).
-- **`medium`** (10–15 min): every phase as written. The adversarial harness attacks each changed behavior on multiple
-  axes — invalid/hostile input, boundaries, ordering/concurrency, dependency failure, backward compatibility. Functional
-  review traces each changed entrypoint caller → callee.
+  - Logic-bearing finding → one targeted proving run (command, test, or snippet); unrun → `question:`, never
+    `concern:` (Phase 3's proof rule still binds, scaled down).
+- **`medium`** (10–15 min): every phase. Harness attacks each changed behavior on invalid/hostile input, boundaries,
+  ordering/concurrency, dependency failure, backward compatibility; functional review traces each changed entrypoint
+  caller → callee.
 - **`heavy`** (unbounded): **HARD RULE — confirm before heavy.** `AskUserQuestion` with the cost (wall time, local
   processes, dependency installs) before any heavy-only step; declined → `medium`. Non-interactive caller (dispatched
   subagent, loop) → run `medium`, report "heavy requested, not confirmed". Then add every step in
   [`references/heavy-mode.md`](references/heavy-mode.md): run the change, every local gate, path matrix.
-  - **Local only:** never deploy, push, hit shared/production environments, or load real customer data (a run is
-    verification, not a release).
+  - **Local only:** never deploy, push, hit shared/production environments, or load real customer data (a run
+    verifies, never releases).
 - **Time box:** soft, checked at phase boundaries. Over budget → finish the current phase, post what is proven, list
-  uncovered items in the terminal; never silently truncate.
-  - **Important:** the time box never drops a phase-owned dispatch — over budget → dispatch, report the overrun in the
-    terminal (a disclosed skip is still a skip).
+  uncovered items in the terminal; never silently truncate. **Important:** it never drops a phase-owned dispatch —
+  dispatch, report the overrun in the terminal (a disclosed skip is still a skip).
 
 ## Approve Flag
 
@@ -93,7 +92,7 @@ never the flag.
   (approval is irreversible and speaks for the user). Multi-PR `approve` → one pending-only reviewer per PR; the
   parent runs each gate and live re-query; every prompt lists sibling PRs and shared claims (one check per claim).
 - **Approve gate — all must hold at Phase 5, else hold as pending:** every `pr_claims` item marked
-  Confirmed/Refuted/Unverified and each Refuted one commented; Phase 2 completed (threads classified, every
+  Confirmed/Refuted/Unverified, each Refuted one commented; Phase 2 completed (threads classified, every
   `bot_findings_to_validate` item routed through Phase 3); zero `concern:` comments in this review (`blocker` maps
   there in Phase 3); adversarial/arch verdict not `blocked`; no prior own concern still open (Phase 2 re-review); no
   failing required check (live re-query below); current user is not the PR author (GitHub 422s self-approval).
@@ -131,8 +130,8 @@ ask for number/URL, then `gh pr checkout`.
 - **Collect:** title, body, linked issues, full diff, changed files, commits, base, size. Recommend a stack when large
   or mixing concerns; count generated files (codegen, lockfiles, snapshots, `linguist-generated`) separately and lead
   the size note and stack call with hand-written lines (generated bulk inflates size, not review surface).
-- **Review focus:** parse the description for explicit asks → `review_focus` list of `{topic, files, question,
-  severity-hint}`; drop boilerplate.
+- **Review focus:** description's explicit asks → `review_focus` list of `{topic, files, question, severity-hint}`;
+  drop boilerplate.
 - **Claims:** parse description + commit messages for assertions (behavior, "no-op", perf, "tested X", "fixes Y") →
   `pr_claims`; every mode marks each Confirmed / Refuted / Unverified. Refuted → comment.
   - Empirical claims (mutation results, test counts, gating, "fails without the fix") → replay in a detached scratch
@@ -144,21 +143,20 @@ ask for number/URL, then `gh pr checkout`.
   - Cited figures (counts, timestamps, CI windows, "fails in env X not Y") → re-derive from primary data (CI API,
     logs), rerun the author's experiment; most figures checking out never confirms the rest. Pair log events by the
     result line's pattern, never the next physical line (payloads span lines).
-  - Hash/checksum/count recomputed by script (repo tool cannot run) → first read each normalization step of the tool
-    (split, trim, line endings, excluded keys); a mismatch stays Unverified, never Refuted, until the script matches
-    its logic.
+  - Hash/checksum/count recomputed by script (repo tool cannot run) → first read each of the tool's normalization
+    steps (split, trim, line endings, excluded keys); a mismatch stays Unverified, never Refuted, until they match.
   - Env-dependent claims ("fails locally", "CI-only") → replay under `env -i HOME="$HOME" PATH="$PATH"`, then add
     each gating var singly to attribute every difference (an inherited shell env makes a "local" replay CI-like).
   - Stale-content claims ("a reused image/cache ran old X") → grep which consumer reads the cached copy (a mount or
     path flag can shadow it), then hash X in a real run's artifact against both commits (embedded is not read).
-  - Related PRs called pending or "lands first" → check merge state; merged → re-check the follow-up steps it
-    predicted. Merged stack parent not an ancestor (`git merge-base --is-ancestor <parent-merge> origin/<base>`) → it
-    landed on a dead intermediate branch and the child's diff carries its changes: scope to its own commits; flag it.
+  - Related PRs called pending or "lands first" → check merge state; merged → re-check its predicted follow-ups.
+    Merged stack parent not an ancestor (`git merge-base --is-ancestor <parent-merge> origin/<base>`) → it landed on a
+    dead intermediate branch and the child's diff carries its changes: scope to its own commits; flag it.
   - Governance claims ("only X can change Y", "needs X's review") → read the effective branch rules per
     [`wk-gh`](../gh/README.md) (`pull_request` rule: `require_code_owner_review`, `required_approving_review_count`),
     `codeowners/errors`, and recent merges' approvers; bot approvals filling the count void the gate. CODEOWNERS
     syntax alone never confirms one.
-  - Tee full test output to a log, never `tail -1`; rerun a bare FAIL before treating it as real.
+  - Tee full test output to a log, never `tail -1`; rerun a bare FAIL before trusting it.
   - "Fixed"/"addressed" claims → read the cited file at the PR head; a compare range spanning a base merge carries
     base changes, so a changed-file list never proves a fix.
 - **Config/frontmatter/policy data → judge by its consumer, never the key's name.** Grep each touched key's readers:
@@ -166,17 +164,16 @@ ask for number/URL, then `gh pr checkout`.
   repo → `question:`). In-repo resolver → diff effective outputs base vs head, not rows: every touched key, inputs
   from each rule's globs, each actor/modifier; a loosened output is a claim to check (a new rule can activate global
   modifiers).
-  - Claim about a pattern-based transform's effect on a value class (scrubber, masker, normalizer) → drive a
-    randomized sample of that class through base and head; report the hit rate, never one hand-picked value (shape
-    matching acts on some values only, so one sample proves neither way).
+  - Pattern-based transform claim on a value class (scrubber, masker, normalizer) → drive a randomized sample of the
+    class through base and head; report the hit rate, never one hand-picked value (shape matching acts on some values
+    only, so one sample proves neither way).
 - Announce: > "Reviewing PR #N (`{mode}`): *title* — X files, Y commits. Base: `{base}`. Author asks: {k}. Claims:
   {c}. Focus: {user_focus | none}."
 - **Architecture:** run the [`wk-arch-review`](../arch-review/README.md) detector over `gh pr diff <n> --name-only`.
   Clearance at `.review-playground/.arch-cleared-{SHA}.json` → consume; else `Skill(wk-arch-review, args="<path |
   PR>")`. Fold findings into Phase 3/4.
 - **HARD RULE — spec-doc claims about existing code are Unverified.** Named structs/fields, "reuses X", "~N-line port" →
-  grep/read to confirm; batch to one subagent. Re-verify a posted finding the moment a later result
-  contradicts it.
+  grep/read to confirm; batch to one subagent. Re-verify a posted finding once a later result contradicts it.
 - **Design:** diff touches styles/tokens/theme/components/stories/a11y → `Skill(wk-design-review, args="consult <n>")`
   before Phase 3.
 
@@ -196,8 +193,8 @@ Fetch, classify stale threads, build the exclusion list via
   — run every per-finding check in [references/re-review-follow-up.md](references/re-review-follow-up.md).
 - **Own pending draft** (current user's `state: PENDING` review: interrupted run or user's draft) → fetch its body +
   `/reviews/{id}/comments` now. Footer-marked = unverified candidates: re-verify in Phase 3, never exclusion-list or
-  re-review entries (the author never saw them). Unfootered = the user's → carry verbatim. Re-anchor + Phase 5
-  recreate (a second create 422s) or no-delta reuse, and the Phase 4 summary disclosure:
+  re-review entries (the author never saw them). Unfootered = the user's → carry verbatim. Re-anchor, Phase 5
+  recreate-or-reuse, Phase 4 disclosure:
   [posting-pending-review](references/posting-pending-review.md#append-to-existing-pending-review).
 
 ## Phase 3: Adversarial investigation
@@ -205,7 +202,7 @@ Fetch, classify stale threads, build the exclusion list via
 Scope per [Review Modes](#review-modes). Clearance at `.review-playground/.cleared-{HEAD_SHA}.json` → consume; else
 (`medium`/`heavy`) dispatch `Skill(wk-adversarial-review)`. Prioritize `review_focus`; fold Phase 1 `wk-arch-review`
 findings; mark exclusion-list overlaps `[COVERED]`; map `blocker` → Phase 4 `concern` (`suggestion`/`question` pass
-through). Agent verdicts override static reasoning — drop/revise candidates the results refute.
+through). Agent verdicts override static reasoning — drop/revise refuted candidates.
 
 **HARD RULE — logic-bearing findings need empirical proof.** Executable logic (incl. `wk-arch-review` findings) → drive
 the real implementation or a faithful harness with adversarial inputs; record PASS/FAIL before Phase 4. Never compose
@@ -214,7 +211,6 @@ comments from un-run reasoning.
 - **No container of your own → borrow one only for dependency-injected code** (no DB, network, or shared state); needs
   real services → Unverified, or ask. Copy/match/scope/cleanup steps:
   [`references/concurrency-lock-harness.md`](references/concurrency-lock-harness.md#borrowed-container-probes).
-
 - **Concurrency/lock findings need real separate connections** — a single-connection spec (transactional fixtures,
   one snapshot) never faithfully harnesses a deadlock or race claim; compare against a mutant. Winner/losers and
   stale-snapshot recipes: [`references/concurrency-lock-harness.md`](references/concurrency-lock-harness.md).
@@ -223,28 +219,27 @@ comments from un-run reasoning.
 constant's whole comment block before replacing it. Refuted but derivation unstated → clarity suggestion, not drop.
 Failing line not in diff → environmental.
 
-**Shared file → check every consumer (every mode).** Changed file others include or reference (`command grep -rl` its
-path) → resolve each numbered/named reference it adds or edits (rule N, step N, section) in every consumer (one number
-can name a different rule per includer; the diff never shows it).
-
-**Reworded or relaxed message → check every branch that renders it (every mode).** Changed headline, warning, or
-severity ("doesn't block") → test the claim on each branch rendering that message or its finding (incomplete coverage,
-muted, collapsed, error); one stale branch refutes it. (Reviews trace only the default path.)
-
-**Edited doc sentence about a guard or permission → `git log -S '<phrase>' -- <file>` on old and new wording (every
-mode).** Base removed it on purpose and the branch re-adds it → stale-branch regression; check the control it claims
-against its source. (A restored sentence reads as an ordinary edit in the diff.)
-
 **Logic branching on a context field (env var, event/payload key) → read its value in a real production run's inputs**
 (CI job env, logged payload), not only the setting code — a field always empty on one trigger path makes the branch
 dead.
 
-**New external API call → check the credential it runs with (every mode).** Compare the token's declared scope where
-minted (workflow `permissions:`, app-token step, service-account role) with the endpoint's documented requirement;
-missing → `question:` naming the scope. (Faked-HTTP specs pass regardless; in production every call can
-403, and fail-closed handling turns that into a silent deny.)
+**Every-mode checks:**
 
-**Bot findings:** route each through the same engine → `Confirmed` / `Refuted` / `Inconclusive`. Silent skip forbidden.
+- **Shared file → check every consumer.** Changed file others include or reference (`command grep -rl` its path) →
+  resolve each numbered/named reference it adds or edits (rule N, step N, section) in every consumer (one number can
+  name a different rule per includer; the diff never shows it).
+- **Reworded or relaxed message → check every branch that renders it.** Changed headline, warning, or severity
+  ("doesn't block") → test the claim on each branch rendering that message or its finding (incomplete coverage, muted,
+  collapsed, error); one stale branch refutes it. (Reviews trace only the default path.)
+- **Edited doc sentence about a guard or permission → `git log -S '<phrase>' -- <file>` on old and new wording.** Base
+  removed it on purpose and the branch re-adds it → stale-branch regression; check the control it claims against its
+  source. (A restored sentence reads as an ordinary edit in the diff.)
+- **New external API call → check the credential it runs with.** Compare the token's declared scope where minted
+  (workflow `permissions:`, app-token step, service-account role) with the endpoint's documented requirement; missing
+  → `question:` naming the scope. (Faked-HTTP specs pass regardless; in production every call can 403, and fail-closed
+  handling turns that into a silent deny.)
+
+**Bot findings:** route each through the same engine → `Confirmed` / `Refuted` / `Inconclusive`; never silently skip.
 
 **Verifier severity is a draft.** Restate Phase 4's severity definitions verbatim in every verifier prompt; before the
 approve gate, re-map each verifier `concern` against them — not correctness/security/data-loss → `suggestion`.
@@ -283,9 +278,8 @@ sentences.
   `answered: inline | body | open`. `source: user` items → terminal only ([Focus Argument](#focus-argument)).
 
 Present a numbered summary (`1. [concern] src/auth.ts:42 — description`), then go straight to Phase 5 the same turn —
-never ask "post as pending review?". Own pending draft (Phase 2) → end the summary with its recreate or reuse
-disclosure per [posting-pending-review](references/posting-pending-review.md#append-to-existing-pending-review) — a
-disclosure, never a question.
+never ask "post as pending review?". Own pending draft (Phase 2) → end the summary with its recreate-or-reuse
+disclosure — a disclosure, never a question.
 
 ## Phase 5: Post review
 
@@ -300,9 +294,8 @@ the stale payload**; run its five-step re-derive at the new head.
 
 **HARD RULE — the draft DELETE is a destructive write a permission layer may deny.** Write the union payload (every
 unfootered comment verbatim) to disk first; DELETE as its own Bash call. Denied (hook-rewrite → one identical retry
-first) → stop with the draft intact; never route around it (submit, second review, live comments). Hand-off, and POST
-denied after the DELETE (payload = only copy):
-[ordered steps](references/posting-pending-review.md#append-to-existing-pending-review).
+first) → stop with the draft intact; never route around it (submit, second review, live comments). Hand-off and
+post-DELETE POST denial: [ordered steps](references/posting-pending-review.md#append-to-existing-pending-review).
 
 **HARD RULE — the POST is its own single Bash call**, never chained with footer build, payload write, footer gate, or
 `open`. Payload via the Write tool, never inline `jq -n '…'` or any single-quoted shell string (an apostrophe in a body
