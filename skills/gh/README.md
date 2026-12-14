@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.11-160333`
+**Version:** `2026.12.14-191646`
 
 ## Invocation
 
@@ -124,6 +124,9 @@ flowchart TD
 - **Stack metadata is not a gate SHA:** use `gh stack view --json` for topology
   and membership, then resolve each pull request's live `headRefOid` with
   `gh pr view` before CI or merge gating.
+- **Stack membership comes from GitHub:** a remotely created stack is invisible to local stack state, so the agent
+  imports it with `gh stack checkout <pr-url>` first; native members' bases are locked, so a refused `--base` retarget
+  routes to `gh stack` commands, never a retry.
 - **Retries test `gh` itself, not a filter:** a retry loop captures `gh` output alone, retries until both the exit
   code and a non-empty result succeed (backing off at least 15s), and filters afterwards — a piped `grep -v` succeeds
   on error text and ends the loop on a failure.

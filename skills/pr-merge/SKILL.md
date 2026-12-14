@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-213920"
+  version: "2026.12.14-191646"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -67,8 +67,11 @@ Extract `{number}`, `{title}`, `{base}`, `{head}`, `{head_sha}`, `{url}`, `{owne
   explicit repo.
 - Non-zero exit → stop: "No PR found." `{state} == "MERGED"` → set `{entered_merged} = true`, skip Steps 2–6,
   resume Step 7.
-- Run `gh stack view --json` before Step 2; stack member → [`references/stack-merge.md`](references/stack-merge.md)
-  (membership parity: [`references/2026-07-30_remote-stack-membership-parity.md`](references/2026-07-30_remote-stack-membership-parity.md)).
+- **Important — detect stack membership from GitHub, never from local stack state.** Before Step 2, run
+  `gh stack checkout {url}` (imports a remote-created stack), then `gh stack view --json`; stack member →
+  [`references/stack-merge.md`](references/stack-merge.md) (membership parity:
+  [`references/2026-07-30_remote-stack-membership-parity.md`](references/2026-07-30_remote-stack-membership-parity.md)).
+  (A stack created on GitHub is absent from local tracking, so a bare `gh stack view` reads "not in a stack".)
 
 ## Steps 2–3: Verify CI is green and reviews are approved
 
@@ -125,6 +128,8 @@ proceed. Tree-identical rewrite or finding-response commits → carry-forward. U
   Children found → `gh pr edit {child} --base {base} --repo "{repo_with_owner}"`.
   - **HARD RULE — unconfirmed retarget = HARD STOP.** Re-query; any child still on `{head}` → stop, do NOT
     merge. Transient 500s → retry 2x, then REST.
+  - Retarget refused with `part of a stack` → never retry or fall back to REST (native stacks lock member bases);
+    return to Step 1's stack import and merge via [`references/stack-merge.md`](references/stack-merge.md).
 - **HARD RULE — select from the active ruleset before merging.** Read `allowed_merge_methods` via `wk-gh`
   Step 3; first allowed of squash > rebase > merge. Policy error → re-read rulesets.
 - **Permission preflight (auto mode).** `command grep -rE 'gh pr merge' $HOME/.claude/settings.json

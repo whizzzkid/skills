@@ -1,6 +1,7 @@
 # Stack merge
 
-Applies when `gh stack view --json` (run before Step 2) shows the PR is a stack member.
+Applies when Step 1's import (`gh stack checkout {url}`, then `gh stack view --json`) shows the PR is a stack
+member, or a Step 6 retarget is refused with `part of a stack`.
 
 1. `gh stack checkout {url}`.
 2. Reconcile membership parity per

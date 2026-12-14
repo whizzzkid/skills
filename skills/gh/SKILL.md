@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.11-160333"
+  version: "2026.12.14-191646"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -129,6 +129,10 @@ Projections needing shell values (`gh --jq` takes no `--arg`) and endpoint quoti
   state and can lag the remote pull-request head.
 - Resolve each pull request’s live `headRefOid` with `gh pr view <number> --json headRefOid` immediately before CI or
   merge gates; never substitute `branches[].head`.
+- Local stack state lists only locally tracked stacks: a stack created on GitHub reads "not in a stack". Before any
+  stack gate or base retarget, import it with `gh stack checkout <pr-url>` (queries GitHub when the PR is untracked).
+- Native stack members' bases are locked: `gh pr edit --base` fails `Cannot change the base branch because the pull
+  request is part of a stack`. Never retry it or fall back to REST; use `gh stack` commands (`merge`, `sync`).
 
 ## Step 3: Canonical surface for GitHub writes
 
