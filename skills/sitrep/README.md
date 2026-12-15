@@ -67,8 +67,12 @@ reported afterwards in the response.
   PRs awaiting your review), and items blocking someone else or due today. It
   is rebuilt live every run, each item appears only there, and every
   blocking-others item is re-read live just before writing.
-- **Noise prevented at the source** — gathering agents return only work
-  waiting on you: no handled, not-yours, stale (21+ days idle) or lapsed
+- **Slack follow-ups** — check your posts and replies from the previous seven days through now, plus older
+  open threads. **Needs my response** lists your actions. **Replies received** summarizes substantive answers
+  even without a mention. **Still waiting** tracks unanswered questions. The latter two are informational.
+  Indexed search can recover replies but cannot verify unread status or guarantee full coverage.
+- **Noise prevented at the source** — only work waiting on you becomes an
+  action: no handled, not-yours, stale (21+ days idle) or lapsed
   items, FYI in a separate short list, unreadable content as a count, one item
   per link, and no urgency glyphs (the orchestrator assigns them). Carry-over
   rechecks return a status per item.

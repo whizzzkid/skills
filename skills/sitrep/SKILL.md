@@ -34,6 +34,7 @@ allowed-tools:
   - "Bash(git *:*)"
   - "mcp__*playwright*__browser_*"
   - "mcp__claude_ai_Slack_*__*"
+  - "mcp__claude_ai_Glean_*__search"
   - "mcp__claude_ai_Gmail_*__*"
   - "mcp__claude_ai_Gcal_*__*"
   - "mcp__claude_ai_Notion*__*"
@@ -50,7 +51,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.14-181659"
+  version: "2026.12.15-172710"
   model:
     openai: gpt-5.6-terra
 ---
@@ -129,13 +130,16 @@ it equals its git toplevel (may be a parent repo). Recipes: [`bootstrap.md`](ref
   the closed day, labelled `late, after midnight`. Dirty tracked non-artifact → stop; untracked → ignore, never stage.
   Details: [`missed-end-rollover.md`](references/missed-end-rollover.md).
 - **Stage 1 — Load previous live.md.** Read `$LIVE_FILE`: open `data-done="false"` → carry-over, completed → count.
-  Canonical state is `data-done` (legacy glyphs read-only). Resolve previous working day from frontmatter. Read
+  Also collect unresolved Slack watches from info spans. Canonical state is `data-done` (legacy glyphs read-only).
+  Resolve previous working day from frontmatter. Read
   `$PREV_SNAPSHOT_FILE`; treat `## Achievements` as candidate evidence, never freshness waiver.
   - **Same-day re-run** (`date:` = `$TODAY`) → regather every domain, or state in Meta and the response that the
     earlier gather (and its time) was reused; never present it as fresh.
 - **Stage 2 — Gather in parallel.** 5 agents; prepend [`subagent-contract.md`](references/subagent-contract.md),
   append [`yesterday-synthesis.md`](references/yesterday-synthesis.md); separate previous-workday from today.
-  - **Slack:** unread DMs/mentions, open threads, announcements (ToolSearch `"slack"`).
+  - **Slack:** unread DMs/mentions, open threads, announcements (ToolSearch `"slack"`). Include the
+    [seven-day thread sweep](references/subagent-contract.md#slack-thread-sweep) in the brief and reconcile in main
+    before pruning. Use Glean Slack search for gaps when available.
   - **Gmail:** unread needing reply, sent without reply, announcements (ToolSearch `"gmail"`).
   - **Meeting notes come from mail too.** The Gmail agent also returns every auto-generated meeting-notes mail in the
     window (notes-bot sender, subject naming the meeting), body read: decisions + the user's action items per meeting.
@@ -266,7 +270,8 @@ it equals its git toplevel (may be a parent repo). Recipes: [`bootstrap.md`](ref
   [`subagent-contract.md`](references/subagent-contract.md):
   - **GitHub/git:** today's commits, PRs created/merged/reviewed, closed issues.
   - **Calendar + Notion:** meetings with decisions/actions; tomorrow's prep.
-  - **Slack:** unanswered DMs/mentions, notable contributions. **Gmail:** unreplied mail, notable outgoing, meeting-notes
+  - **Slack:** same thread sweep as start, unanswered DMs/mentions, notable contributions.
+  - **Gmail:** unreplied mail, notable outgoing, meeting-notes
     mail (per `start`).
   - **Lattice:** pending feedback with deadlines, new feedback.
   - **Jira + Confluence:** user-authored activity and full open-ticket sweep (per `start`), unanswered comments,
@@ -275,7 +280,7 @@ it equals its git toplevel (may be a parent repo). Recipes: [`bootstrap.md`](ref
 - **Stage 3 — Compile into two buckets.** Historical → snapshot (done items, meeting notes, achievements, feedback, DX,
   stats); pending → live.md (tomorrow's prep, untracked actions, unanswered items, Lattice requests, DX improvements,
   confirmed pending spans). Cross-validate pending against external state (GitHub merged, Jira Done, Calendar occurred,
-  Slack replied); ambiguous → pending; drop items with no link.
+  Slack ask resolved); carry unresolved Slack watches too; ambiguous → pending; drop items with no link.
   - **Cross-validate ticked spans too.** Re-query each `data-done="true"` span's owning system; still non-terminal
     (draft, unsubmitted) → keep the tick in the snapshot, add a one-line mismatch note there and in the next page's
     notes; never re-open it unprompted (tick = user intent; source = evidence). A ticked review launch whose draft is

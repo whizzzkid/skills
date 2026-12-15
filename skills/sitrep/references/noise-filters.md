@@ -11,6 +11,9 @@ names where a dropped item goes, so nothing vanishes silently.
   `RETURN ONLY WORK WAITING ON THE USER` clause in [`subagent-contract.md`](subagent-contract.md), and the
   carry-over transform strips glyphs before re-prefixing. A filter that keeps firing on fresh agent output means the
   contract clause was not followed — fix the brief, not the filter.
+- **Reconcile [Slack threads](subagent-contract.md#slack-thread-sweep) first.** A reply alone does not resolve
+  an ask. Replies received and Still waiting are tracked information, not handled actions, wrong-owner items
+  or general FYI. A change of section is not a dismissal.
 - **Carry-over is not exempt.** Items carried from the prior page never passed this run's agents; apply every filter
   to them using the recheck `status` the agents returned (`handled`/`not_mine`/`expired` → drop and register).
 
@@ -18,7 +21,7 @@ names where a dropped item goes, so nothing vanishes silently.
 |--------|------|--------|
 | Duplicate | Same canonical URL (PR, ticket, thread, mail) appears in more than one item or section | Keep one, in the highest section (Needs attention → ASAP → GitHub Inbox → Jira → others); merge the notes |
 | Stacked urgency | Item text starts with more than one urgency glyph (`🔴`/`🟡`/`🟢`) | Strip all leading glyphs, then prefix exactly one recomputed glyph |
-| Already handled | Source shows the user replied, merged, submitted, or the ticket is Done since the item was written | Drop; register as pruned |
+| Already handled | Source confirms the ask was resolved, PR merged, work submitted or ticket Done | Drop; register as pruned |
 | Not the user's | Owner is another named person, or the note says no owner is named for the user / nothing is addressed to them | Drop and register, or one `st-info` line if the user asked to track it |
 | FYI only | Announcement, reschedule notice, "read when convenient", transient-incident all-clear | `st-info` line in its section, never a checkbox; older than 3 days → drop and register |
 | Empty status line | An Auto-Actions or sweep line that only says none happened | Fold into one Meta line; never a section body line |

@@ -29,7 +29,8 @@ SUBAGENT CONTRACT (mandatory):
 - Tag each item `verified` (concrete artifact) or `claim` (single-source) — the
   orchestrator styles and conflict-detects by it.
 - RETURN ONLY WORK WAITING ON THE USER as action items (evidence/history items for an `end` snapshot are exempt):
-  - Omit an item when the source shows it is handled: the user posted the last reply, the PR merged or closed, the
+  - Return Slack follow-ups separately as thread records per the sweep below, outside action and FYI limits.
+  - Omit an item when the source shows it is handled: the ask was resolved, the PR merged or closed, the
     review or form was submitted, the ticket is Done.
   - Omit an item owned by another named person or with no ask addressed to the user ("owners not named", "nothing
     addressed to you", team-wide asks with no named owner).
@@ -48,6 +49,34 @@ SUBAGENT CONTRACT (mandatory):
 - A BLOCKED CALL IS NOT THE END OF YOUR DOMAIN: a call rejected by a hook, gateway, or rate limit (e.g. "Failed to contact ... API", 429) → record `{tool, query, error}` in a `blocked_calls` list, then run every remaining query in your brief; never stop early and never return a partial domain without that list.
 - YOUR SHELL MAY SKIP THE USER'S PROFILE: a CLI `command not found` or an unset env var (e.g. `$GITHUB_ORG`) → retry once as `. "$HOME/.profile" >/dev/null 2>&1; <cmd>` before reporting the domain unavailable; still failing → report the exact error.
 ```
+
+## Slack thread sweep
+
+Include this section in both Slack briefs. Main repeats missing searches and reconciles before writing.
+
+- From midnight seven local dates ago through gather time, page through the user's messages (roots **and**
+  replies, including DMs), incoming mentions, unread inbox and followed-thread activity. Include older open
+  threads from the prior page, even informational watches. Batch to fit the return cap; follow every cursor.
+- Group by workspace, channel and root timestamp. Fetch the parent and all replies through now, even for
+  older roots. Read chronologically; match answers to specific requests, not just the last speaker. Recheck
+  carried and active threads just before writing. Replace stale claims with the latest supported state.
+- Missing Slack access → search Glean scoped to Slack for authored messages, mentions and known threads.
+  Return source, window, thread counts checked vs discovered and gaps. Indexed results, missing pages or
+  inaccessible threads → label partial in Slack and Meta; keep uncertain carry as “not reverified”. Never
+  infer silence from search misses. Only Slack's explicit per-thread or message read state proves unread;
+  otherwise show “unread unverified”. Never mark messages read.
+- Return one record per thread: root, relevant message permalink, author, time, question, answer or next
+  step, read state and remaining owner. Render once in column one under the first applicable heading:
+  - **Needs my response** — a specific ask or commitment still owed by the user, read or unread. Checkbox;
+    include any answer in the summary. Promote urgent actions per normal rules without duplicating them.
+  - **Replies received** — a substantive response to the user's request, even without a mention. Show new
+    or still unread answers as `st-info`; include any promised follow-up. For unknown read state show recent
+    answers in the window until acknowledged or dismissed. Skip chatter, reactions and bot receipts.
+  - **Still waiting** — unanswered user request or outstanding promise, including a clarification the user
+    sent in response to an earlier ask. Show who owes what and since when as `st-info`.
+- Preserve outstanding questions across rollover, including those summarized alongside answers. Retire
+  settled exchanges. Deduplicate by thread for display but dismiss by specific ask or reply permalink
+  (not the root alone); never reopen a checked action or hide a distinct later request.
 
 ## Orchestrator: dispatch
 
