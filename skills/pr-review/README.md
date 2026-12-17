@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.14-182158`
+**Version:** `2026.12.17-191633`
 
 ## Invocation
 
@@ -142,6 +142,10 @@ flowchart TD
   any retry, since the review may already exist.
 - **Size is judged on hand-written lines:** generated files (codegen stubs, lockfiles, snapshots) are counted
   separately, and the size note and any stack recommendation lead with the hand-written line count.
+- **Data-heavy diffs:** trace the writer and refresh instructions before classifying data as generated. If unclear,
+  ask how the data is refreshed and why it belongs in Git.
+- **Requested follow-up tickets:** look up the relevant epic via [`wk-jira`](../jira/README.md) before filing.
+  Include the confirmed key in the inline comment only when safe to share.
 - **The time box never drops a mandatory dispatch:** over budget, the phase-owned adversarial, arch, and design
   dispatches still run and the overrun is reported in the terminal — disclosing a skip does not make it coverage.
 - **Probes without a dedicated container:** a probe may borrow another worktree's running container only for code

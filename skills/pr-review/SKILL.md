@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.14-182158"
+  version: "2026.12.17-191633"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -130,6 +130,8 @@ ask for number/URL, then `gh pr checkout`.
 - **Collect:** title, body, linked issues, full diff, changed files, commits, base, size. Recommend a stack when large
   or mixing concerns; count generated files (codegen, lockfiles, snapshots, `linguist-generated`) separately and lead
   the size note and stack call with hand-written lines (generated bulk inflates size, not review surface).
+  - Data dominates added lines → grep its path for writers, not just readers. Before discounting it as generated,
+    check refresh docs. Source unclear → `question:` how it gets refreshed and why it belongs in Git.
 - **Review focus:** description's explicit asks → `review_focus` list of `{topic, files, question, severity-hint}`;
   drop boilerplate.
 - **Claims:** parse description + commit messages for assertions (behavior, "no-op", perf, "tested X", "fixes Y") →
@@ -261,6 +263,8 @@ sentences.
 - **Never post a lintable nit** (width, wrapping, whitespace, import order, quote style), configured or not; a missing
   lint rule that matters → one change-wide body suggestion to add it. Never review by your own authoring rules.
 - Body: `**{severity}:** {observation}` + optional context/evidence/fix.
+- User requests follow-up tickets → search for the relevant epic via [`wk-jira`](../jira/README.md) before filing;
+  cite the confirmed key inline only where safe to share.
 - **Always flag opaque agent-made identifiers on a human surface** (posted output, docs, prompts): code-like IDs,
   batch/round numbers, "rule N" with no list defined in the repo → `suggestion:` asking for a readable name or legend.
 - **HARD RULE — attribute agent evidence:** "My agent ran `<X>` and found `<Y>`", never bare "I verified" — in inline
