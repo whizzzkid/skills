@@ -1,23 +1,11 @@
 ---
 name: wk-arch-review
 description: >-
-  Use when reviewing or authoring software architecture documents, specs,
-  implementation plans, or delivery estimates — performs expert-level critical
-  evaluation of system design, surfaces SPOFs, unhappy paths, and underlying
-  assumptions, and can generate an interactive HTML playground to visualise the
-  architecture and its gotchas.
+  Critique or author software architecture docs, specs, RFCs, ADRs, and plans.
+  Surfaces SPOFs, unhappy paths, hidden assumptions, and scaling/security risks
+  across eight lenses, verifies executable logic empirically, and builds an
+  optional self-contained HTML failure-injection playground.
 argument-hint: '[<doc-path-or-url> | write <topic> | playground]'
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - Grep
-  - Write
-  - Edit
-  - Skill
-  - WebFetch
-  - AskUserQuestion
-  - "mcp__plugin_playwright_playwright__*"
 model: opus
 effort: high
 model-invocable: true
@@ -26,127 +14,121 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.10.19-191800"
-  internal: false
+  version: '2026.12.19-064804'
   model:
-    claude: claude-opus-4-7
     openai: gpt-5.6-sol
-    google: gemini-2.5-pro
 ---
 
 # Architecture Review
 
-Distinguished-engineer-level critique of architecture docs, specs, plans,
-estimates. Produces falsifiable findings — SPOFs, unhappy paths, hidden
-assumptions, scaling cliffs — plus optional interactive HTML playground.
+Distinguished-engineer critique of architecture docs, specs, RFCs, ADRs, plans,
+and delivery estimates. Output falsifiable findings plus an optional HTML
+failure playground.
 
 ## Operating Stance
 
-- Critique, don't summarise — output findings, not paraphrase.
-- Every finding: failure mode + when it fires + customer impact. No "consider X."
-- Severity-rate everything: 🔴 Critical · 🟠 High · 🟡 Medium · 🟢 Low · ℹ️ Info.
-- Quantify when possible. One section acknowledges sound choices; the rest is problems.
+- **Critique, never summarize** — findings only; no paraphrase or praise.
+- Every finding = **failure mode** + **trigger** + **customer impact** +
+  **concrete fix** + **severity**. Ban vague "consider X."
+- Severity: `🔴 Critical` · `🟠 High` · `🟡 Medium` · `🟢 Low` · `ℹ️ Info`.
+- Quantify blast radius, latency, throughput, and cost. Keep one short "What
+  the Design Gets Right" section; the rest is problems.
 
-## Non-Negotiable Contract
+## Trigger & Scope
 
-1. **Mandatory trigger** on any arch-bearing artifact (spec, ADR, RFC, design doc,
-   HLD/LLD, plan, topology change, trust boundary, public API, migration).
-   Authoring counts. Detect: `git diff --name-only "$BASE...HEAD" | grep -qiE
-   'docs/(specs?|adr|arch|design|rfc|plans?)/|architecture|design|spec|rfc|adr'`.
-2. **One dispatch per artifact version.** Record at `.review-playground/.arch-cleared-{SHA}.json`;
-   all other callers read the record.
-3. **Re-review only on change.** Unchanged → print record. Changed → one delta-scoped re-review.
-4. **Only this skill satisfies the gate** — general subagents skip the Eight Lenses.
+- **Mandatory** on arch-bearing artifacts (spec, RFC, ADR, design doc, HLD/LLD,
+  plan, topology change, trust boundary, public API, migration); authoring
+  counts. Detect:
+  `git diff --name-only "$BASE...HEAD" | grep -qiE 'docs/(specs?|adr|arch|design|rfc|plans?)/|architecture|design|spec|rfc|adr'`.
+- Re-review only on change (delta-scoped).
+- Scope: `wk-arch-review` owns system architecture; `wk-design-review` owns
+  UX/visual/a11y. Mixed doc → review system layer here, delegate UI layer.
 
-## Step 1: Resolve the Input
+## Step 1: Resolve Input
 
-- **REVIEW** (default): local file → `Read`; URL → `WebFetch`; directory → scan for
-  `arch|design|spec|rfc|adr|plan|hld|lld` files; nothing → ask once.
-- **WRITE**: argument starts with `write` → skip to Step 2, author in Step 4's shape.
+- **REVIEW** (default): file → read; URL → fetch; dir → scan
+  `arch|design|spec|rfc|adr|plan|hld|lld`; none → ask once.
+- **WRITE** (`write <topic>`): gather context (Step 2), author in Step 4 shape,
+  self-review through all Eight Lenses before presenting.
 - **PLAYGROUND**: reuse last review's findings, jump to Step 5.
+- Extract system name, components, data flows, consistency model, tech stack,
+  SLAs/SLOs, and **"Out of Scope"** items (always review — deferred decisions
+  hide the costliest risks).
 
-Extract: system name, components, data flows, consistency model, tech choices,
-SLAs/SLOs, "out of scope" items (review those anyway).
+## Step 2: Context & Primary-Source Rule
 
-## Step 2: Gather Context
+- Extract from doc first; ask once only for absent material: scale (RPS, data
+  volume, regions), top-3 quality attributes, deployment env, hard constraints
+  (regulatory, budget, team), timeline. Record as **Context Block**; evaluate
+  every finding against it.
+- **HARD RULE — Summaries and meeting notes are leads, never sources.** Open
+  the primary source (code, vendor docs, specs, tickets) behind every claim a
+  recommendation or security/compliance conclusion rests on before finalizing.
+  - Tool/subagent summaries drop qualifiers; security nuance lives in sources.
+  - Contradicts or overstates source → correct it. Unread → mark **Unverified**.
+    A linked citation proves existence, not accuracy.
+  - WRITE mode: re-anchor meeting claims to primary sources or open questions;
+    never name speakers, quote attendees, or link private notes in shared docs.
 
-Extract from doc first; ask only for genuinely absent material:
-scale (RPS, data volume, regions), top-3 quality attributes, deployment env,
-hard constraints (regulatory, budget, team), timeline.
+## Step 3: Critical Analysis — Eight Lenses
 
-Record as **Context Block** — every finding evaluated relative to this.
+Address every lens; if clean, state `"none observed — <reason>"`.
 
-**HARD RULE: a research summary is a lead, not a source.** Before the draft or
-findings are complete, open the primary source behind every claim the
-recommendation or a security/compliance conclusion depends on — never at the merge
-gate.
+- **A · SPOFs** — primary-only DBs, single queues/brokers, shared caches,
+  DNS/TLS, schedulers, single-region control planes, auth providers. Ask: "Down
+  5 min? 30 min? Permanently?"
+- **B · Unhappy Paths** — timeouts, partial failures, queue overflow,
+  split-brain, split deploys, failed rollbacks, duplicate/out-of-order delivery,
+  clock skew. Demand retry budgets, backoff + jitter, circuit breakers,
+  idempotency keys, dead-letter queues.
+- **C · Assumptions** — list explicit and unstated assumptions; tag `Verified`
+  / `Unverified` / `Risky`. Cross-check settled vs. pending values;
+  self-referential assertions prove nothing.
+- **D · Scalability** — 10×/100× bottlenecks, hot partitions, O(n²) loops,
+  pool exhaustion, thundering herds, fan-out amplification, unbounded queues.
+- **E · Security** — trust boundaries, authn/authz enforcement, secrets/PII in
+  logs/caches/URLs/metrics, SSRF/injection/IDOR, least privilege, compromised-
+  service blast radius.
+- **F · Operability** — metrics/traces/logs per failure mode, actionable alerts,
+  graceful degradation, zero-downtime deploy/rollback, schema compatibility,
+  kill switches, runbooks.
+- **G · Cost** — always-on compute for bursty load, cross-AZ/region egress,
+  unbounded retention, per-request cost at scale, missing cost ceilings/alerts.
+- **H · Delivery Risk** — critical-path external deps, unproven tech, missing
+  milestones, unvalidated riskiest assumption (require minimum viable slice
+  first), single-expert bottlenecks.
 
-- Subagent or tool summaries drop qualifiers; the security nuance lives in the source.
-- Claim contradicts or overstates its source → correct it. Source unread → mark **Unverified**.
-- A linked citation proves only that a source exists, not that it says what the summary says.
+### Empirical Pass on Executable Logic
 
-## Step 3: Critical Analysis — the Eight Lenses
+- **HARD RULE:** Lens findings on executable logic (parsers, matchers, graders,
+  rule engines, state machines) are hypotheses, not conclusions.
+- Drive the real implementation with adversarial inputs (boundaries, malformed
+  syntax, empty/oversized payloads, concurrency) and record `PASS`/`FAIL`. Mark
+  untested logic findings **Unverified**.
 
-Apply every lens; record findings or "none observed — reason." Full probe list:
-`references/review-lenses.md`.
+## Step 4: Output & Document-Quality Gate
 
-- **A · SPOFs** — hidden: primary-only datastores, single queues, shared caches, DNS, schedulers, one-region control plane. "Down 5/30 min? Permanently?"
-- **B · Unhappy Paths** — timeouts, queue retention, split-brain, migration failure, duplicate delivery. Demand: retry budgets, circuit breakers, idempotency, dead-letter.
-- **C · Assumptions** — enumerate unstated ones; tag Verified/Unverified/Risky. Cross-check settled vs. pending values. Self-referential assertions prove nothing.
-- **D · Scalability** — bottleneck at 10×/100×; hot partitions; O(n²) in loops; connection pools; thundering herd; write amplification.
-- **E · Security** — trust boundary crossings; secrets/PII in logs/caches/URLs; SSRF/injection/IDOR; blast radius per compromised service.
-- **F · Operability** — metrics/traces/logs per failure mode; graceful degradation; zero-downtime deploy/rollback; kill switches.
-- **G · Cost** — always-on compute for bursty load; cross-AZ transfer; per-request cost at scale; cost ceiling + alerting.
-- **H · Delivery Risk** — critical-path external deps; unproven tech; phased milestones; minimum viable slice for riskiest assumption.
+- **Quality gate** (format per `wk-docs`): YAML frontmatter (`title`, `type`,
+  `status`, `author`, `created`, `last_updated`, `reviewers`, `related`),
+  Diátaxis separation, multi-level Mermaid diagrams, resolvable links (`TBD` for
+  unwritten artifacts), no fabricated sizing, fold accepted findings directly.
+- **REVIEW** (`arch-review-<slug>.md`): Header & Context Block → Executive
+  Summary (3–5 sentences, biggest risk) → Critical Findings (severity-ordered:
+  Lens, quoted location, Problem, Failure mode + trigger + impact, Fix, Effort)
+  → Assumptions Table → SPOF Map → Prioritised Actions (risk-reduction × effort)
+  → What the Design Gets Right.
+- **WRITE:** Overview, Non-Goals, Constraints, Proposed Architecture (Mermaid),
+  Decisions + Alternatives, Failure Modes, Scalability, Security, Observability,
+  Rollout/Rollback, Open Questions, Delivery Phases. Self-review through all
+  Eight Lenses before presenting.
 
-### Empirical pass
+## Step 5: Optional HTML Failure-Injection Playground
 
-**HARD RULE:** Lens findings on executable logic are hypotheses, not conclusions.
-When the doc describes executable logic (matcher, grader, parser, state machine), drive the real implementation with adversarial inputs and record
-PASS/FAIL before returning. Mark untested findings **Unverified**.
+Offer when ≥4 components or non-obvious failure cascades:
 
-## Step 4: Produce the Output
-
-### Document-quality gate
-
-Enforce before writing. See `references/2026-06-02_rfc-doc-quality-checklist.md`:
-YAML frontmatter, Diataxis structure, multi-level diagrams, resolvable links,
-no fabricated sizing, incorporate findings without asking.
-
-### REVIEW mode — findings report
-
-Write to `arch-review-<system-slug>.md`. Template:
-`references/findings-report-template.md`. Sections: Header → Context Block →
-Executive Summary (3–5 sentences, biggest risk) → Critical Findings
-(severity-ordered, per-finding: Lens, Where, Problem, Failure mode,
-Recommendation, Effort) → Assumptions table → SPOF Map → Prioritised Actions →
-What the Design Gets Right.
-
-No padding, no hedging. Quote document location for every finding.
-
-### WRITE mode
-
-Author: overview, non-goals, constraints, proposed architecture (mermaid),
-design decisions + alternatives, failure modes, scalability, security,
-observability, rollout, open questions, delivery phases. Self-review through
-Step 3 lenses before presenting. Format via `wk-markdown`.
-
-- Meeting notes are leads, never citations: re-anchor every meeting-sourced claim
-  to a primary source (code, vendor docs, tickets) or mark it an open question.
-  Never name speakers, quote attendees, or link private notes in a shared doc.
-
-## Step 5: Interactive HTML Playground
-
-Offer when ≥4 components or non-obvious failure cascades.
-
-- Self-contained `arch-review-<slug>-playground.html`; inline CSS/JS.
-- Required: architecture diagram, failure injection (click node → downstream red),
-  blast-radius sidebar, gotchas panel (cycles findings).
-- Graph as `const NODES/EDGES/FINDINGS` data block.
-- Verify renders: `open` (macOS); Playwright snapshot when available.
-
----
-
-## Post-Completion
-
-Invoke `wk-learn arch-review`.
+- Self-contained HTML (`arch-review-<slug>-playground.html`, inline CSS/JS, zero
+  external deps) via Antigravity `generative_ui` or standalone artifact.
+- Store graph in `const NODES / EDGES / FINDINGS`. Required UI: architecture
+  diagram, click-to-fail injection (downstream cascade in red), blast-radius
+  sidebar, gotchas panel cycling findings by severity.
+- Visually verify render (browser subagent or Chrome DevTools MCP).

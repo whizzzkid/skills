@@ -1,35 +1,10 @@
 ---
 name: wk-adversarial-review
 description: >-
-  Adversarial review of the current branch before it merges; blocks until
-  every finding clears. Runs exactly once per change, at the completion
-  gate — plan fully executed, PR published and marked ready — so CI runs
-  alongside it. Never per push, per commit, or per resolve cycle: every
-  other caller reads the recorded verdict instead of dispatching.
+  Single pre-merge adversarial review gate: mechanical sweeps, fresh
+  zero-context adversarial subagent, per-blocker skeptic refutation,
+  playground reproduction, mutation testing, and SHA-cached clearance records.
 argument-hint: '[optional: explicit base branch]'
-allowed-tools:
-  - "Bash(gh pr view:*)"
-  - "Bash(gh pr diff:*)"
-  - "Bash(gh pr list:*)"
-  - "Bash(gh api repos:*)"
-  - "Bash(gh api graphql:*)"
-  - "Bash(git diff:*)"
-  - "Bash(git log:*)"
-  - "Bash(git status:*)"
-  - "Bash(git merge-base:*)"
-  - "Bash(git rev-parse:*)"
-  - "Bash(git symbolic-ref:*)"
-  - "Bash(git fetch:*)"
-  - "Bash(grep:*)"
-  - "Bash(rg:*)"
-  - "Bash(awk:*)"
-  - "Bash(sed:*)"
-  - "Bash(find:*)"
-  - Read
-  - Grep
-  - Glob
-  - AskUserQuestion
-  - Agent
 model: opus
 effort: high
 model-invocable: true
@@ -38,220 +13,119 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-224330"
+  version: '2026.12.19-064804'
   model:
     openai: gpt-5.6-sol
-    google: gemini-2.5-flash
-    meta: llama-4-scout
-    kimi: k2
-    qwen: qwen3-30b
-    cursor: composer-2
 ---
 
 # Adversarial Review
 
+Single pre-merge adversarial gate: deterministic sweeps, fresh zero-context adversarial subagent, per-blocker skeptic
+refutation, playground reproduction, and mutation testing.
+
 ## Non-Negotiable Contract
 
-1. **Clear lineage.** Publishing is ungated; merging requires clear review lineage. Apply
-   [`references/clearance-lineage.md`](references/clearance-lineage.md).
-2. **No docs-only exemption.** Docs, specs, skills, executable instructions can carry logic errors, stale counts, or bad
-   commands.
-3. **One dispatch per change — completion gate owns it.** Every other caller reads
-   `.review-playground/.{cleared,blocked}-{HEAD_SHA}.json`; missing means "not yet at the gate", never permission to
-   run.
-4. **One re-review only when lineage breaks; waiver is final.** Apply the clearance-lineage rules above. A waiver or
-   fatigue signal stops dispatch for this session in every later step; never re-litigate it.
-5. **Mechanical first.** Run all sweeps before LLM reasoning.
-6. **Block before negotiate.** Blockers stop the caller. Downgrade severity only with explicit user confirmation.
-7. **Reproduce before claim.** Runtime-behavior findings reproduced in `.review-playground/` or downgraded to
-   `question`.
-8. **Diff-anchored findings.** Commentable findings map to diff lines; outside-diff issues → file-level or verdict-body
-   notes.
-9. **Gate, not actor.** Do not push, edit the PR, or post review comments from this skill.
-10. **Arch layer hands over, once.** Arch-bearing artifact or topology change in the diff (`wk-arch-review`'s trigger) →
-    read its record, else dispatch it once and fold the findings; never re-derive topology critique here.
-11. **Artifact over authority.** A container executing branch-controlled code receives a host-fetched least-privilege
-    artifact, never an agent or credential used only to fetch it.
+1. **Clear lineage.** Publishing (`gh pr create`, push, `gh pr ready`) is ungated; merging requires clear review
+   lineage. Tree-identical rewrites and finding-response commits carry clearance forward; unmatched new work gets one
+   delta review.
+2. **Once per change — completion gate owns dispatch.** Cache verdicts in
+   `.review-playground/.{cleared,blocked}-{HEAD_SHA}.json`; other skills read the cache rather than dispatching.
+3. **Waiver is final.** A user waiver or fatigue signal halts dispatch for the session; never re-litigate.
+4. **No docs-only exemption.** Docs, specs, skills, and scripts can carry broken commands, stale counts, or logic bugs.
+5. **Mechanical first.** Run deterministic sweeps before LLM reasoning.
+6. **Reproduce before claim.** Reproduce runtime findings in `.review-playground/` or downgrade to `question`.
+7. **Gate, not actor.** Never push, edit PRs, or post GitHub comments from this skill.
+8. **Diff-anchored findings.** Map inline findings to diff lines; place outside-diff concerns in the verdict body.
+9. **Arch layer hands over once.** On `wk-arch-review` triggers, consume `.arch-cleared-{SHA}.json` or dispatch once.
 
-## Step 1: Resolve Context and Build Surface Map
+## Step 1: Resolve Context & Surface Map
 
-Resolve the authoritative base dynamically; hardcoding `main` is forbidden. Requires: `gh` authenticated; base
-resolvable via `gh pr view` or `git symbolic-ref refs/remotes/origin/HEAD`; write access to `.review-playground/`
-(gitignored); runtime matrix installed via `mise` or equivalent when matrix checks run.
+Refuse to run on uncommitted changes. Resolve base dynamically (never hardcode `main`):
 
 ```bash
 DEFAULT=$(git symbolic-ref refs/remotes/origin/HEAD --short 2>/dev/null | sed 's@^origin/@@')
 DEFAULT=${DEFAULT:-main}
 PR_NUM=$(gh pr view --json number --jq .number 2>/dev/null || echo "")
-if [ -n "$PR_NUM" ]; then
-  BASE=$(gh pr view "$PR_NUM" --json baseRefName --jq .baseRefName)
-else
-  BASE="$DEFAULT"
-fi
+BASE=$([ -n "$PR_NUM" ] && gh pr view "$PR_NUM" --json baseRefName --jq .baseRefName || echo "$DEFAULT")
 git fetch origin "$BASE" --quiet
 MERGE_BASE=$(git merge-base HEAD "origin/$BASE")
 ```
 
-- **Stacked PR → review the whole stack once.** `BASE` is a parent layer and a lower layer's head has no clear record →
-  run from the top layer with `BASE="$DEFAULT"`: one dispatch over the cumulative diff, never one per layer. Attribute
-  each finding to the lowest layer whose own diff adds the line; Step 6 writes the verdict record for every layer head
-  the diff covers. (Per-layer diffs miss cross-layer interactions and multiply dispatches; a top-only record leaves
-  every lower layer's merge gate without one.)
+- **Stacked PR cumulative review:** if `$BASE` is a parent PR and any lower layer lacks clearance, run once from the
+  top layer with `BASE="$DEFAULT"`. Attribute each finding to the lowest layer adding that line; Step 6 writes the
+  verdict record for every covered layer head.
+- Map `git diff "$BASE...HEAD" --stat`, `--name-status`, and `git log "$BASE..HEAD" --oneline`: changed public APIs,
+  flags, env vars, tests, removed lines (net-new vs relocated), and diff kind.
 
-Refuse to proceed on uncommitted changes. Build the surface map:
+## Step 2: Mechanical Sweeps
 
-```bash
-git diff "$BASE...HEAD" --stat
-git diff "$BASE...HEAD" --name-status
-git log "$BASE..HEAD" --oneline
-```
+Run across `$BASE...HEAD` before launching any subagent:
 
-Per changed file capture: new/modified functions, methods, classes, signatures, CLI flags, env vars, public API entries;
-new/modified tests and fixtures; removed lines, with refactors marked **net-new** vs **relocated**; touched docs, specs,
-READMEs, in-code help strings, plugin manifests; diff kind (`feature`, `bugfix`, `refactor`, `docs`, `infra`).
+- Secrets, tokens, hardcoded user-land paths, debug/TODO leftovers.
+- Silent error swallowing, missing sad-path tests, broken doc/script commands or links.
+- PR-body drift against actual diff; stale counts, versions, or cross-references.
 
-## Step 2: Mechanical Sweep Catalog
+## Step 3: Fresh Adversarial Subagent & Skeptics
 
-Run every sweep unconditionally. Use first matching severity; escalate when a suggestion proves a HARD RULE violation.
-Core sweeps (IDs 2.0–2.91): [`references/sweep-catalog.md`](references/sweep-catalog.md). Lower-frequency sweeps:
-[`references/sweep-catalog-extended.md`](references/sweep-catalog-extended.md), applied under the same unconditional
-rule when the trigger matches.
+1. **Dispatch a fresh zero-context subagent** with raw `git diff "$BASE...HEAD"` (never hand-transcribed) + PR purpose.
+   Brief only command-verified env facts; forbid destructive commands on shared stateful resources.
+2. **Required probes:** logic, boundary, security, auth-boundary, data-loss, concurrency, refactor regressions, plus:
+   - **Connection/session lifecycle:** trace open-transaction and savepoint state (and connection owner) whenever the
+     diff or a fix sketch disconnects, resets, reconnects, or swaps a connection/session.
+   - **Fail-safe / default-on-error policies — probe past the entry point:**
+     1. *Raise path:* dependency raising, not only returning error (`wk-workstyle` fail-open rescue).
+     2. *Repeated call:* memoization caches failure deliberately rather than re-running/re-reporting on every read.
+     3. *Later call sites:* downstream checks in the same request/job inherit the earlier decision.
+     4. *Noise filters:* trace/log/poll filters keep errored items visible.
+3. **Fresh skeptic per `blocker`:** dispatch an independent skeptic to try refuting each `blocker` with a reproduction;
+   refuted → `question`.
 
-## Step 3: Fresh Adversarial Subagent
+## Step 4: Findings Format
 
-After sweeps, dispatch a fresh subagent with no prior session context. Pipe `git diff "$BASE...HEAD"` directly plus the
-PR title/body purpose section; never hand-transcribe; verify hunk boundaries if excerpting. Make it adversarial,
-objective, naming-aware, and diff-sensitive, and brief it with every stance in
-[`references/subagent-stances.md`](references/subagent-stances.md) (coverage, narrate-why, refactor, relocation,
-introduction-claim, runtime-behavior, absence-claim, intent, design-invariant, artifact-provenance,
-auth-boundary, transaction-state, fail-safe-policy). `category:` values:
-[`references/hunt-categories.md`](references/hunt-categories.md).
-
-- **One skeptic per blocker.** After the subagent returns, dispatch a fresh skeptic per `blocker` that tries to refute
-  it with a reproduction (Contract 7); refuted → `question`. (Skeptics downgraded an over-severe blocker and surfaced
-  framework side effects and mutation survivors that request specs miss.)
-
-- **Brief only verified environment facts.** Prove every claim about the reviewer's environment (installed versions,
-  present sources, fixtures, services) with a command before dispatch (`ls <dir> | command grep <names>`); state the
-  fetch command for anything missing. (A false "already installed" sends reviewers hunting for sources and burns time.)
-
-- **Brief shared stateful resources as off-limits.** Name every resource the checkout shares with other checkouts or
-  sessions (DB server, containers, caches, queues) and forbid destructive commands on it (drop, reset, purge, truncate,
-  prune). A schema/data command needs a per-review database whose name is first proven from the env's resolved config;
-  an override the env ignores (hardcoded name) hits the shared one. ("Read-only on the checkout" never covers a shared
-  server: a reviewer's drop wiped another worktree's test database.)
-
-- **Connection/session lifecycle → trace transaction state, fix sketches included.** A diff that disconnects, resets,
-  reconnects, or swaps a connection or session — or a fix sketch this review proposes that does — must have the
-  subagent trace every open-transaction and savepoint state on it, and which caller owns the connection at that moment.
-  (A framework disconnect resets transaction state, silently discarding work a rescuing savepoint still believes
-  pending; happy-path recovery proves nothing about it.)
-
-- **Fail-safe / default-on-error policy → probe it past its entry point.** A diff promising a safe outcome when a
-  dependency fails (fail-open, fail-closed, "unreadable reads as off") must have the subagent check each policy on:
-  1. **Raise path:** the dependency raising, not only returning failure — hold the call site to
-     `wk-workstyle-error-handling`'s fail-open call-site rescue rule; do not restate it here.
-  2. **Repeated call:** a memoized/cached result caches failure as deliberately as success; success-only memoization
-     re-runs the failure and re-reports it on every read.
-  3. **Later call site:** every later check in the same unit of work (job, request) inherits the earlier decision, not
-     a fresh default; a mid-job "unreadable → off" drops work the start check admitted.
-  4. **Noise filter:** a trace/log/poll filter keeps errored items; dropping them hides a failing dependency's only
-     signal.
-
-  (A review that checked each policy only at its entry point cleared a design a bot then broke on three of these.)
-
-## Step 4: Findings Format and Severity
-```
+```text
 severity:   blocker | suggestion | question
-file:       path
-line:       N (must exist in the diff's commentable set)
-category:   one of the hunt categories
+file:       path | line: N (commentable diff line)
+category:   correctness | security | data-loss | concurrency | error-handling | tests | docs | drift
 finding:    one sentence
-rationale:  1-3 sentences, citing exact diff lines
-fix-sketch: concrete code or command, not narrative
+rationale:  1-3 sentences citing exact diff lines
+fix-sketch: concrete code or command
 ```
 
-`blocker`: correctness, security, data loss, HARD RULE violations. `suggestion`: naming/style/readability unless tied to
-a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff restatement.
+Perf/request-count findings require a sequenced request comparison + measurement; unmeasured claims stay `question`.
 
-- **Perf / request-count / latency finding → sequence it before raising or deferring it.** Write the request/render
-  sequence for current code and for the fix, mark each "wasted" request completed or aborted, and measure (network log)
-  — else label it `question`, never a follow-up ticket. Check each follow-up acceptance criterion is reachable. (An
-  early-aborted request is often already the cheapest path; the inferred fix doubled requests.)
+## Step 5: Playground Validation & Mutation Testing
 
-## Step 5: Playground Validation
+1. **Git-exclude `.review-playground/` locally** (never commit to `.gitignore`):
+   ```bash
+   git check-ignore -q .review-playground || echo '.review-playground/' >> "$(git rev-parse --git-path info/exclude)"
+   ```
+2. **Reproduce runtime findings** in `.review-playground/` with the real runtime (or pinned standalone script if the
+   app cannot boot); unreproducible → `question`.
+3. **Scope local runs to changed examples** (`<runner> <spec-file> -e '<changed method>'`), never a full suite or whole
+   spec directory; exercise failure paths (timeouts, retries, malformed inputs, non-zero exits).
+4. **Mutation-test every new test** (scoped to changed examples): flip conditional, hardcode return, swap args, drop
+   assertion, revert call site → green = fake test. Verify matcher/filter fixtures use non-zero values and guard tests
+   cannot pass without the guarded step.
+   - **HARD RULE — restore every mutant from a pre-mutation file copy, never through VCS.** Copy each file into
+     `.review-playground/` first; restore from that copy and verify with `cmp` before the next cycle.
 
-- Create `.review-playground/` only if needed (never commit a `.gitignore` entry for it); confine writes there; Step 3's
-  shared-resource ban binds your own runs too. One script per runtime-behavior finding; drive each with the production
-  runtime.
-  - `git check-ignore -q .review-playground` fails → append `.review-playground/` to
-    `$(git rev-parse --git-path info/exclude)` (local, uncommitted, shared by every worktree). (Unignored, it shows as
-    untracked and reads as uncommitted work on re-invoke.)
-- **Important — scope every local run to the changed examples; never a suite or a whole spec directory.** CI owns suite
-  pass/fail (a green local run adds nothing; a red one is usually environmental, not a PR defect). Name the changed
-  method's spec file and filter to it (`<runner> <spec-file> -e '<changed method>'`). Spend local effort driving the
-  change's failure paths (timeouts, exhausted retries, malformed/partial responses, degraded deps, non-zero exits).
-- Mutation-test each new test: flip a conditional, hardcode a return, swap args, remove an assertion, revert a new
-  call site to its old path → green = fake test (or untested wiring). **Each cycle inherits that scoping** — N
-  mutations × a full directory is the dominant cost, and a killing test is by construction among the changed examples.
-  - Matcher/filter comparing field X → confirm the test fixtures set X to a production-realistic non-zero value; a
-    helper's zero default lets a `spec.X == f.X` mutant survive (empty equals empty). Report the fixture gap.
-  - Guard test (golden, snapshot, drift/regen check) killing a mutant → obey its failure message literally (paste its
-    printed output, run its named regen, edit only the expected side), re-run; green without the guarded step (version
-    bump, migration) → bypass `blocker`. (A consistency check proves agreement, never that the transition happened.)
-- **HARD RULE — restore every mutant from a pre-mutation copy, never through VCS.** Copy the file into
-  `.review-playground/` before mutating; restore on the host from that copy and `cmp` it before the next cycle. (VCS
-  restore assumes a clean tree and a reachable git dir: on the host it discards uncommitted work; in a container a
-  worktree's `.git` file points at an unmounted host path, git exits 128, and the mutant stays in the file.)
-- App cannot boot → standalone playground: fetch pinned upstream source, replicate method signatures, cite SHA/tag:
+## Step 6: Verdict & SHA Cache Records
 
-  ```bash
-  gh api "repos/{owner}/{repo}/contents/{path}?ref={tag-or-sha}" --jq '.content' | base64 -d
-  ```
+Deduplicate by `(file, line, category)`:
 
-- Runtime matrix: run every interpreter the diff exercises, not whatever is first on `PATH`. Specialized shapes
-  (producer→consumer layout, cluster promotion/dedup, interface contract change, allowlist/privilege target contract,
-  cross-step file persistence) or an all-docs/prose/fixture diff: apply the matching block. Both (incl. per-language
-  version sources): [`references/playground-specialized-checks.md`](references/playground-specialized-checks.md).
+- **Clear:** zero blockers + zero unverified high-confidence runtime claims → write
+  `.review-playground/.cleared-{HEAD_SHA}.json` (SHA, base, timestamp, verdict, counts, fingerprints).
+- **Blocked:** print blockers + write `.review-playground/.blocked-{HEAD_SHA}.json` (with reproducers + fix sketches).
+- **Suggestions only:** offer `(A)` fix inline, `(B)` clear with TODO, or `(C)` defer.
+- **Stacked PRs:** write the verdict record for every covered layer head.
 
-## Step 6: Verdict and Records
+## Step 7: Fix Loop & Hand Back (Max 3 Cycles)
 
-Deduplicate by `(file, line, category)`, then return one verdict.
-- **Clear:** zero blockers and zero unverified high-confidence runtime claims. Print commit range, HEAD SHA, and counts.
-  Write `.review-playground/.cleared-{HEAD_SHA}.json` with SHA, base, timestamp, verdict, counts, and finding
-  fingerprints.
-- **Blocked:** print every blocker and write `.review-playground/.blocked-{HEAD_SHA}.json` with the same metadata plus
-  each finding's fingerprint, reproducer, and fix sketch. Caller fixes and re-invokes.
-- **Suggestions only:** print suggestions; offer A/B/C: fix all in-line, clear with TODO, or defer to tracked work. Auto
-  mode defaults to A when every fix-sketch is <10 lines, else B.
-- **Stack review (Step 1):** write each record once per covered layer head, not only for the top.
-
-Bot reviewers (`*[bot]`) present → also: bots retract and repost replacement threads post-push, so re-fetch after push
-and match by `(path, line, body_excerpt)`, not REST comment ID; emit `session_resolved_classes` keyed by
-`(path_prefix, concern_class)` so callers skip bot echoes; bot flip-flop (re-flagging a line it earlier made you change)
-= self-contradiction → dismiss citing the invariant, never oscillate.
-
-## Step 7: Fix Loop and Hand Back
-
-On blocked verdict, offer the scope off-ramp first: when a blocker's remedy is a nontrivial new mechanism/feature or
-design change (not a contained fix), offer *narrow/revert the triggering change + defer the deeper fix to a follow-up
-PR* alongside fix-inline — prefer it when the blocker sits in complexity this PR introduced (removing that code often
-beats adding more to make it correct). Then:
-
-1. Caller fixes each blocker via `wk-commit` (one atomic commit per fix). Stack → fix on the finding's attributed layer
-   (Step 1), bottom-up, then propagate upward per `wk-pr`'s stacking rules; never hand-rebase a pushed layer.
-2. Fix every structurally-parallel sibling in the same round. For a value/message/constant-reporting defect, grep the
-   entire changed file for every site of the same shape; fix each unless divergence is justified.
-3. Re-invoke: delta maps only to recorded findings → validate those findings, skip full sweeps and subagent; all fixed →
-   write current-HEAD clear record. Unmatched new work → run one delta-scoped review per Contract 4.
-4. Loop targeted validation until clear, max 3 cycles. After 3 cycles, stop; recurrence means diagnosis or design is
-   wrong.
-
-PR-body-only blocker (sweep 2.8/2.10 body drift, no code change) → fix via `gh pr edit`, no new commit; re-verify
-against the same HEAD SHA. The `.cleared-{HEAD_SHA}.json` stays valid (code unchanged); a no-op commit pollutes history.
-Do not autosquash post-rebase artifact fixes mid-chain — commit standalone, then apply the lineage rule. Print the
-verdict line to the caller (Contract 9: gate, not actor).
-
-## Post-Completion
-
-Invoke `wk-learn adversarial-review`.
+1. **Scope off-ramp first** on `blocked`: when a fix needs a nontrivial new mechanism/design change, offer
+   *narrow/revert triggering complexity + follow-up PR* alongside inline fix.
+2. Caller fixes blockers via atomic `wk-commit` commits (bottom-up on stacks via `wk-pr` stacking rules) and **fixes
+   every structurally-parallel sibling in the same round**.
+3. Delta re-invoke: changes mapped strictly to recorded findings → re-validate only those findings and write new
+   `.cleared-{HEAD_SHA}.json`; unmatched work → one delta review.
+4. PR-body-only blocker → `gh pr edit` (no commit; `.cleared-{HEAD_SHA}.json` stays valid).
+5. **Max 3 cycles** — stop on recurrence; diagnosis or design needs user input.

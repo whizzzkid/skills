@@ -1,25 +1,11 @@
 ---
 name: wk-pr-merge
 description: >-
-  Use when ready to merge a PR — verifies CI is green, all reviews approved,
-  all reviewer comments resolved, no open action items, and an
-  adversarial-review clearance covering the body of work,
-  then retargets any stacked child PRs onto its base, merges, transitions
-  the linked ticket to its terminal state, lists
-  any follow-ups or deferred action items, captures a session retro, and
-  cleans up the merged worktree.
+  Verify 5-point pre-merge readiness (live required CI, reviews, GraphQL
+  threads, test-plan boxes, adversarial-review clearance), safely retarget
+  stacked child PRs, select the ruleset-allowed merge method, and merge via
+  explicit --repo.
 argument-hint: '[<pr-number-or-url>] [--keep-branch]'
-allowed-tools:
-  - Bash
-  - Read
-  - Skill
-  - AskUserQuestion
-  - "mcp__claude_ai_Github-*__*"
-  - "mcp__claude_ai_Jira_*__getJiraIssue"
-  - "mcp__claude_ai_Jira_*__transitionJiraIssue"
-  - "mcp__claude_ai_Jira_*__addCommentToJiraIssue"
-  - "mcp__claude_ai_Jira_*__getTransitionsForJiraIssue"
-  - "mcp__claude_ai_Jira_*__searchJiraIssuesUsingJql"
 model: sonnet
 effort: medium
 model-invocable: false
@@ -28,170 +14,84 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.14-191646"
-  internal: false
+  version: '2026.12.19-064804'
   model:
-    claude: claude-sonnet-4-6
     openai: gpt-5.6-terra
 ---
 
 # PR Merge
 
-Pre-merge checklist → merge → transition ticket → follow-ups → retro → cleanup.
+Verify all five pre-merge gates, retarget stacked children, merge with the ruleset-allowed method, and surface deferred
+follow-ups.
 
-## When to Use
+## Hard Rules
 
-- "merge this" / "ship it" / "merge the PR" or similar; NOT someone else's PR unless the user explicitly
-  owns it.
-- **HARD RULE — a past-tense merge signal is just as binding as an imperative one.** "PR landed" / "it's
-  merged" → enter this skill before any other action, never an inline Jira MCP transition. Already-MERGED at
-  Step 1 → skip to Step 7.
-- **HARD RULE — enter the skill directly on a merge signal; never hand-do a cosmetic pre-step first** (no
-  ticking checkboxes or body edits — Step 5 decides).
-- **Merge request covering ≥2 PRs → state one merge policy before the first merge** — either the agent merges each in a
-  stated order, or the user merges them all — confirm it, then apply it the same way to every PR. A PR the user merges
-  mid-flow resumes at Step 7 under that policy. (Asking for one PR and acting alone on its sibling reads as
-  inconsistent authority.)
+1. **Route via `wk-gh` with explicit `--repo "{owner}/{repo}"`.** Derive `{owner}/{repo}` from the PR URL (never
+   `$GITHUB_ORG`) and pass `--repo` on every read, retarget, and merge call (forces API merge, avoids checkout errors).
+2. **Enter directly on any merge signal** ("merge this", "ship it", "PR landed", "it's merged") without cosmetic
+   pre-edits. Already `MERGED` → skip straight to Step 4.
+3. **Multi-PR merges (`>= 2` PRs):** confirm one merge policy and exact order before the first merge (agent merges all
+   in order, or user merges all) and apply it uniformly.
+4. **Re-resolve remote state at every mutation boundary** (`state`, `headRefOid`, `mergeCommit`). Already `MERGED` →
+   Step 4; after any interrupted call, re-query before retrying.
+5. **Retarget stacked child PRs BEFORE merging with `--delete-branch` — unconfirmed retarget = HARD STOP.**
 
-## Step 1: Resolve the PR
-
-```bash
-gh pr view --json number,title,baseRefName,headRefName,headRefOid,url,reviewDecision,body,state,mergeCommit
-```
-
-Extract `{number}`, `{title}`, `{base}`, `{head}`, `{head_sha}`, `{url}`, `{owner}/{repo}` (from URL, never
-`$GITHUB_ORG`), `{body}`, `{state}`, `{merge_sha}`, `{entered_merged}` (default false).
-
-- **HARD RULE — explicit PR identity owns every scoped command.** Use `{repo_with_owner}` (`{owner}/{repo}`)
-  for reads, retargets, merges, branch deletion, verification; `$GITHUB_ORG` only for discovery without an
-  explicit repo.
-- Non-zero exit → stop: "No PR found." `{state} == "MERGED"` → set `{entered_merged} = true`, skip Steps 2–6,
-  resume Step 7.
-- **Important — detect stack membership from GitHub, never from local stack state.** Before Step 2, run
-  `gh stack checkout {url}` (imports a remote-created stack), then `gh stack view --json`; stack member →
-  [`references/stack-merge.md`](references/stack-merge.md) (membership parity:
-  [`references/2026-07-30_remote-stack-membership-parity.md`](references/2026-07-30_remote-stack-membership-parity.md)).
-  (A stack created on GitHub is absent from local tracking, so a bare `gh stack view` reads "not in a stack".)
-
-## Steps 2–3: Verify CI is green and reviews are approved
+## Step 1: Resolve PR Identity
 
 ```bash
-gh pr checks {number} --repo "{repo_with_owner}" --json name,state,required \
-  | jq '.[] | select(.required == true) | {name, state}'
+gh pr view "${1:-}" \
+  --json number,title,baseRefName,headRefName,headRefOid,url,reviewDecision,body,state,mergeCommit
 ```
 
-Gate on required checks only, verified against `{head_sha}`: `--json required` error → fall back to the
-check-runs API; `BLOCKED` with green → `wk-gh` ruleset diagnostic.
+Extract `{number}`, `{title}`, `{base}`, `{head}`, `{head_sha}`, `{url}`, `{owner}/{repo}`, `{body}`, `{state}`,
+`{merge_sha}`. Non-zero exit → stop ("No PR found"). `{state} == "MERGED"` → Step 4. If `gh stack` is installed, check
+remote stack membership (`gh stack checkout "{url}"` + `gh stack view --json`).
 
-Step 3 reviews: `APPROVED` or `null` → proceed. `CHANGES_REQUESTED` → block. No reviews → block.
-`REVIEW_REQUIRED` + bot `COMMENTED` with resolved threads → push an empty commit to trigger re-evaluation.
-`APPROVED` → list approving reviewers; every approver a bot → tell the user before any merge call and offer: merge it
-themselves, get a human approval, or add a permission rule. (A bot-only approval satisfies the platform, but a
-permission layer can still refuse it as "merge without review".)
+## Step 2: 5-Point Pre-Merge Gate
 
-## Step 4: Verify all review threads are resolved
+All five gates must pass before Step 3:
 
-**HARD RULE — route unresolved comments to [`wk-pr-resolve`](../pr-resolve/README.md) first.** Fetch via the
-shared GraphQL query in
-[`../pr-review/references/graphql-unresolved-threads.md`](../pr-review/references/graphql-unresolved-threads.md).
+1. **Live required CI on current `headRefOid`:**
+   ```bash
+   gh pr checks "$PR_NUMBER" --repo "{owner}/{repo}" --json name,state,required \
+     | jq '.[] | select(.required == true) | {name, state}'
+   ```
+   Verify against `{head_sha}` (fallback to check-runs API if `--json required` is unsupported). Green + `BLOCKED` →
+   inspect rulesets via `wk-gh`.
+2. **Approved review (surface bot-only approvals):** `APPROVED` or `null` → proceed; `CHANGES_REQUESTED` or zero
+   reviews → block; `REVIEW_REQUIRED` + bot `COMMENTED` with resolved threads → push empty commit to re-evaluate. When
+   `APPROVED`, check approving reviewers: if every approver is a bot (`*[bot]`), surface to user before merging and
+   offer merging themselves or waiting for human approval.
+3. **Non-self-review blocker/major threads resolved (GraphQL):** query `pullRequest.reviewThreads`. Never preemptively
+   resolve or block on the author's own self-review threads. Unresolved **Blocker/Major** → route to `wk-pr-resolve`;
+   **Minor/Info** → collect for Step 4; bot-thrash after `>= 1` push round → offer merge-now with deferred follow-ups.
+4. **No unchecked non-deferred test-plan items:** sync verified boxes to `[x]`, then scan `{body}` with
+   `grep -nE '^\s*- \[ \]'`. Verifiable items → verify and tick (failures block); unverifiable non-deferred items →
+   block. Items under "Deferred"/"Follow-up"/"Future work" → collect for Step 4.
+5. **Adversarial-review clearance or explicit waiver:** consume only (never dispatch here). Clear at HEAD
+   (`.review-playground/.cleared-{HEAD_SHA}.json`), tree-identical rewrite, or finding-response commits → proceed.
+   Missing, `blocked`, or unmatched work → stop and return to `wk-workflow` / `wk-adversarial-review`. Explicit waiver
+   this session → note and proceed.
 
-- **HARD RULE — never preemptively resolve OR block on the author's own self-review threads** — Step 6 merge
-  attempt is the platform probe.
-- Triage by severity: **Blocker/Major** → `Skill(wk-pr-resolve, args="{number}")`; **Minor/Info** → never gate
-  merge, offer follow-up tickets in Step 8; **bot-thrash** (new Minor/Info after ≥1 push round) → offer
-  merge-now with deferred follow-ups.
+## Step 3: Retarget Children & Merge
 
-## Step 5: Verify no open action items
+1. **Re-resolve remote state** (`state`, `headRefOid`, `mergeCommit`). Already `MERGED` → Step 4.
+2. **Retarget open stacked children** before `--delete-branch`:
+   ```bash
+   gh pr list --repo "{owner}/{repo}" --base "{head}" --state open --json number,headRefName
+   ```
+   - For each child: `gh pr edit "{child}" --base "{base}" --repo "{owner}/{repo}"`.
+   - **Re-query to confirm zero children remain on `{head}`.** Transient 500s → retry 2x then REST PATCH. Any child
+     still targeting `{head}` → **HARD STOP**. Refused with `part of a stack` → merge via `gh stack` tooling instead.
+3. **Select merge method from active repo ruleset:** read `allowed_merge_methods` via `wk-gh`; pick first allowed of
+   **`squash` > `rebase` > `merge`**. Policy error → re-read rulesets.
+4. **Merge** (omit `--delete-branch` only if `--keep-branch` was passed):
+   ```bash
+   gh pr merge "$PR_NUMBER" "$METHOD_FLAG" --delete-branch --repo "{owner}/{repo}"
+   ```
+   Verify `state == MERGED` and capture `mergeCommit`.
 
-Sync verified test-plan items to `[x]` before scanning. Then:
+## Step 4: Post-Merge Follow-Ups
 
-```bash
-echo "{body}" | grep -nE '^\s*- \[ \]'
-```
-
-Non-deferred item: verifiable → attempt, check off passes, report failures as blockers; unverifiable → block
-and stop. "Deferred"/"Follow-up"/"Future work" items → not blockers; collect for Step 8.
-
-**Step 5.5 — adversarial-review clearance.** Consume clearance, never dispatch review. `clear` at HEAD →
-proceed. Tree-identical rewrite or finding-response commits → carry-forward. Unmatched work → stop, return to
-`wk-workflow` Phase 5.5. No record or `blocked` → stop. Explicit session waiver → note and proceed.
-
-## Step 6: Merge
-
-- **HARD RULE — re-resolve remote state at every mutation boundary** — `state`, `headRefOid`, `mergeCommit`
-  before each push/merge. Already MERGED → skip to Step 7. After an interrupted push/merge, query state + remote
-  head before retrying. See [concurrent merge reconciliation](references/concurrent-merge-reconciliation.md).
-- **HARD RULE — retarget stacked children BEFORE merging with `--delete-branch`:**
-  ```bash
-  gh pr list --repo "{repo_with_owner}" --base {head} --state open --json number,headRefName
-  ```
-  Children found → `gh pr edit {child} --base {base} --repo "{repo_with_owner}"`.
-  - **HARD RULE — unconfirmed retarget = HARD STOP.** Re-query; any child still on `{head}` → stop, do NOT
-    merge. Transient 500s → retry 2x, then REST.
-  - Retarget refused with `part of a stack` → never retry or fall back to REST (native stacks lock member bases);
-    return to Step 1's stack import and merge via [`references/stack-merge.md`](references/stack-merge.md).
-- **HARD RULE — select from the active ruleset before merging.** Read `allowed_merge_methods` via `wk-gh`
-  Step 3; first allowed of squash > rebase > merge. Policy error → re-read rulesets.
-- **Permission preflight (auto mode).** `command grep -rE 'gh pr merge' $HOME/.claude/settings.json
-  .claude/settings*.json`; no allow rule → before the merge call, tell the user the permission layer may refuse it
-  even with a human approval and green CI, and offer `{url}` (merge it themselves) or a `Bash(gh pr merge:*)` rule
-  they add at the scope they pick — this repo's `.claude/settings.local.json` or user-wide (never self-edit
-  settings). Then attempt; a denial follows the edge-case path below. (Warning up front turns a denial into a click,
-  not a round trip.)
-  - State that this skill's `allowed-tools` grants nothing here — it only skips prompts; the classifier is a separate
-    layer — and that no skill-scoped grant is verified. Never imply one, and never offer the user-wide rule as the
-    only fix. (A user who wants merge permission tied to the skill otherwise assumes it exists, or rejects the one
-    option offered.)
-
-```bash
-gh pr merge {number} {selected-method-flag} --delete-branch --repo "{repo_with_owner}"
-```
-
-Always pass `--repo` (forces API merge; avoids worktree checkout failures). Edge cases:
-[`references/merge-edge-cases.md`](references/merge-edge-cases.md).
-
-## Steps 7–8: Transition the linked ticket, then output follow-ups
-
-Step 7: follow [`references/ticket-transition.md`](references/ticket-transition.md). Release requested
-(Step 7.5) → ask draft vs. publish, then `gh release create`.
-
-- **Important — detect keys only with that reference's footer strip + boundary scan, never a bare key-pattern grep.**
-  The canonical footer's encoded `%7B<UTC>` reads as a `<letter><year>-<month>` key, sending the transition after a
-  nonexistent issue.
-
-Step 8: collect from the PR body deferred section, review threads resolved as deferrals, and Step 7 tasks requiring
-manual transition. Route each via `AskUserQuestion` BEFORE cleanup: **Start now** | **Handoff prompt** |
-**File ticket**.
-
-## Steps 9–10: Capture session learnings, then clean up worktree
-
-**HARD RULE — Steps 7-10 are one atomic unit.** A user question mid-flow is not a stop signal — answer and
-resume. Compaction does not reset the unit. **Important:** invoke `Skill(wk-retro)` after the merge, every run — a
-retro file written before the merge never satisfies Step 9 (it misses every later correction). Before calling any step
-done, name the artifact and the events it covers; an artifact that merely exists proves nothing.
-
-Step 10 — **HARD RULE — run dead last, after every Step 8 follow-up is resolved.** `{entered_merged}` → audit
-for open children before branch deletion. Removal: [`references/worktree-cleanup.md`](references/worktree-cleanup.md).
-
-- **HARD RULE — the precondition check is the authorization; never ask before removing the merged worktree.** All
-  hold → remove, then report: `git status --short` empty after throwaway-artifact cleanup; local `HEAD` is the merged
-  PR's `headRefOid` or its ancestor (`git fetch origin "pull/{number}/head"`, then `git merge-base --is-ancestor HEAD
-  {headRefOid}` exits 0; test against `headRefOid`, never the base: a squash commit never has `HEAD` as an ancestor);
-  no open PR targets `{head}`. The worktree being the session's CWD is not a failed precondition. Any fails → name it
-  and ask. (Asking for a step the skill already authorizes costs a round trip and reads as indecision.)
-- **Worktree is the session CWD → run removal and branch delete as one sequenced call, never in parallel.** Use the
-  reference's single `cd "$main" && git worktree remove … && git branch -D …` chain; every later call starts with
-  `cd "$main"`. (Every Bash call starts in the session CWD; once removal deletes it, concurrent and later calls fail
-  to start whatever `-C` path they pass.)
-- **Clean up every PR the merge closed, not only `{head}`.** For each closing keyword in `{body}` that names a PR,
-  confirm its `ClosedEvent.closer` is `{number}`. Then check the same three preconditions against that PR's head, and
-  remove its worktree and local branch in the same sequenced call. Delete its remote branch only when the acting user
-  authored it; otherwise name the branch and ask. Probe and chain:
-  [`references/worktree-cleanup.md`](references/worktree-cleanup.md). (Without this, a PR the merge superseded keeps
-  its worktree, often the session CWD, and both of its branches.)
-
-Requires `gh` CLI + Jira MCP authenticated, `$GITHUB_ORG` for discovery.
-
-## Post-Completion
-
-Invoke `wk-learn pr-merge`.
+Collect deferred items from PR body and deferred review threads; present merge summary (PR URL, merge SHA, retargeted
+children) and ask how to handle each follow-up: **Start now**, **Handoff prompt**, or **Track later**.
