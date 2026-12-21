@@ -3,7 +3,7 @@
 > Adversarial PR code review with `light`/`medium`/`heavy` modes, empirical claim verification, GraphQL thread
 > deduplication, bot-finding validation, strict fail-closed approval gating, and pending GitHub review posting.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

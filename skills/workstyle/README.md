@@ -3,7 +3,7 @@
 > Unified universal code-quality, formatting, error-handling, and behavioral-first testing skill. Project config always
 > wins; pairs with [`wk-workstyle-langs`](../workstyle-langs/README.md) for language idioms and shell/HTTP safety.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

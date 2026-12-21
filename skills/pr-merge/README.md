@@ -3,7 +3,7 @@
 > Verify 5-point pre-merge readiness, safely retarget stacked child PRs, select the ruleset-allowed merge method, and
 > merge cleanly via explicit `--repo`.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

@@ -3,7 +3,7 @@
 > Use for all git commit and push operations. Enforces conventional commits with a single emoji, `Assisted-by:`
 > trailers, strict hook and staging safety, safe push handling, and post-push PR sync.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

@@ -6,7 +6,7 @@ paths, hidden assumptions, and scaling/security risks across eight lenses,
 verifies executable logic empirically, and builds an optional self-contained
 HTML failure-injection playground.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Trigger
 

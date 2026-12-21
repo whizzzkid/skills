@@ -5,7 +5,7 @@ accessibility review. Evaluates UI diffs, design systems, CSS/tokens, and
 design docs against eight design principles — judging by principle, never
 taste — and returns severity-ranked findings with concrete fixes.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Trigger
 

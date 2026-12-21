@@ -2,7 +2,7 @@
 
 > **16 core skills** organized into three groups — distilled from the 65-skill `main` branch for **Antigravity Web**.
 > Zero `references/` subdirectories, zero Claude Code hooks, and every guiding principle/hard rule distilled inline into
-> compact `SKILL.md` files (~114 KiB total across all 16 skills; 33 files total under `skills/`).
+> compact `SKILL.md` files (~179 KiB total across all 16 skills; 33 files total under `skills/`).
 >
 > See [AGENTS.md](../AGENTS.md#readme-maintenance) for maintenance rules. The root [README.md](../README.md) carries a
 > mirror table kept in sync by `check-readme-index`.

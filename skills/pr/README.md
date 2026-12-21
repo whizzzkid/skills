@@ -3,7 +3,7 @@
 > Full GitHub pull request authoring lifecycle — dynamic base detection, draft creation, fork CI gating, submitted
 > self-review, CI polling, marking ready, stacking/splitting, and PR takeover.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

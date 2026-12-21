@@ -14,7 +14,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: '2026.12.19-064804'
+  version: '2026.12.21-082123'
   model:
     openai: gpt-5.6-sol
 ---
@@ -43,18 +43,19 @@ and anti-patterns. Judge by principle, never taste.
 - **PR diffs:** list design surfaces touched:
 
   ```bash
-  gh pr diff <n> --name-only | grep -iE '\.(css|scss|sass|less|styl)$|design|tokens?|theme|component|stories|\.stories\.|a11y'
+  gh pr diff <n> --name-only | grep -iE '\.(css|scss|sass|less|styl)$|design|tokens?|theme|component|stories|figma|\.stories\.|a11y'
   ```
 
 - **HARD RULE — Establish baseline design language first.** Read token files,
   theme definitions, existing components, and `design.md` before flagging
   inconsistencies. Matching an established-but-poor pattern is a separate,
   lower-severity finding than breaking a good one.
-- **Render live UI in BOTH light and dark themes** via Antigravity browser
-  subagent or Chrome DevTools MCP (`navigate_page`, `take_snapshot` /
-  `take_screenshot`, `emulate` color scheme). A token can pass contrast in one
-  theme and fail in the other — never sign off a theme-aware surface from one
-  theme or source alone.
+- **HARD RULE — Never review any live UI surface from source alone.** A
+  stylesheet reads fine in source and still ships a broken layout. Render
+  actual output via Antigravity browser subagent or Chrome DevTools MCP
+  (`navigate_page`, `take_snapshot` / `take_screenshot`, `emulate` color
+  scheme). For theme-aware surfaces, validate in **BOTH light and dark themes**
+  (a token can pass contrast in one theme and fail in the other).
 - **HARD RULE — Verify the render target before trusting it.** HTTP 200 proves
   only that *something* answered (a stale port-forward or leftover listener can
   render a plausible wrong app).
@@ -117,11 +118,13 @@ Order most-severe first; prevent polish from creeping into blockers:
 
 ## Step 5: Deliver & Consult Mode
 
-- **Direct invocation:** present ranked findings immediately.
+- **Direct invocation:** present ranked findings immediately. A direct
+  `/wk-design-review` (or auto mode) IS approval to report — **do not re-ask**.
 - **HARD RULE — Never auto-apply UI fixes.** Fixes are proposals; the human
   decides.
 - **Consult Mode** (`consult <pr|path>`, e.g. `wk-pr-review`): run Steps 1–4,
   return compact structured findings
   (`severity · location · principle · user harm · fix`) for changed surfaces
-  only — no comments, commits, or edits. Clean diff → explicitly return
-  `"no design concerns"` (silence reads as unreviewed).
+  only — no comments posted, no commits, no edits, and **no browser tab opened
+  for the user**. Clean diff → explicitly return `"no design concerns"`
+  (silence reads as unreviewed).

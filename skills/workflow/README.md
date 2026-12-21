@@ -3,7 +3,7 @@
 > End-to-end development workflow orchestrator — grill & plan, branch/OSS pre-flight, atomic commits, full-gate
 > testing, refactor & deletion-safety scan, PR, adversarial review, CI fix loop, review resolution, and docs audit.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

@@ -3,7 +3,7 @@
 > Single pre-merge adversarial review gate — deterministic sweeps, fresh zero-context adversarial subagent,
 > per-blocker skeptic refutation, `.review-playground/` reproduction, mutation testing, and SHA-cached clearance.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

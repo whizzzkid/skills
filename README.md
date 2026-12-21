@@ -1,6 +1,6 @@
 # whizzzkid/skills (Antigravity Web Lightweight Branch)
 
-> **Lightweight distribution branch (`antigravity`)** — **16 core skills** (33 files under `skills/`, ~114 KiB total
+> **Lightweight distribution branch (`antigravity`)** — **16 core skills** (33 files under `skills/`, ~179 KiB total
 > `SKILL.md`) distilled from the 65-skill `main` branch for **Antigravity Web**'s skill-count, file-count, and size
 > budgets. Zero `references/` subdirectories and zero Claude Code hook dependencies; all guiding principles and hard
 > rules are distilled inline.

@@ -4,7 +4,7 @@
 > verification, runtime env forwarding, `ENTRYPOINT`/`CMD` safety, secret-safe compose output, scoped bind-mount
 > permissions, safe disk cleanup, devcontainer debugging, and `mise exec --` execution.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

@@ -3,7 +3,7 @@
 > Apply the user's personal voice (encouraging, energetic, light humor, purposeful emoji) to human-facing messages,
 > format Slack `mrkdwn` drafts correctly, and enforce concise, decision-focused answer shape on agent replies.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

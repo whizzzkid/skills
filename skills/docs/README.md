@@ -5,7 +5,7 @@ project documentation accurate after code changes, enforces claim-grounding and
 Spec/RFC quality gates, applies 120-column Markdown hygiene and link
 validation, and ensures every Mermaid diagram renders cleanly on GitHub.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Trigger
 

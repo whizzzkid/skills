@@ -3,7 +3,7 @@
 > Sync an existing PR branch with its base and resolve review comments end to end — conflict resolution, 3-surface
 > comment triage, consult-first batching, atomic commits, thread resolution, and post-push CI/comment re-polling.
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 

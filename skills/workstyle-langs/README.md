@@ -3,7 +3,7 @@
 > Per-language code-quality idioms (TypeScript/JS, Python, Go, Rust, Ruby/Rails, Astro), portable Shell script and
 > compound-command rules, and transport-safe `curl` conventions. Pairs with [`wk-workstyle`](../workstyle/README.md).
 
-**Version:** `2026.12.19-064804`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 
