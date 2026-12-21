@@ -1,48 +1,11 @@
 ---
 name: wk-pr-resolve
 description: >-
-  Address PR review comments interactively — implement fixes, prepare
-  replies, drive the full resolution cycle. Use for "resolve PR comments",
-  "address the feedback", or indirect refs ("fix the comment", "fix this on
-  the PR") whenever an open PR exists on the branch. Prefer activating over
-  asking.
-argument-hint: '[PR number or URL]'
-allowed-tools:
-  - "Bash(gh pr view:*)"
-  - "Bash(gh pr diff:*)"
-  - "Bash(gh pr edit:*)"
-  - "Bash(gh api repos/*)"
-  - "Bash(gh api issues/*)"
-  - "Bash(gh api user:*)"
-  - "Bash(gh api graphql:*)"
-  - "Bash(git fetch:*)"
-  - "Bash(git merge:*)"
-  - "Bash(git rebase:*)"
-  - "Bash(git diff:*)"
-  - "Bash(git log:*)"
-  - "Bash(git status:*)"
-  - "Bash(git add:*)"
-  - "Bash(git commit:*)"
-  - "Bash(git push:*)"
-  - "Bash(git rev-parse:*)"
-  - "Bash(git symbolic-ref:*)"
-  - "Bash(git merge-base:*)"
-  - "Bash(git rev-list:*)"
-  - "Bash(git cherry-pick:*)"
-  - "Bash(git show:*)"
-  - "Bash(jq:*)"
-  - "Bash(npm:*)"
-  - "Bash(make:*)"
-  - "Bash(cargo:*)"
-  - "Bash(ruby:*)"
-  - "Bash(bundle:*)"
-  - Read
-  - Grep
-  - Glob
-  - Edit
-  - Write
-  - ToolSearch
-  - AskUserQuestion
+  Update a PR branch with its base and resolve review comments end to end:
+  unconditional branch sync, conflict resolution, 3-surface comment triage,
+  consult-first fix batching, atomic commits, thread replies/resolution, and
+  post-push CI/comment re-poll.
+argument-hint: '[pr-number-or-url | base-branch]'
 model: sonnet
 effort: medium
 model-invocable: true
@@ -53,140 +16,176 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.10-183618"
+  version: '2026.12.21-082123'
   model:
     openai: gpt-5.6-terra
 ---
 
 # PR Resolve
 
-Resolve PR review comments — implement fixes, draft responses, manage the full cycle. Verbatim commands:
-[`references/commands.md`](references/commands.md). After compaction: resume at next uncompleted step; re-run
-sync/fetch (Steps 2–3); never drop tail steps (9.4 learnings, 9.5 CI wait+loop, 11 retro).
+Sync an existing PR branch with its base, triage all review comments across every GitHub surface, apply fixes cleanly,
+reply with evidence, resolve worked threads, and re-poll CI and bot feedback.
+
+- **Compaction recovery:** resume at the next uncompleted step; re-run Steps 2–3 (sync/fetch); never drop tail steps
+  (test-merge check, CI wait+loop, final report).
 
 ## Hard Rules
 
-1. **GitHub routing through `wk-gh`.** `gh api` only; canonical footer on every outbound body (commit-message trailer
-   is different, never on bodies).
-2. **Push/reply safety.** Require user confirmation; "merge-ready"/"land this" authorizes full lifecycle, "resolve
-   comments" does not. Never force-push (exception: base-advance `--force-with-lease`). After push+reply → tail
-   steps run.
-3. **Reply substance.** Lead with what changed + commit SHA. Banned openers:
-   `^(good catch|great|thanks|nice|well spotted|good point)`. Route via `wk-tone`.
-4. **Resolve only worked threads.** Requires landed fix, explicit dismissal, or tracked deferral. Gates on fix
-   landing, never CI.
-5. **Commit discipline.** `wk-commit` conventions; one commit per triage unit; push once after all commits. Co-author
-   only for PR author's work.
-6. **Exclude self-review comments.** Do not triage/reply/resolve threads by PR author or current user. Surface
-   external replies inside self-review threads. **Exception — the current user's reviewer-era threads are reviewer
-   feedback:** keep them active when their review was submitted before the user joined the PR (takeover, co-author:
-   `submittedAt` precedes the user's first commit on the branch) or its state is `CHANGES_REQUESTED`; reply with the
-   fix SHA and resolve like any reviewer thread.
-7. **Base cleanliness.** **Important:** conflict markers, `$BEHIND > 0`, or a conflicting merge state → integrate
-   first, whatever the comment count. Bot reviews are first-class; adversarial-review gates merge, not push.
+1. **Route every GitHub read/write through `wk-gh`.** `gh api` only; use `wk-gh`'s canonical GraphQL `reviewThreads` /
+   `resolveReviewThread` queries and run its **canonical outbound footer + pre-emit gate** on every outbound body (never
+   commit trailers).
+2. **Unconditional branch sync first (Step 2).** Always fetch, check ahead/behind, and integrate before triaging
+   comments — "already up to date" is an outcome, not a skip. Zero comments still completes as "branch integrated and
+   mergeable".
+3. **Push/reply safety.** Confirm before pushing/replying unless the directive authorizes the full lifecycle
+   ("merge-ready", "land this"); **"resolve comments" does NOT authorize push or reply**. Never force-push except
+   `--force-with-lease` on rebase/patch-replay.
+4. **Reply substance.** Lead with what changed + commit SHA. Banned openers:
+   `^(good catch|great|thanks|nice|well spotted|good point)`. Route outbound text via `wk-tone`.
+5. **Resolve only worked threads.** Require landed fix, explicit dismissal, or tracked deferral (gate on fix landing,
+   never CI).
+6. **Commit discipline.** One atomic commit per triage unit via `wk-commit`; push once after all commits. Add
+   `Co-Authored-By` only for another author's PR.
+7. **Exclude self-review threads** (PR author or current user) **except:**
+   - External replies inside a self-review thread.
+   - Current user's **reviewer-era threads** (`submittedAt` precedes user's first commit on branch, or state is
+     `CHANGES_REQUESTED`); reply with fix SHA and resolve like any reviewer thread.
 
-## Step 1: Identify the PR
+## Step 1: Identify PR & Pre-Flight
 
-`gh pr view --json ...` (commands.md §1). Extract `{owner}`, `{repo}`, `{number}`, `{base_branch}`, `{head_sha}`,
-`{mergeable}`, `{merge_state}` (`mergeable`, `mergeStateStatus`).
-Co-author: `$PR_AUTHOR != $CURRENT_USER` → treat both as self for exclusion (minus Hard Rule 6's reviewer-era
-exception), add `Co-authored-by:` per commit.
+1. Reject a dirty tree (auto mode → abort; else offer stash, commit via `wk-commit`, or abort); capture
+   `START_SHA=$(git rev-parse HEAD)`.
+2. Fetch PR state:
+   ```bash
+   gh pr view "${1:-}" --json number,title,body,baseRefName,headRefName,headRefOid,author,state,isDraft,mergeable,mergeStateStatus,url
+   ```
+   Re-query if `mergeable == UNKNOWN`.
+3. **Closed stacked PR with deleted base:** rebase onto default branch and open a replacement PR before triaging.
 
-## Step 2: Sync Branch (commands.md §2)
+## Step 2: Sync Branch with Base (Unconditional)
 
-**HARD RULE — Step 2 is unconditional: fetch, ahead/behind, AND integration.** Run before triaging any comment,
-whatever the branch state or comment count; "already up to date" is an outcome, not a skip reason. Step 9's test-merge
-is not a sync substitute.
+1. Run `git diff --check`; resolve any conflict markers before fetching.
+2. Fetch `origin/{head}` (rebase if remote ahead) and `origin/{base}`. Compute `$AHEAD`/`$BEHIND` (recompute `$AHEAD`
+   against the most recent base merge if HEAD already has one).
+3. **Sequential ID collision pre-flight:** compare new sequential allocations (migrations, ADRs, schema IDs) on base vs
+   branch since merge-base.
+   - Collision → rename branch-owned artifact to next free ID across both histories, update filenames/headings/links/
+     indexes, and commit atomically via `wk-commit` before integrating.
+   - **Ambiguous ownership → STOP and ask** which artifact may move; never resolve by picking one side of a textual
+     conflict.
+4. **Stacked chains (bottom-up):** update parent first, verify, rediscover live stack, compare trees
+   (`git diff --quiet <verified-tip> <live-tip>`) before redoing work. If commit hooks are bound to one worktree, commit
+   every layer from that worktree.
+   - **Rebased lower layers + merge-based upper layers (non-`gh stack`):** repair with merges, never force-push. Prove
+     each rebased lower layer content-identical apart from base (`git diff <old-lower> <new-lower>` shows only base-side
+     changes), merge up, take `--ours` only on add/add conflicts over lower-layer files, and require
+     `diff <(git diff <old-upper> HEAD) <(git diff <old-lower> <new-lower>)` empty before fast-forward push (inspect
+     `HeadRefForcePushedEvent` for who rewrote). Either proof fails → stop and surface.
+5. **Select strategy** (when `$BEHIND > 0`, `CONFLICTING`, or `DIRTY`):
+   - **Merge (default):** `$AHEAD < 5` or ready PR → `git merge "origin/$BASE"`.
+   - **Patch-replay:** `$AHEAD >= 5` + draft → snapshot net diff against old merge-base, reset to `origin/$BASE`, apply
+     as one integration commit listing original SHAs. If base replaced most of the branch, rebuild from `origin/$BASE`
+     and re-apply only the missing slice, listing dropped superseded hunks before push.
+   - **Rebase `--onto`:** explicit opt-in or independently-merged stacked parent → `git rebase --onto "origin/$BASE"
+     <boundary>`. **Squash-merged parent** → cherry-pick instead; after `--update-refs`, verify `HEAD` before
+     committing. (`gh stack` members propagate via `wk-pr`'s `gh stack sync`.)
+6. **Conflicts:** never trust `git rerere` cached resolutions — recreate and resolve by hand; audit for dropped
+   base-side safety guards; regenerate lockfiles/generated output last; stage from repo root.
+7. **Re-validate:**
+   - Install deps if lockfile changed.
+   - **Pin-bump grep:** list pins base changed via
+     `git diff "$(git merge-base "$START_SHA" "$BASE_REF")" "$BASE_REF"`, then grep the whole integrated head with
+     `command grep -rnF -- '<old-value>' .` (rc 0 hit, 1 clean, ≥2 error) and update stale copies.
+   - **Read-only evidence rule:** "confirm nothing broke" → measure read-only without writing files; regenerate captures
+     only when a measured value changed, copying existing evidence aside first.
+   - **4-way outcome (first match wins):**
+     1. All green → proceed.
+     2. Fails in integration-touched code → diagnose, fix on integrated branch, re-validate (abort via
+        `git reset --hard "$START_SHA"`).
+     3. Fails in unrelated code → re-run on `$BASE_REF`; reproducible there → surface without blocking push.
+     4. No test command detected → note gap, surface to user, proceed.
+   - **Behavior-preservation check:** inspect `git diff "$START_SHA..HEAD"` for dropped env lookups, fallbacks, error
+     handling, guards, or specs — confirm with user before pushing any unreplaced removal.
 
-- `$BEHIND > 0`, `mergeable: CONFLICTING`, or `mergeStateStatus: DIRTY` → integrate (item 3) before any report; never
-  offer the sync as an optional follow-up. `UNKNOWN` → re-query until computed. (Integration read as subordinate to
-  the comment workload leaves a conflicting PR unmerged.)
-- Zero unresolved comments → terminal state is "branch integrated and mergeable", never "nothing to resolve".
+## Step 3: Fetch All 3 Comment Surfaces
 
-1. Conflict-marker pre-flight first: `git diff --check`; markers → resolve before fetch.
-2. Reconcile remote PR branch → fetch, rebase if remote ahead.
-3. Integrate base: HEAD has base merge + `$BEHIND <= 5` → `git merge`; otherwise delegate to `wk-pr-update` (no
-   force-push).
-- **HARD RULE — stacked PR CLOSED with its base branch deleted → recover before triaging** (commands.md §2).
-- **HARD RULE — after each conflict resolution, audit for dropped base-side safety guards**; restore any present on
-  the base but absent from the result.
-- Stage from repo root (`git add` from subdir exits 128).
+Fetch all three surfaces via `wk-gh` and emit `surfaces: inline=N reviews=N conversation=N` +
+`pending-self-review: yes|no`:
 
-## Step 3: Fetch Unresolved Comments
+1. **Inline GraphQL threads:** `wk-gh` canonical `pullRequest.reviewThreads` query.
+2. **Review bodies:** `gh api "repos/{owner}/{repo}/pulls/$PR_NUMBER/reviews" --paginate`.
+3. **Issue comments:** `gh api "repos/{owner}/{repo}/issues/$PR_NUMBER/comments" --paginate`.
 
-Build comment map via commands.md §3 (GraphQL + REST). Emit before Step 4: `surfaces: inline=N reviews=N
-conversation=N` (fetch all three surfaces) and `pending-self-review: yes|no → reply route`.
+Inject PR-description drift as `agent_observation`. Classify (`bot`, `reviewer`, `self-review` minus Hard Rule 7
+exceptions); active = unresolved, non-excluded, not truly outdated; sort by `path`, then `line`.
 
-- Diff description against branch state → inject drift as `surface: agent_observation`.
-- Classify: `Bot` → bot review; PR author/current user → self-review, except Hard Rule 6's reviewer-era threads →
-  reviewer; other → reviewer.
-- Active = unresolved + not self-review + not truly outdated. Sort by file path, then line.
+## Step 4: Batch-Triage All Comments
 
-## Step 4: Generate Suggestions
+- **Named-target ambiguity stop:** honor any user-named target first; name the exact finding before writing code; if
+  multiple findings match, **stop and ask which** (never infer); do not touch adjacent findings until the stated one is
+  resolved.
+- Triage every active comment before editing any file (one batched pass, bots first; read full context + reply chain).
+- **Reproduce external/bot findings as hypotheses** before changing code; refute false positives with evidence.
 
-- **HARD RULE — honor the user's named target.** Name the exact finding before writing code; multiple findings → ask
-  which, never infer; don't act on adjacent findings until the stated one is resolved.
-- **HARD RULE: triage every comment before applying any fix.** One batched pass, never comment-by-comment
-  fix/commit/push; bot reviews first. Read full context + reply chain before each fix.
-- **Reproduce external findings before acting** — bot findings are hypotheses. Bot convergence:
-  [`references/bot-convergence.md`](references/bot-convergence.md). Classification and special cases:
-  [suggestion-format](references/suggestion-format.md).
+## Step 5: Consult-First Partition
 
-## Step 5: Consult — Collect All Decisions First
+Consultation-only — no edits, commits, pushes, or replies until decisions are collected:
 
-**HARD RULE:** Consultation-only. Do not read files for editing, write code, commit, push, or post replies.
+- **`obvious-fix`:** unambiguous bugs or feedback whose rationale concedes the comment is right (re-route to obvious).
+  Preview once in a numbered list; default queues all unless user says `stop` or `consult <indices>`.
+- **`judgment-required`:** tradeoffs, refutations, deferrals, scope questions. Present one per message. Keys:
+  `(a)pply`, `(e)dit`, `(d)ismiss`, `(t)rack`, `(s)kip`, `(r)eply`.
+- **Pre-emit gate (mechanical):** before each message, verify exactly one `Comment {n}` header and full §4 block (quote,
+  proposed fix/reply, skip rationale).
+- **Auto mode:** confident disposition → treat as decided, act and report.
+- After all decisions collected, report bucket counts, then print `"Moving to implementation."` and execute without
+  mid-run re-confirmation.
 
-- **Partition:** `obvious_fixes[]` (tag == `obvious-fix`) or `judgment_required[]`. Rationale concedes comment is
-  right → re-route to obvious. Auto Mode: confident disposition → decided, act and report.
-- **Obvious fixes:** preview once (commands.md §5); default queue all. `stop` or `consult <indices>` diverts.
-- **Judgment-required:** one at a time, full §4 block per message. Reserved keys: `a/e/d/t/s/r`.
-- **HARD RULE — pre-emit gate (mechanical).** Before each message: exactly one `Comment {n}` header; restates full §4
-  block (quote, fix, skip rationale).
-- After all collected → report counts per bucket, then: "Moving to implementation."
+## Step 6: Execute Fixes & Commit
 
-## Step 6: Execute — Apply Fixes, Verify, Commit (commands.md §6)
-
-- Step 5 decisions are binding — no mid-execution re-confirmation.
-- Grep PR diff for sibling paths sharing issue class before each fix; probe real config path before editing
+- Grep PR diff for sibling paths sharing each issue class and fix together; **probe real config path** before editing
   shorthand-named files.
-- Fix gives a status code or error class a new meaning → list every producer of it before editing, per
-  `wk-workstyle-error-handling`; check the fix against each producer, never only the path the finding names. (A 404
-  mapped to "already removed" also caught an expired session's followed sign-in redirect.)
-- Per fix: Edit → verify (build/lint/test; shared-helper → full-directory) → commit (one per triage unit) →
-  record full SHA → update reply with commit link. Dismissals/deferrals: no code change, use Step 5 reply.
+- Changing an HTTP status or error class meaning → list every producer first per `wk-workstyle`.
+- Per unit: edit → verify (build/lint/test; full dir for shared helpers) → atomic commit via `wk-commit` → record full
+  SHA → draft reply leading with change + SHA.
 
-## Steps 7–8: Confirm, Push and Respond (commands.md §8)
+## Step 7: Confirm, Push, Reply, Resolve & Sync
 
-- **Step 7 — Confirm Everything:** skip when Step 5 decisions are explicit (`a/e/d/t/s`). Fire only when: `(e)` not
-  echoed verbatim, co-author name inferred, or ambiguous batch. Auto-mode: consent scoped per write class (push ≠
-  reply ≠ resolve); re-confirm only the blocked action.
-- **Step 8 — Push and Respond:** adversarial-review never dispatched here — push is ungated.
-- **Important:** re-fetch unresolved threads (commands.md §3) immediately before each reply/resolve batch and target
-  bot threads by `(path, finding title)`, never by a thread ID read before the latest push. (Review bots retract and
-  repost their threads on every push; a stale ID fails "Could not resolve to a node".) One bot triage round per push.
-- History rewritten → re-check `$AHEAD`/`$BEHIND` before pushing.
-- Draft + all reviewer threads resolved → `gh pr ready` without asking.
-- Reaction/resolve deferred on a reply held in the user's pending review → re-query that reply's `state` on every
-  status report; `SUBMITTED` → react and resolve in the same turn, unasked. (A deferral nobody re-checks stays open
-  after the user submits.)
-- Finalize per [`references/post-push-finalization.md`](references/post-push-finalization.md); re-query after all
-  resolutions.
+- **Confirm Everything gate:** skip when Step 5 decisions are explicit (`a/e/d/t/s`). Fire only when `(e)` was not
+  echoed verbatim, co-author name was inferred, or batch is ambiguous. Auto mode: consent is scoped per write class
+  (push ≠ reply ≠ resolve); re-confirm only the blocked action.
+- **History-rewritten check:** if history was rewritten, re-check `$AHEAD`/`$BEHIND` before pushing.
+- **Push once** (`git push` for merge; `git push --force-with-lease` for rebase/patch-replay).
+  - **Non-fast-forward classification:** capture old upstream SHA, fetch; if still an ancestor of remote and
+    `git cherry @{u} HEAD` prints no `-` line → inspect, merge, re-validate. Otherwise remote was rewritten → cherry-pick
+    `<old-upstream>..HEAD` onto live tip, fast-forward push, repoint local branch (re-run Step 2.7 if
+    `git diff --quiet <old-upstream> <live-tip>` is non-zero; merge commit in range or conflict → stop and surface).
+- **Re-fetch unresolved GraphQL threads immediately before replying/resolving.** Match bot threads by
+  `(path, finding title)`, never pre-push node IDs (bots retract and repost on push). **One bot triage round per push.**
+- Post replies via `wk-gh` (canonical footer + pre-emit gate) + `wk-tone`; resolve worked threads via `wk-gh`'s
+  `resolveReviewThread` mutation; **re-query after all resolutions**.
+- **Pending-review replies:** on every status report, re-query `state` of any reply previously held in a pending review;
+  once `SUBMITTED`, react and resolve in the same turn, unasked.
+- Sync PR description via `wk-commit` PR Sync (preserve human-ticked checkboxes). Draft + all reviewer threads resolved
+  → `gh pr ready "$PR_NUMBER"`.
 
-## Steps 9–11: Tail
+## Step 8: Post-Push Test-Merge, CI & Re-Poll (Max 3 Loops)
 
-- **Step 9 — Check Merge Conflicts:** test-merge `origin/{base_branch}` (`--no-commit --no-ff`). Clean → report.
-  Conflicts → ask whether to resolve.
-- **Step 9.4 — Capture Adversarial-Review Learnings. HARD RULE:** Emit `wk-learn adversarial-review` for every
-  issue class surfaced before the CI wait — never skip; re-run per post-CI batch. Zero findings → one baseline
-  learning. No paths/lines/logins/SHAs.
-- **Step 9.5 — Wait for CI, Then Loop:** **Important:** start the CI watch in the same turn as the push, and on its
-  completion re-run Step 3 (all surfaces, incl. bot summary comments) before any "done" report. (A review bot
-  re-reviews every push and can post a blocking finding after CI turns green.) 1) CI poll via configured skill;
-  failed/canceled → surface and exit. 2) CI passes → re-run Step 3; new unresolved → loop Steps 4–9. Cap: 3
-  iterations. 3) Before terminal summary: verify remote HEAD = pushed commit, CI terminal.
-- **Step 10 — Final Summary:** template: commands.md §10.
-- **Step 11 — Session Retro:** run `wk-retro` on every completion — never silently skip.
-
-## Post-Completion
-
-Invoke `wk-learn pr-resolve`.
+1. **Post-push test-merge conflict check:** run `git merge --no-commit --no-ff "origin/$BASE"` (`git merge --abort`
+   after); clean → note clean; conflicts → ask whether to resolve.
+2. Start CI watch on pushed HEAD in the same turn; stop and report if red/canceled.
+3. **Post-CI state re-check:** once CI is terminal, re-query `gh pr view --json state,mergeStateStatus`:
+   - `MERGED` → hand off to `wk-pr-merge` post-merge steps (never integrate again).
+   - `DIRTY` / `BEHIND` → loop Step 2 once more.
+4. On green CI, re-run Step 3 across all 3 surfaces (bots re-review every push). New unresolved findings → loop
+   Steps 4–8 (max **3 loops**).
+5. Verify remote `headRefOid` == pushed SHA and CI terminal green, then emit **per-stage final report** (one line per
+   stage; note skipped stages explicitly, never omit):
+   ```text
+   Updated `<branch>` onto `origin/<base>`:
+   - heads: `<before>` → `<after>`; base `origin/<base>` @ `<base-sha>`
+   - strategy: <merge|patch-replay|rebase|up-to-date>
+   - conflicts: <count or none>
+   - validation: <suite/lint outcome or skipped reason>
+   - threads: <resolved/deferred/open counts>; PR #<n> synced and pushed
+   ```

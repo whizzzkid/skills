@@ -1,46 +1,49 @@
 # wk-design-review
 
-**Version:** `2026.10.09-184159`
+Principal-level UX, visual, interaction, information-architecture, and
+accessibility review. Evaluates UI diffs, design systems, CSS/tokens, and
+design docs against eight design principles — judging by principle, never
+taste — and returns severity-ranked findings with concrete fixes.
 
-Principal-level UX / product-design review. Critically evaluates design changes —
-visual, interaction, information architecture, accessibility, and the design
-language itself — and returns severity-ranked findings. Judges against principle,
-not taste: every finding names the heuristic it violates and a concrete fix.
+**Version:** `2026.12.21-082123`
 
 ## Trigger
 
-- `/wk-design-review <path-or-url>` — review a design doc, file, or rendered URL.
-- `/wk-design-review consult <pr-or-path>` — Consult Mode: return structured
-  findings only (used by other skills/agents).
-- `/wk-design-review write <topic>` — draft or critique a design spec.
-- Auto-invoked when a consulting skill (notably [`wk-pr-review`](../pr-review/README.md))
-  detects a diff touching design surfaces.
+- `/wk-design-review <path-or-url>` — review a design doc, UI file, or live URL
+- `/wk-design-review consult <pr-or-path>` — Consult Mode returning compact
+  structured findings only
+- `/wk-design-review write <topic>` — draft or critique a UX specification
+- Auto-invoked in Consult Mode by [`wk-pr-review`](../pr-review/README.md) when
+  a diff touches design surfaces
 
-## What it does
+## Key Phases
 
-1. **Gather** — reads the changed design surfaces (components, CSS, tokens,
-   `design.md`), renders live UI via the Playwright MCP, and establishes the
-   existing design language as the baseline.
-2. **Evaluate** — walks consistency, visual hierarchy, accessibility (WCAG 2.2 AA),
-   interaction/feedback, state coverage, content clarity, responsiveness, and
-   cognitive load.
-3. **Hunt anti-patterns** — hardcoded values, contrast failures, missing states,
-   modal overuse, non-semantic markup, and dark patterns (always a blocker).
-4. **Rank & write** — findings most-severe first (`blocker` · `major` · `minor` ·
-   `nit`), each with location, principle violated, user harm, and a fix.
-5. **Deliver** — presents to the user, or returns structured findings in Consult
-   Mode. Never auto-applies UI changes.
+1. **Gather & baseline** — inspect touched design surfaces, establish the
+   existing design language (tokens, theme, components, `design.md`), render
+   live UI in **both light and dark themes** via the Antigravity browser
+   subagent or Chrome DevTools MCP, and verify the render target is not a stale
+   listener.
+2. **Evaluate (Eight Lenses)** — Consistency & tokens, Visual hierarchy,
+   Accessibility (WCAG 2.2 AA: 4.5:1 contrast, focus order, semantic HTML,
+   ≥24×24px targets, `prefers-reduced-motion`), Interaction & feedback, State
+   coverage (empty/loading/error/disabled/overflow), Content & clarity,
+   Responsive & adaptive, and Cognitive load.
+3. **Hunt anti-patterns** — hardcoded values bypassing tokens, contrast
+   failures, missing states, `div`/`span` buttons, modal stacking, and dark
+   patterns (always `blocker`).
+4. **Rank & deliver** — findings ordered `blocker` · `major` · `minor` · `nit`
+   with location, heuristic violated, user harm, and concrete fix.
 
-## Scope boundary
+## Hard Rules & Integration
 
-Owns UX / visual / interaction / IA / accessibility design.
-[`wk-arch-review`](../arch-review/README.md) owns system architecture (SPOFs, data
-flow, topology). A change can trigger both; each reviews its own layer.
-
-## Integration
-
-- [`wk-pr-review`](../pr-review/README.md) consults this skill (Consult Mode) when a
-  PR diff touches design surfaces and folds its findings into the review.
-- For charts and shareable artifacts, defers to the `dataviz` and `artifact-design`
-  skills for deeper visual iteration.
-- Emits a field learning via [`wk-learn`](../learn/README.md) on completion.
+- **Baseline first:** never flag an inconsistency without first checking the
+  repo's existing design tokens and components.
+- **Both themes + verified target:** sign off theme-aware UI only after
+  rendering light and dark modes and confirming the target listener matches the
+  diff (else fall back to static source analysis explicitly).
+- **Never auto-apply UI fixes:** design fixes are proposals; the human decides.
+- **Scope boundary:** owns UX, visual, interaction, IA, and accessibility;
+  [`wk-arch-review`](../arch-review/README.md) owns system architecture.
+- **Consult Mode:** [`wk-pr-review`](../pr-review/README.md) invokes this skill
+  on UI diffs and folds structured findings into the PR review (`"no design
+  concerns"` when clean).

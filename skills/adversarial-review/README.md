@@ -1,88 +1,51 @@
 # wk-adversarial-review
 
-> Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
+> Single pre-merge adversarial review gate — deterministic sweeps, fresh zero-context adversarial subagent,
+> per-blocker skeptic refutation, `.review-playground/` reproduction, mutation testing, and SHA-cached clearance.
 
-**Version:** `2026.12.11-224330`
+**Version:** `2026.12.21-082123`
 
 ## Invocation
 
 | Mode | Trigger |
 |------|---------|
 | User-invocable | `/wk-adversarial-review [base-branch]` |
-| Model-invocable | completion gate only; readers never dispatch |
+| Model-invocable | Automatic once per change at the pre-merge completion gate after `gh pr ready` |
 
 ## How It Works
 
 ```mermaid
 flowchart TD
-    A[Resolve base branch] --> B[Build diff surface map]
-    B --> C[Run 103 mechanical sweeps]
-    C --> D[Spawn fresh adversarial subagent]
-    D --> E[Playground validation]
-    E --> F{Verdict}
-    F -->|Clear| G[Write .cleared-SHA.json<br/>Hand back to caller]
-    F -->|Blockers| H[Print blocker list<br/>Refuse to proceed]
-    F -->|Suggestions only| I[AskUser: fix/clear/defer]
-    H --> J[Caller fixes → re-invoke]
-    J --> K{Only recorded finding responses?}
-    K -->|yes| V[Validate recorded fixes only]
-    V --> F
-    K -->|new work| C
-    I --> G
+    A[Step 1: Resolve dynamic base + surface map] --> B[Step 2: Mechanical sweeps]
+    B --> C[Step 3: Fresh zero-context adversarial subagent]
+    C --> D[Fresh skeptic subagent per blocker]
+    D --> E[Step 5: Playground reproduction + mutation testing]
+    E --> F{Step 6: Verdict?}
+    F -->|clear| G[Write .review-playground/.cleared-SHA.json]
+    F -->|blocked| H[Step 7: Scope off-ramp + atomic fixes + sibling grep]
+    H -->|delta re-verify, max 3 cycles| E
 ```
 
-## Noteworthy
+## Key Rules & Capabilities
 
-- **One skeptic per blocker** — each blocker gets a fresh skeptic that tries to refute it with a reproduction; a
-  refuted blocker becomes a `question`.
-- **Perf findings are sequenced before they become tickets** — a request-count or latency finding needs the
-  before/after request sequence (completed vs aborted) or a measurement; otherwise it is a `question`, not a follow-up.
-- **No opt-out exists.** "Small fix", "trivial", and "docs-only" are explicitly named red flags, not exemptions — even a docs commit can contradict test counts in a spec.
-- **Artifact over authority.** Containers executing branch-controlled code receive
-  only host-fetched least-privilege artifacts; do not forward an authentication
-  agent or broad credential merely to fetch one.
-- **Clearance follows reviewed work, not SHA equality** — tree-identical rewrites
-  preserve the record. Finding-response commits get targeted validation; only
-  unmatched scope, refactor, or logic triggers a delta-scoped review.
-- **103 mechanical sweeps run unconditionally** before LLM reasoning.
-  Lower-frequency shape-specific sweeps live in
-  `references/sweep-catalog-extended.md` under the same rule. The catalog covers
-  security, sibling parity, guard correctness, docs/spec sync, contract
-  widening, pipeline forwarding, cross-language stamped-binary contracts,
-  LLM field preservation, log parsing, gate exit-status contracts,
-  runtime portability, CI-first build-label derivation, canonical numeric-text
-  parsing, semantic public-projection probes, and test quality —
-  including stable identities shared across typed sources and static fixtures,
-  deterministic browser-profile parity across sibling harnesses, and bounded
-  port-handoff recovery. Task-registry migrations sweep workflows, setup/help
-  text, and source comments until only the registry definition retains the raw command. Signature changes also trigger
-  whole-repo stub and harness sweeps, with one real consumer driven per distinct harness.
-- **One dispatch per change** — the completion gate owns the run;
-  [`wk-pr-resolve`](../pr-resolve/README.md),
-  [`wk-pr-review`](../pr-review/README.md),
-  [`wk-pr-takeover`](../pr-takeover/README.md), and readers consume records.
-  Fix rounds validate recorded findings without re-running sweeps or a subagent.
-- **A stack is reviewed once** — with unreviewed lower layers, the top layer's run diffs the whole stack against the
-  default branch, attributes each finding to the lowest layer that adds the line, and records a verdict for every
-  covered layer head; fixes land on that layer and propagate upward per [`wk-pr`](../pr/README.md)'s stacking rules.
-  An unignored `.review-playground/` goes in the local `info/exclude`, never a committed `.gitignore`.
-- **[`wk-pr-merge`](../pr-merge/README.md) is record-only** — missing clearance
-  or genuinely new work returns to the completion gate; merge never dispatches.
-- **Fresh adversarial subagent** — the diff is piped directly, never hand-transcribed; the subagent stays coverage-aware, refactor-aware, relocation-aware, and introduction-claim-aware, auth-boundary-aware (background fetches on public pages are re-checked against a moved auth boundary in a no-session browser), and transaction-state-aware (a change or fix sketch that disconnects, resets, or swaps a connection is traced through every open transaction and savepoint), and fail-safe-policy-aware (a promised safe outcome on dependency failure is checked on its raise path, a repeated call, every later call site in the same unit of work, and any noise filter — not only at its entry point). The brief states only environment facts proven by a command, with a
-  fetch command for anything missing, and names every stateful resource shared with other checkouts (DB server,
-  containers, caches) as off-limits to destructive commands; schema commands run only on a per-review database.
-- **Playground validation is mandatory** for any runtime-behavior claim — findings that cannot be reproduced in
-  `.review-playground/` are downgraded from `blocker` to `question`. Every local run is scoped to the changed examples
-  (never a suite or whole spec directory) — CI owns full-suite regressions, and mutation cycles inherit that scoping.
-  Every mutant is restored from a pre-mutation playground copy and `cmp`-checked, never through VCS. Mutants include
-  reverting a new call site to its old path, so a green caller suite exposes untested wiring.
-  A guard test (golden, snapshot, drift check) that kills a mutant is re-run after obeying its own failure message; a
-  green without the guarded step (version bump, migration) is a bypass blocker.
-  The playground step owns the runtime matrix, mutation testing, the standalone upstream-source harness, specialized
-  producer/consumer / cluster / interface-contract / allowlist checks, and read-based analysis for
-  doc/prose/compression diffs (gate-survival-by-substance, count cross-checks, relocation portability). Privilege
-  checks trace the generated target artifact and assert unaffected sibling targets omit the grant.
-- **Consumed as the investigation engine by [`wk-pr-review`](../pr-review/README.md)** — it delegates Phase 3 here and maps the returned findings into PR comments.
-- **Targeted fix validation caps at 3 cycles.** After 3 blocked rounds, surface
-  to the user; recurrence means diagnosis or design is wrong.
-- **This skill is a gate, not an actor.** It never pushes, never posts PR comments, never edits the PR — those actions belong to the calling skill ([`wk-pr`](../pr/README.md), [`wk-workflow`](../workflow/README.md), [`wk-pr-resolve`](../pr-resolve/README.md)).
+- **Clear lineage & SHA cache:** publishing is ungated, merging is gated once per change via
+  `.review-playground/.{cleared,blocked}-{HEAD_SHA}.json` (git-excluded via `.git/info/exclude`); user waivers are
+  final for the session.
+- **No docs-only exemption:** docs, specs, skills, and scripts undergo the same mechanical sweeps and adversarial
+  checks.
+- **Fresh subagent + skeptic per blocker:** pipes raw `git diff` into a zero-context subagent, probes fail-safe
+  policies past their entry point (raise path, memoization, downstream sites, noise filters), and dispatches a fresh
+  skeptic to refute each blocker.
+- **Scoped playground & safe mutation testing:** reproduces runtime claims in `.review-playground/` (else downgrades to
+  `question`), scopes local runs to changed examples, and restores mutants from pre-mutation file copies (never VCS).
+- **Gate, not actor:** never pushes, edits PRs, or posts comments; stacked PRs run once cumulatively and record
+  verdicts for every covered layer head; caps fix loops at 3 cycles with a scope off-ramp.
+
+## Integration Points
+
+- [`wk-pr`](../pr/README.md) — dispatches this gate once after marking a PR ready; handles stack propagation on fixes.
+- [`wk-pr-merge`](../pr-merge/README.md) — consumes `.cleared-{HEAD_SHA}.json` clearance lineage before merging.
+- [`wk-pr-review`](../pr-review/README.md) — consumes existing clearance or dispatches in `medium`/`heavy` review modes.
+- [`wk-arch-review`](../arch-review/README.md) — consulted once when architecture surfaces change.
+- [`wk-commit`](../commit/README.md) — atomic commits for blocker fixes in the caller's fix loop.
+- [`wk-workstyle`](../workstyle/README.md) — fail-open call-site rescue rules checked on fail-safe policies.

@@ -1,41 +1,58 @@
 # wk-docs
 
-> Check for and update documentation affected by code changes. Bootstraps a docs structure if the project doesn't have one.
+Unified documentation, Markdown, and GitHub-safe Mermaid craft skill. Keeps
+project documentation accurate after code changes, enforces claim-grounding and
+Spec/RFC quality gates, applies 120-column Markdown hygiene and link
+validation, and ensures every Mermaid diagram renders cleanly on GitHub.
 
-**Version:** `2026.12.10-091449`
+**Version:** `2026.12.21-082123`
 
-## Invocation
+## Trigger
 
-| Mode | Trigger |
-|------|---------|
-| User-invocable | `/wk-docs` |
-| Model-invocable | automatic on: code changes, new features, API modifications, potentially stale docs, source-to-artifact conversions (stories, slides, summaries) |
+- `/wk-docs` — audit or update docs affected by code changes, or check
+  Markdown/Mermaid quality
+- Auto-invoked on code changes, new configurable surfaces, README/doc edits,
+  spec/RFC/ADR authoring, source-to-artifact conversions (stories, slides,
+  summaries), and Mermaid diagram authoring
 
 ## How It Works
 
 ```mermaid
 flowchart TD
-    A[Code changes made] --> B{docs/ folder exists?}
-    B -- No --> C[Bootstrap: mkdir -p docs/plans,specs,adr,tutorials,examples]
-    C --> D[Create docs/README.md index]
-    B -- Yes --> E[Scan docs/ for affected files]
-    E --> F{Any docs impacted by changes?}
-    F -- No --> G[Done — leave correct docs alone]
-    F -- Yes --> H[Update affected docs only]
-    H --> I{docs/README.md exists?}
-    D --> I
-    I -- Yes --> J[Sync index: add new, remove stale entries]
-    I -- No --> G
+    A["Doc edit or code change"] --> B["Claim-grounding gate<br/>verify verbs and observations"]
+    B --> C{"Doc type?"}
+    C -->|Code sync| D["Update stale docs only<br/>sync docs/README.md"]
+    C -->|Spec or RFC| E["Spec/RFC gate<br/>plus wk-arch-review"]
+    C -->|Conversion| F["Transform faithfully<br/>item-by-item diff"]
+    D --> G["Markdown hygiene<br/>120-col, headings, links"]
+    E --> G
+    F --> G
+    G --> H["GitHub-safe Mermaid<br/>render-verify diagrams"]
 ```
 
-## Noteworthy
+## Core Rules & Gates
 
-- **HARD RULE:** Write and Edit tools may only target files under the docs root (`docs/`, `documentation/`, `doc/`, or `site/`). The skill never writes outside the docs directory.
-- **Surgical updates:** Only docs made inaccurate by the current changes are touched — the skill never reformats or rewrites docs that are still correct.
-- **Docs root discovery:** The skill checks for `docs/`, `documentation/`, `doc/`, and `site/` in that order; it uses whichever exists rather than assuming `docs/`.
-- **Bootstrap is non-destructive:** If the project has no docs folder, the skill creates the canonical structure; it never overwrites an existing layout.
-- **Never bootstraps someone else's project:** upstream OSS repos and repos whose docs live in a website source keep their own layout; affected website, CLI-help, and changelog files are listed for [`wk-workflow`](../workflow/README.md) to edit.
-- **Index maintenance:** `docs/README.md` is kept in sync — new docs are listed, stale entries removed — so the index is always a reliable map of what exists.
-- **Read-only code access:** Grep, Glob, and Read may access any path to understand code changes; only writes are restricted to the docs root.
-- **Claim-grounding gate:** Every doc, README, announcement, and PR-body accuracy pass extracts capability verbs (runs, validates, enforces, blocks) and requires each to name the symbol implementing it — a numbers-only grounding pass verifies statistics while a false capability claim ships unread. A conversion (regeneration, or turning an inventory/spec/notes into stories, slides, or a summary) keeps the source's wording authoritative, fills no template slot without a source (`TBD` instead), and ends with an item-by-item comparison against the source — count, order, sub-items, owners, wording — reporting every intentional difference.
-- **Cross-section consistency:** After editing a spec concept, the skill greps the whole doc for its core terms and reconciles tense, qualifier, and implementation status across every section — catching narrative-vs-risk-table drift a diff review misses.
+- **Claim-grounding gate:** every capability verb (`runs`, `validates`,
+  `enforces`, `blocks`) must map to an implementing file or symbol; unimplemented
+  claims are cut or downgraded. Conversions preserve source titles and intent
+  with zero fabricated slots (`TBD` if unsourced). Failure claims record
+  environment + symptom rather than universal `"is broken"`.
+- **Mandatory doc updates & invariants:** new YAML fields, env vars, JSON
+  fields, or CLI flags require user-facing doc updates in the same session.
+  Enforced invariants are noted beside the enforced file with a pointer to the
+  ADR.
+- **No upstream bootstrapping:** never inject a `docs/` tree into upstream OSS
+  repos or repos with an external docs layout; affected out-of-root docs
+  (websites, CLI help, changelogs) are flagged for
+  [`wk-workflow`](../workflow/README.md).
+- **Spec / RFC quality gate:** enforces [`wk-arch-review`](../arch-review/README.md),
+  YAML frontmatter, Diátaxis structure, multi-level diagrams, cross-section
+  consistency sweeps, and no fabricated sizing.
+- **Markdown craft:** 120-column prose wrap (never wrapping code, URLs, or
+  unbreakable cells), single H1 with no skipped heading levels, whole-file
+  read-through after batch edits, link validation before writing, and
+  purposeful glyphs (never inside code, paths, or URLs).
+- **GitHub-safe Mermaid:** `<br/>` line breaks (never `\n`), double-quoted
+  labels with special characters, alphanumeric node IDs, `stateDiagram-v2`,
+  absolute URLs only for `click` targets, and immediate browser render
+  verification for every added or modified diagram.
