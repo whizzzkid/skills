@@ -2,8 +2,9 @@
 name: wk-commit
 description: >-
   Use for all git commit and push operations. Enforces conventional commits
-  with a single emoji, Assisted-by trailers, strict hook and staging safety,
-  safe push handling, and post-push PR sync.
+  with a single emoji, mandatory commit signing and signature verification,
+  Assisted-by trailers, strict hook and staging safety, safe push handling,
+  and post-push PR sync.
 model: sonnet
 effort: low
 model-invocable: true
@@ -12,7 +13,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: '2026.12.21-082123'
+  version: '2026.12.22-093651'
   model:
     openai: gpt-5.6-terra
 ---
@@ -40,10 +41,11 @@ metadata:
 | `style` | `🎨` | `💚` | Fix failing CI | `🧪` | Test-only commit |
 | `build` | `🏗️` | `🎨` | Readability / polish | `🤖` | Fallback / mixed-bag |
 
-- Always pass messages via HEREDOC (or `git commit -F <file>` when running inside a login shell):
+- Always pass `-S` and messages via HEREDOC (or `git commit -S -F <file>` when running inside a login shell), then
+  immediately verify `gpgsig` on `HEAD` before pushing:
 
 ```bash
-git commit -m "$(cat <<'EOF'
+git commit -S -m "$(cat <<'EOF'
 feat(scope): ✨ description of the change
 
 Optional body.
@@ -97,7 +99,7 @@ done
      git config user.signingkey; ssh-add -L
      ```
   2. Set only in the login shell → run the commit/push via `"$SHELL" -lic '...'` passing the message via
-     `git commit -F <file>`.
+     `git commit -S -F <file>`.
   3. SSH signing (`gpg.format=ssh`) error `Couldn't find key in agent?` with key configured but absent from
      `ssh-add -L` → agent rotated/unloaded the key; ask the user to re-add that key to the agent, not edit git config.
   4. Still failing → stop and ask the user to check their GPG/SSH agent.

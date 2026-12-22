@@ -1,9 +1,10 @@
 # wk-commit
 
-> Use for all git commit and push operations. Enforces conventional commits with a single emoji, `Assisted-by:`
-> trailers, strict hook and staging safety, safe push handling, and post-push PR sync.
+> Use for all git commit and push operations. Enforces conventional commits with a single emoji, mandatory `-S` commit
+> signing and `gpgsig` verification, `Assisted-by:` trailers, strict hook and staging safety, safe push handling, and
+> post-push PR sync.
 
-**Version:** `2026.12.21-082123`
+**Version:** `2026.12.22-093651`
 
 ## Invocation
 
@@ -18,9 +19,9 @@
 flowchart TD
     A[Edit files & verify results] --> B[Stage explicit paths]
     B --> C[Build HEREDOC message<br/>type + scope + 1 emoji + Assisted-by]
-    C --> D[git commit — hooks enabled]
+    C --> D[git commit -S — hooks enabled]
     D -->|Hook fails| E[Reproduce & fix cause, re-stage, retry]
-    D -->|Success| F[Verify git show --stat HEAD]
+    D -->|Success| F[Verify gpgsig & git show --stat HEAD]
     F --> G{Mise repo?}
     G -->|Yes| H[mise exec -- git push]
     G -->|No| I[git push]
@@ -36,6 +37,9 @@ flowchart TD
 
 - **Single emoji, classifier wins:** `<type>(scope): <emoji> subject` via HEREDOC; classifiers beat action emojis
   (`📌` over `🔧`, `🛡️` over `✨`), with `🤖` as the fallback.
+- **Mandatory commit signing (`-S`) & verification:** always pass `-S` on `git commit` (zero WIP/local-only
+  exemptions, never `--no-gpg-sign` or `commit.gpgsign=false`), verify the raw `gpgsig` header on `HEAD` before
+  pushing, re-sign on rewrites, and probe the login shell on signing failure without ever editing `git config --global`.
 - **Closed trailer set:** always append `Assisted-by: <Agent> <version>` on agent-created commits; never copy trailers
   from neighbouring commits or fabricate `Co-Authored-By:` emails.
 - **Hooks are never bypassed:** `--no-verify`, `LEFTHOOK=0`, `HUSKY=0`, `SKIP=`, and `core.hooksPath` overrides are
