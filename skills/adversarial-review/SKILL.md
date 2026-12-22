@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-224330"
+  version: "2026.12.22-235646"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -127,6 +127,10 @@ introduction-claim, runtime-behavior, absence-claim, intent, design-invariant, a
 auth-boundary, transaction-state, fail-safe-policy). `category:` values:
 [`references/hunt-categories.md`](references/hunt-categories.md).
 
+- **Can approval bypass the required review?** Trace every issuing path, including automatic approval. Compare the
+  issuer's inputs and thresholds with the consumer's. Require evidence of completed review bound to that approval
+  and revision; identity, revision and a pre-review status alone cannot distinguish a bypass.
+
 - **One skeptic per blocker.** After the subagent returns, dispatch a fresh skeptic per `blocker` that tries to refute
   it with a reproduction (Contract 7); refuted → `question`. (Skeptics downgraded an over-severe blocker and surfaced
   framework side effects and mutation survivors that request specs miss.)
@@ -191,9 +195,11 @@ a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff
   pass/fail (a green local run adds nothing; a red one is usually environmental, not a PR defect). Name the changed
   method's spec file and filter to it (`<runner> <spec-file> -e '<changed method>'`). Spend local effort driving the
   change's failure paths (timeouts, exhausted retries, malformed/partial responses, degraded deps, non-zero exits).
-- Mutation-test each new test: flip a conditional, hardcode a return, swap args, remove an assertion, revert a new
-  call site to its old path → green = fake test (or untested wiring). **Each cycle inherits that scoping** — N
-  mutations × a full directory is the dominant cost, and a killing test is by construction among the changed examples.
+- Mutation-test each new test within the same changed-example scope (a full directory per mutant multiplies cost).
+  - Run a passing no-op control with the same filter. Verify the intended examples actually run in both arms;
+    zero or mismatched selections invalidate the comparison. Fix the harness before judging the test.
+  - Flip a conditional, hardcode a return, swap args, remove an assertion, or revert a new call site to its old path.
+    Green → fake test or untested wiring.
   - Matcher/filter comparing field X → confirm the test fixtures set X to a production-realistic non-zero value; a
     helper's zero default lets a `spec.X == f.X` mutant survive (empty equals empty). Report the fixture gap.
   - Guard test (golden, snapshot, drift/regen check) killing a mutant → obey its failure message literally (paste its

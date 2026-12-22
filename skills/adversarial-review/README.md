@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.11-224330`
+**Version:** `2026.12.22-235646`
 
 ## Invocation
 
@@ -33,6 +33,8 @@ flowchart TD
 
 ## Noteworthy
 
+- **Trace approval paths** — compare issuer and consumer rules and verify the approval records the required review,
+  not an automatic pass or an earlier status check.
 - **One skeptic per blocker** — each blocker gets a fresh skeptic that tries to refute it with a reproduction; a
   refuted blocker becomes a `question`.
 - **Perf findings are sequenced before they become tickets** — a request-count or latency finding needs the
@@ -74,6 +76,7 @@ flowchart TD
 - **Playground validation is mandatory** for any runtime-behavior claim — findings that cannot be reproduced in
   `.review-playground/` are downgraded from `blocker` to `question`. Every local run is scoped to the changed examples
   (never a suite or whole spec directory) — CI owns full-suite regressions, and mutation cycles inherit that scoping.
+  A passing no-op control and each mutant must run the same nonempty set of intended examples.
   Every mutant is restored from a pre-mutation playground copy and `cmp`-checked, never through VCS. Mutants include
   reverting a new call site to its old path, so a green caller suite exposes untested wiring.
   A guard test (golden, snapshot, drift check) that kills a mutant is re-run after obeying its own failure message; a
