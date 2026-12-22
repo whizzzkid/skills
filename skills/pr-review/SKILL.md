@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.17-191956"
+  version: "2026.12.22-183858"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -161,6 +161,11 @@ ask for number/URL, then `gh pr checkout`.
     actor/modifier. Check loosenings as claims (new rules can activate global modifiers).
   - Pattern transform claim (scrubber, masker, normalizer) → run randomized sample of claimed class on base/head;
     report hit rate. (Partial shape matches make one hand-picked value inconclusive either way.)
+  - Multi-stage LLM prompt or policy diff → map each changed rule to its enforcing stage. Read downstream instructions
+    for allowed and forbidden rejection reasons.
+    Compare drops/inputs for the affected check and peers on the same random sample of local run artifacts.
+    Split accuracy claims at the prior change's merge time; require labeled outcomes, not drop rates. Missing evidence
+    or empty sample → Unverified.
 - Announce: > "Reviewing PR #N (`{mode}`): *title* — X files, Y commits. Base: `{base}`. Author asks: {k}. Claims:
   {c}. Focus: {user_focus | none}."
 - **Architecture:** run the [`wk-arch-review`](../arch-review/README.md) detector over `gh pr diff <n> --name-only`.

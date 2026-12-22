@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.17-191956`
+**Version:** `2026.12.22-183858`
 
 ## Invocation
 
@@ -75,6 +75,8 @@ flowchart TD
 
 ## Noteworthy
 
+- **Prompt changes:** Phase 1 checks which stage can enforce each rule. It compares rejection rates across checks
+  on the same sampled runs and tests accuracy claims against labeled outcomes before and after the prior merge.
 - **The review body is the verdict line plus the footer** — with or without concerns. Inline comments carry the
   substance; a pre-POST gate cuts every extra sentence that is not an un-anchored concern, a `Re:` answer, an
   evidenced bot reply, or the auto-merge-disabled note. Review depth is reported in the terminal, never on GitHub.
