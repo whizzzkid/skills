@@ -1,9 +1,9 @@
 # wk-pr
 
 > Create and manage GitHub pull requests — draft creation, stacking, CI polling, self-review, and marking
-> ready — with adversarial review gating every transition.
+> ready — with adversarial review gating merge.
 
-**Version:** `2026.12.07-233526`
+**Version:** `2026.12.22-235413`
 
 ## Invocation
 
@@ -29,11 +29,13 @@ flowchart TD
     FC --> K
     K --> W[Step 3: gh pr view --web — once per PR]
     W --> L[Update PR description]
-    L --> P[Step 4: wk-self-review]
-    P --> Q[Address automated review feedback]
-    Q --> S[gh pr ready]
+    L --> P["Step 3: wk-self-review"]
+    P --> D1{"User hold or code or tests left to write?"}
+    D1 -->|yes| M
+    D1 -->|no| S["Step 5: Record questions, sync test boxes, gh pr ready"]
     S --> R[Step 5: wk-adversarial-review — the one dispatch, pre-merge]
-    S -.->|CI runs concurrently| M[Poll CI → fix loop]
+    S -.->|CI runs concurrently| M["Poll CI and fix failures"]
+    M -->|green| Q["Step 4: Sync checks and address feedback"]
     R --> G{Verdict?}
     G -->|blocked| H[Fix blockers via wk-commit → re-invoke]
     H --> R
@@ -59,6 +61,8 @@ flowchart TD
   listed apart from skill conventions; a convention is labelled as one, never called a merge blocker.
 - **HARD RULE — always draft first:** PRs are always created with `--draft`. Never create a non-draft PR
   unless the user explicitly requests it.
+- **Ready before CI finishes:** record open questions and pending decisions in the description. Only a user hold or
+  unwritten code or tests justify staying in draft.
 - **Adversarial review gates the merge, not the publish:** `gh pr create`, pushes, and `gh pr ready` are
   ungated — publishing is reversible. The review is dispatched exactly once, after the PR is marked ready, so CI runs alongside
   it. Finding-response commits and tree-identical rewrites preserve clearance;

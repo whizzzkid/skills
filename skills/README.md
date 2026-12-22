@@ -36,7 +36,7 @@ Skills activate automatically when the agent detects a matching context, or invo
 
 | Skill | Purpose | Invocation |
 |---|---|---|
-| [`wk-pr`](./pr/README.md) | Create a PR and manage the post-PR workflow — draft, CI poll, self-review, ready | User + Model |
+| [`wk-pr`](./pr/README.md) | Create a PR and manage the post-PR workflow — draft, self-review, ready, CI poll | User + Model |
 | [`wk-pr-review`](./pr-review/README.md) | Thorough adversarial code review with inline comments via GitHub API | User + Model |
 | [`wk-pr-resolve`](./pr-resolve/README.md) | Address review comments interactively — implement fixes, prepare responses | User + Model |
 | [`wk-pr-update`](./pr-update/README.md) | Update a PR branch from its base — rebase (<5 commits) or patch-replay | User + Model |

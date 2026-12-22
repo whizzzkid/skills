@@ -37,7 +37,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.07-233526"
+  version: "2026.12.22-235413"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -49,7 +49,7 @@ metadata:
 
 # PR
 
-Create and manage GitHub PRs: draft mode, stacking, and a post-creation workflow that ensures quality before ready.
+Create draft PRs, manage stacks, and distinguish readiness for review from readiness to merge.
 
 ## Hard Rules
 
@@ -192,7 +192,7 @@ After draft creation (or pushing new commits to an existing PR):
    green.** Do not start item 3 until the self-review is posted. **HARD RULE — never compose inline
    comment payloads directly from `wk-pr`.** Delegate to `wk-self-review` via the Skill tool; never call
    `gh api .../pulls/{n}/comments` (scatters notes, skips the single review).
-3. **Poll CI** in the background; do not proceed while CI is failing.
+3. **Apply Step 5 now** to each draft, then poll CI in the background. Fix failures before Step 4 or merge.
 
 ## Step 4: Once CI is Green
 
@@ -206,9 +206,12 @@ After draft creation (or pushing new commits to an existing PR):
 
 ## Step 5: Mark Ready
 
-**HARD RULE — never end a turn with ANY draft PR whose work is done.** Every push carries an implicit `gh pr ready`
-commitment (no wait on CI or verdict). Valid exits: user says hold-as-draft, or work genuinely unfinished. Iteration
-rounds don't reset it; applies to every draft the session opened, not only the last.
+**Important:** **HARD RULE — never end a turn with ANY draft PR whose work is done.**
+
+- Apply this check on every push to every session draft, even across iterations.
+- Keep a draft only on explicit user instruction or if code or tests remain to be written.
+- List open design questions and pending teammate decisions in the PR body. After the checks below, run
+  `gh pr ready` without waiting for answers, CI, or a review verdict.
 
 - **HARD RULE — check off the test-plan boxes before `gh pr ready`, not after.** Tick boxes verified by local checks;
   leave unverified unticked; re-sync when CI goes terminal. Every identifier written while ticking comes from a
