@@ -3,7 +3,7 @@
 > End-to-end development workflow orchestrator — grill & plan, branch/OSS pre-flight, atomic commits, full-gate
 > testing, refactor & deletion-safety scan, PR, adversarial review, CI fix loop, review resolution, and docs audit.
 
-**Version:** `2026.12.21-082123`
+**Version:** `2026.12.22-093114`
 
 ## Invocation
 
@@ -36,14 +36,15 @@ flowchart TD
   hard engineering gates (simplest-viable scope, fix-warranted gate, overlapping PR check, approval before edits).
 - **Scoped searches & env hygiene** — keeps `find`/`grep`/`rg` inside the project root with ≥2 filters, never echoes
   secret-shaped env vars, and stops stale-credential auth retry loops after one fingerprint check.
-- **Branch & upstream OSS pre-flight** — verifies branch lineage and repo merge convention before the first edit; reads
-  contributor guides and searches existing issues/PRs on public upstream repos.
+- **Unconditional branch & upstream OSS pre-flight** — always cuts a feature branch from `origin/<default>` before the
+  first edit and opens a PR via [`wk-pr`](../pr/README.md) for all changes (direct-to-default only on explicit user
+  request); reads contributor guides and searches existing issues/PRs on public upstream repos.
 - **Atomic step loop** — each logical unit runs tests, [`wk-workstyle`](../workstyle/README.md) (plus
   [`wk-workstyle-langs`](../workstyle-langs/README.md)), [`wk-docs`](../docs/README.md), and
   [`wk-commit`](../commit/README.md).
 - **Refactor & deletion-safety scan** — two-axis diff on movement-dominated diffs, `--theirs`/`--ours` conflict audit,
   and running callers' test suites when refactoring shared symbols.
-- **PR, adversarial review & CI loop** — invokes [`wk-pr`](../pr/README.md), gates merge on
+- **PR, adversarial review & CI loop** — always opens/updates a PR via [`wk-pr`](../pr/README.md), gates merge on
   [`wk-adversarial-review`](../adversarial-review/README.md), watches CI to green, resolves threads via
   [`wk-pr-resolve`](../pr-resolve/README.md), and routes outbound GitHub writes through [`wk-gh`](../gh/README.md) and
   [`wk-tone`](../tone/README.md).

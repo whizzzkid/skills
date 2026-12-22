@@ -14,7 +14,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: '2026.12.21-082123'
+  version: '2026.12.22-093114'
   model:
     openai: gpt-5.6-terra
 ---
@@ -23,6 +23,8 @@ metadata:
 
 Master dev process: **Grill & Plan → Implement → Test → Refactor & Deletion-Safety → PR → Adversarial Review → CI &
 Review Resolution → Docs Audit**. Complements Antigravity `/grill-me`, `/plan`, `/goal`, `/learn`.
+**Mandatory activation:** fire on EVERY task producing code/doc/config changes, a commit, push, PR, or CI build — no
+opt-out, no "too small" exemption.
 
 ## Autonomy & Guardrails
 
@@ -132,9 +134,10 @@ Pair with `/grill-me` and `/plan` for non-trivial tasks.
 
 - **HARD RULE — branch pre-flight before first edit:** check `git rev-parse --abbrev-ref HEAD` and
   `git log --oneline origin/<base>..HEAD` (unexpected commits → ask stack vs rebase). Rebase/cherry-pick conflict →
-  `git log --oneline -5`; base ≠ worktree parent → stop, never force through. Probe repo convention (branch protection,
-  `CODEOWNERS`, `git log --first-parent -10 origin/<default>`): direct-to-default repos commit to default; branch only
-  on PR-gated evidence, detached HEAD, dirty work, or request.
+  `git log --oneline -5`; base ≠ worktree parent → stop, never force through. **Always work on a feature branch** cut
+  from `origin/<default>` (never commit directly to the default branch unless the user explicitly requests direct-to-
+  default in the current task); if currently on the default branch or detached HEAD, create a feature branch before
+  editing.
 - **HARD RULE — upstream OSS pre-flight:** check `gh repo view --json visibility,owner`. Public repo not owned by user
   or `$GITHUB_ORG` → read contributor guides (`CONTRIBUTING*`, templates, AI policy) first; record and follow all
   obligations (issue-first, DCO `Signed-off-by:`, commit format, changelog, test/lint, docs build) — project rules win
@@ -218,9 +221,11 @@ Browser UI diffs (`.tsx/.jsx/.vue/.svelte/.html/.css/.scss`) only; else N/A.
 
 ## Phase 5–7: PR, Adversarial Review, CI & Docs
 
-- **PR (HARD RULE):** push/PR created is NOT done. Feature branch without open PR → `wk-pr` immediately; open PR →
-  watch CI same turn. Follow-up branch → fetch, branch from `origin/<default>`, never `FETCH_HEAD` (linked worktrees
-  share it). Auto-sync drifted PR title/body/docs on every push or pivot.
+- **PR (HARD RULE — always create a PR for all changes):** every task that modifies files MUST end in an open PR via
+  `wk-pr` (never raw `gh pr create`, never stop with an unpushed local branch or commit directly to default unless the
+  user explicitly requested direct-to-default). Push/PR created is NOT done: check `gh pr view 2>/dev/null`; no open PR
+  → invoke `wk-pr` immediately; open PR → watch CI same turn. Follow-up branch → fetch, branch from `origin/<default>`,
+  never `FETCH_HEAD` (linked worktrees share it). Auto-sync drifted PR title/body/docs on every push or pivot.
 - **Adversarial review (HARD RULE):** `wk-adversarial-review` gates merge (not publish), once per published PR, no
   size/docs exemption. Merge & `gh pr merge --auto` require **clear review lineage** (not SHA equality). Verdict:
   **blocked** → fix via `wk-commit`, re-invoke until clear; **suggestions-only** → follow skill's A/B/C prompt.
