@@ -15,7 +15,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.12.11-213723"
+  version: "2026.12.23-095315"
   model:
     openai: gpt-5.6-terra
 ---
@@ -77,8 +77,10 @@ anyone on the LAN.
   in the container regardless of app env, so an opt-in override (feature flag, config-source var) also flips the test
   run — specs can reach the network. Unset the vars in a test support file loaded before any config read, document it,
   and prove it with a negative control (guard removed → specs fail).
-- **Settle the branch before `devcontainer up`.** `postCreateCommand` reads the working tree live; switching branches
-  mid-install swaps the lockfile under it → re-run post-create after any switch.
+- **Settle the branch before `devcontainer up`.** Switching mid-install swaps the live lockfile; rerun post-create.
+- **Important:** hooks using `devcontainer exec` → start with `devcontainer up`, not plain Compose (missing labels).
+  For manual provisioning only, use `--skip-post-create` and perform required skipped lifecycle steps yourself.
+  Verify with `devcontainer exec --workspace-folder . true`. For port conflicts see the labeled override below.
 
 **HARD RULE: Never stream `devcontainer up` output when Compose interpolates a
 host credential** — some CLI versions print the resolved Compose model. Enumerate
@@ -115,6 +117,13 @@ ruby = "3.4.7"   # must match .ruby-version exactly
 
 Ruby version must match `.ruby-version` exactly → mismatch causes Bundler
 lockfile platform conflicts.
+
+## Parallel test shards
+
+- Give each shard its own test database and Redis instance. Verify the effective endpoints before running together;
+  database names do not isolate Redis keys.
+- Run tests changing server-wide settings (e.g. MySQL `super_read_only`) alone on a dedicated test server or
+  after all other clients finish. Restore and verify the original settings before reusing the server.
 
 ## Smoke-test the running app
 
@@ -215,10 +224,8 @@ docker compose -p "$proj" -f .devcontainer/docker-compose.yml -f <override.yml> 
   documented opt-out) in the CLI's own process env and retry:
   `BUILDX_BAKE_ENTITLEMENTS_FS=0 devcontainer up --workspace-folder .` (`devcontainer.json` env keys reach the
   container, never the host-side build).
-- **Plain compose is a last resort, never a substitute.** `devcontainer exec` resolves its container by the
-  `devcontainer.local_folder` / `devcontainer.config_file` labels only `devcontainer up` sets, so a stack started by
-  plain compose is invisible to it — and to every git hook or script that shells in through it. Grep hooks and scripts
-  for `devcontainer exec` first; any hit → fix the build, never fall back.
+- **Plain compose is a last resort, never a substitute.** Grep hooks and scripts for `devcontainer exec` first;
+  any hit → fix the build, never fall back (see startup label check above).
 - Still failing, no features declared (the overlay adds nothing), and nothing relies on `devcontainer exec` → bring
   the stack up with plain `docker compose -p "$proj" -f .devcontainer/docker-compose.yml up -d`, run the
   `postCreateCommand` script by hand, and enter via `docker compose -p "$proj" exec` or
