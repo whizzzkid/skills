@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.22-235646`
+**Version:** `2026.12.23-003912`
 
 ## Invocation
 
@@ -40,6 +40,8 @@ flowchart TD
 - **Perf findings are sequenced before they become tickets** — a request-count or latency finding needs the
   before/after request sequence (completed vs aborted) or a measurement; otherwise it is a `question`, not a follow-up.
 - **No opt-out exists.** "Small fix", "trivial", and "docs-only" are explicitly named red flags, not exemptions — even a docs commit can contradict test counts in a spec.
+- **New third-party access to credentials blocks clearance.** Require isolation or removal of the access path,
+  a controlled CI probe, and regression tests for manual security checks, including download integrity.
 - **Artifact over authority.** Containers executing branch-controlled code receive
   only host-fetched least-privilege artifacts; do not forward an authentication
   agent or broad credential merely to fetch one.

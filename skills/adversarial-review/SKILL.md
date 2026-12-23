@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.22-235646"
+  version: "2026.12.23-003912"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -177,6 +177,13 @@ fix-sketch: concrete code or command, not narrative
 
 `blocker`: correctness, security, data loss, HARD RULE violations. `suggestion`: naming/style/readability unless tied to
 a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff restatement.
+
+- **Important: new credential access by third-party code is a `blocker`.** Judge what the code can reach, not the
+  comment. Require isolation or remove the access path; clearing one variable alone is not proof.
+  - Require a CI probe through the real launcher: a harmless marker visible to the control must be inaccessible
+    to the isolated process. Never test with live credentials.
+  - Require CI tests for every hand-run security check in the same fix, including valid and tampered downloads
+    when verifying integrity.
 
 - **Perf / request-count / latency finding → sequence it before raising or deferring it.** Write the request/render
   sequence for current code and for the fix, mark each "wasted" request completed or aborted, and measure (network log)
