@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.14-191646"
+  version: "2026.12.23-083118"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -133,6 +133,15 @@ Projections needing shell values (`gh --jq` takes no `--arg`) and endpoint quoti
   stack gate or base retarget, import it with `gh stack checkout <pr-url>` (queries GitHub when the PR is untracked).
 - Native stack members' bases are locked: `gh pr edit --base` fails `Cannot change the base branch because the pull
   request is part of a stack`. Never retry it or fall back to REST; use `gh stack` commands (`merge`, `sync`).
+
+- After a partial stack merge, fetch the child's live base and head before another stack rebase. Verify the
+  expected new parent is an ancestor and compare saved vs fetched child ranges with
+  `git range-diff <old-parent>..<old-tip> <new-parent>..<new-tip>`. Require nonempty, merge-free ranges and
+  only ordered one-to-one `=` matches; exit status alone proves nothing.
+- If equivalent across all remaining layers, skip rebase and push. To align locally, require a clean tree,
+  unchanged remote and a branch not checked out in any worktree.
+  Run `git update-ref refs/heads/<child> <new-tip> <old-tip>` and verify.
+  Any failed guard or mismatch → stop and inspect the stack; never overwrite local work.
 
 ## Step 3: Canonical surface for GitHub writes
 

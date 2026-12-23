@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.14-191646`
+**Version:** `2026.12.23-083118`
 
 ## Invocation
 
@@ -44,6 +44,9 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Partial stack merge:** compare the old and new child patch series before rebasing again. If equivalent,
+  skip publishing and only align a clean, unoccupied local branch guarded by its original tip.
 
 - **Pending-review check before replying** — a GraphQL thread reply joins the acting user's PENDING review and stays
   invisible and a REST reply fails 422, so the check runs before any reply and a thread is resolved only once its reply is visible.
