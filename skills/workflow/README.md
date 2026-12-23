@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.14-191807`
+**Version:** `2026.12.23-082943`
 
 ## Invocation
 
@@ -41,6 +41,9 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Check growth before each push.** Compare cumulative hand-written churn with the plan; pause at roughly
+  triple the estimate. Report net code, test and documentation lines separately in PR updates.
 
 - **One pin, one reader, one assert** — a tool version lives in a single pin file that every installer reads, and the
   install asserts the installed version matches it.
@@ -83,7 +86,7 @@ flowchart TD
   phrased as a correction), self-caught error (a verifier refuting a claim or a negative control that stays green counts, even mid fix loop), or
   tool/environment/API failure that needed a workaround (a refused or 4xx call that changed the next command counts,
   even when a skill documents the fallback), before continuing; also invoke it after every skill run. Labelled
-  HIGHER-PRIORITY (rung 6); a repair of your own output
+  VERY-HIGH-PRIORITY (rung 7); a size challenge or repair of your own output
   (corrected PR body, replaced watcher, fallback after an API error) is a trigger.
   Phase 8 only audits that capture.
 - **No opt-out, no size exemption** — "this is small" and "just a quick fix" are explicitly

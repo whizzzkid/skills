@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.14-191807"
+  version: "2026.12.23-082943"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -36,8 +36,8 @@ Fire on EVERY task producing code changes, a commit, push, PR, or CI build — n
 Resumed session → re-invoke before writing. A planning discussion is NOT a substitute — invoke before the first
 Edit/Write/Bash.
 
-**HARD RULE — HIGHER-PRIORITY: live learning capture.** Invoke [`wk-learn`](../learn/README.md) immediately on user
-correction, scope redirect, user-supplied fix (a remediation command or instruction, even unphrased as a correction),
+**HARD RULE — VERY-HIGH-PRIORITY: live learning capture.** Invoke [`wk-learn`](../learn/README.md) immediately on
+correction (including questions challenging size), scope redirect, user-supplied fix (even implicit remediation),
 self-caught error (verifier refuting your claim, negative control staying green, any "I was wrong about X" — even mid
 fix loop; every repair of your own output: corrected PR body, replaced watcher, fallback after an API error), or a
 tool/environment/API failure needing a workaround (a caught error, not routine progress; any refused or 4xx call that
@@ -89,6 +89,10 @@ update plan, re-state top item, resume earliest incomplete.
 
 ## Phase 1: Plan
 
+Record the original request and expected hand-written lines changed (added + deleted) in the plan. Before each
+push, compare the cumulative task diff with that estimate. At ~3×, pause and ask before proceeding. In every
+PR update report net lines separately for code, tests and docs.
+
 **HARD RULE:** invoke `wk-plan` before any planning: `Skill(wk-plan, args="<task from session context>")`.
 
 - **Ticket key in context (`[A-Z][A-Z0-9]+-\d+`) → `Skill(wk-jira)` claim first, then `wk-plan`;** re-check live
@@ -127,8 +131,8 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
 - **Scope each phase PR to that phase's stated deliverable.** Multi-phase spec/plan → build only what the current
   phase needs; scaffolding, jobs, schema fields, config keys, or columns only a later phase uses wait for it. (Pre-built
   later-phase code inflates review and locks in unvalidated design.)
-- **Subtractive-first:** try removal/simplification before adding code. Shared integrations → grep 2-3 sibling repos
-  first.
+- **Important: try removal or simplification before adding code.** Try narrowing a claim before building proof.
+  Shared integrations → grep 2–3 sibling repos first within authorized scope.
 - **HARD RULE — weigh every addition against the user's stated goal, not its local edge case.**
   - New prompt, flag, or config key → grep its reader in the same change before committing; none → delete it.
   - Prefer the tool's native commands; a wrapper subcommand must save real keystrokes, stay a few lines, and pass
