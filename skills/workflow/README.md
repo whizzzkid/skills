@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.23-083213`
+**Version:** `2026.12.23-083317`
 
 ## Invocation
 
@@ -41,6 +41,9 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Long checks stay visible.** Wait for required approval, then announce and run each check expected to exceed
+  a minute in its own background task with a readable log and progress updates.
 
 - **Scope clarifications by actor.** Recheck what remains authorized; a service's runtime restrictions do not
   determine whether the user authorized publication.

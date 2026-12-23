@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.23-083213"
+  version: "2026.12.23-083317"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -49,7 +49,8 @@ verifies live capture.
 
 Execute without asking at each step. First match wins:
 
-1. Plan ambiguous / CI fails after 3 attempts / user-owned design / explicit pause / destructive action → stop, ask.
+1. Ambiguous plan / third CI failure / user-owned design / explicit pause / destructive action → stop, ask.
+   **Important:** name any pending user approval and wait before starting dependent work.
 2. Skill-owned event (commit, PR, docs, merge, retro) → invoke the skill, never raw `git commit`/`gh pr merge`/ad-hoc
    planning. **HARD RULE — outbound writes too:** before any comment, reply, reaction, or message (GitHub, Jira, Slack,
    docs), invoke its owner (`wk-gh`, `wk-jira`, `wk-slack`) plus `wk-tone` that turn — even mid-step in an active
@@ -192,6 +193,9 @@ short-circuits provisioning — never build an env for a removed gate; name what
 - **An environment failure blocks only the gates that need it.** Registry auth, credentials, daemon, or install
   failure → keep implementing and committing; surface the blocker once (fix CTA, no retry loop) scoped to the gates it
   leaves unverified; never mark those passed. (Halting writes nothing the user asked for.)
+
+Expect a gate to exceed a minute → announce it, run it as a separate background task and stream output
+to a readable log. Report progress during the run; an end-only filter hides activity.
 
 Cover **happy** (expected flow), **sad** (failures, invalid input, error handling), **edge** (boundaries, nulls,
 concurrency, off-by-one). Verify:
