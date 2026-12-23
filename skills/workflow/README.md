@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.23-082943`
+**Version:** `2026.12.23-083213`
 
 ## Invocation
 
@@ -41,6 +41,9 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Scope clarifications by actor.** Recheck what remains authorized; a service's runtime restrictions do not
+  determine whether the user authorized publication.
 
 - **Check growth before each push.** Compare cumulative hand-written churn with the plan; pause at roughly
   triple the estimate. Report net code, test and documentation lines separately in PR updates.

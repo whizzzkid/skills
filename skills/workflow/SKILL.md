@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.23-082943"
+  version: "2026.12.23-083213"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -58,7 +58,8 @@ Execute without asking at each step. First match wins:
 4. Terminal directive as a question ("merge?", "push?") → query state, act now; never wait/poll.
 5. Defect diagnosed / analysis done, owning file known → edit it now; never re-state tradeoffs. A turn with no new
    facts ends in a write.
-6. Feedback mid-action → finish the authorized action, then adjust.
+6. Feedback mid-action → recheck authorization before continuing. Apply clarified restrictions to the named
+   actor and action; runtime side effects and publishing are separate. Finish only still-authorized work.
 
 - A mandated PR lifecycle authorizes push + PR creation; ask only if publishing is optional.
 - **Execution bans read broadly:** "don't run {tool}" covers all heavy local ops; check changed files only.
