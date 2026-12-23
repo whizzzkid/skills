@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.12.14-191646`
+**Version:** `2026.12.23-092257`
 
 ## Invocation
 
@@ -61,6 +61,10 @@ All five must pass; any failure blocks and reports what needs fixing:
 | Asana / other | Noted as limitation — user must close manually |
 
 ## Noteworthy
+
+- **Missing review clearance requires an explicit waiver before merging.** A merge request alone does not count.
+- **Before cleanup**, record each follow-up decision and show completion evidence or inapplicability for every
+  post-merge step through the retro, interruption scan and closing learning. A skipped step blocks removal.
 
 - **One merge policy per batch** — a request covering several PRs gets one
   stated, confirmed policy (agent merges in a stated order, or the user merges

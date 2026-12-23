@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.14-191646"
+  version: "2026.12.23-092257"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -112,9 +112,11 @@ echo "{body}" | grep -nE '^\s*- \[ \]'
 Non-deferred item: verifiable → attempt, check off passes, report failures as blockers; unverifiable → block
 and stop. "Deferred"/"Follow-up"/"Future work" items → not blockers; collect for Step 8.
 
-**Step 5.5 — adversarial-review clearance.** Consume clearance, never dispatch review. `clear` at HEAD →
-proceed. Tree-identical rewrite or finding-response commits → carry-forward. Unmatched work → stop, return to
-`wk-workflow` Phase 5.5. No record or `blocked` → stop. Explicit session waiver → note and proceed.
+**Step 5.5 — adversarial-review clearance.** Consume clearance; never dispatch review.
+- Proceed on `clear` at HEAD; carry forward through tree-identical rewrites or finding responses.
+- Unmatched work → stop and return to [`wk-workflow`](../workflow/README.md) Phase 5.5. Blocked → stop.
+- **Important:** Missing record → disclose before merging and ask for an explicit session waiver.
+  Record the waiver to proceed; a merge request alone never counts.
 
 ## Step 6: Merge
 
@@ -160,8 +162,8 @@ Step 7: follow [`references/ticket-transition.md`](references/ticket-transition.
   nonexistent issue.
 
 Step 8: collect from the PR body deferred section, review threads resolved as deferrals, and Step 7 tasks requiring
-manual transition. Route each via `AskUserQuestion` BEFORE cleanup: **Start now** | **Handoff prompt** |
-**File ticket**.
+manual transition. **Important:** Ask via `AskUserQuestion` for each: **Start now** | **Handoff prompt** |
+**File ticket**. Wait for each answer; listing the items resolves none.
 
 ## Steps 9–10: Capture session learnings, then clean up worktree
 
@@ -169,6 +171,10 @@ manual transition. Route each via `AskUserQuestion` BEFORE cleanup: **Start now*
 resume. Compaction does not reset the unit. **Important:** invoke `Skill(wk-retro)` after the merge, every run — a
 retro file written before the merge never satisfies Step 9 (it misses every later correction). Before calling any step
 done, name the artifact and the events it covers; an artifact that merely exists proves nothing.
+
+Before cleanup, print one status per Step 7–9 and substep, including the retro interruption scan and
+`wk-learn pr-merge` (invoke it here, after the retro). Mark done with evidence, not applicable with reason,
+or skipped with reason. Any skip or unanswered follow-up blocks cleanup.
 
 Step 10 — **HARD RULE — run dead last, after every Step 8 follow-up is resolved.** `{entered_merged}` → audit
 for open children before branch deletion. Removal: [`references/worktree-cleanup.md`](references/worktree-cleanup.md).
@@ -194,4 +200,4 @@ Requires `gh` CLI + Jira MCP authenticated, `$GITHUB_ORG` for discovery.
 
 ## Post-Completion
 
-Invoke `wk-learn pr-merge`.
+Verify the Step 9 closing learning ran before cleanup; never repeat it.
