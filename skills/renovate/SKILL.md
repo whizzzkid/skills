@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.23-094933"
+  version: "2026.12.23-095144"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -51,16 +51,14 @@ gh pr list --author "app/dependabot" --state open --json number,title,headRefNam
 ```
 
 - Zero results → report "no open Dependabot PRs" and stop.
-- Display a numbered summary table: PR number, title, package, version bump. Extract the dependency name and version
-  range from each PR title/body.
-- Count ≥ 2 → **pause for confirmation** before Step 2: ask the user to confirm or exclude packages (e.g., "exclude 3,
-  7" or "proceed"); call out major-version bumps explicitly in the table (most likely to break). Excluded PRs are
-  skipped in Steps 2–5 and omitted from the combined PR. Exclusions leave exactly one → Step 1.5 single path.
-- Count = 1 → Step 1.5; no confirmation pause (invoking the skill on a lone PR is the merge directive).
+- Show a numbered table with PR number, title, package and version range from the title/body. Highlight majors.
+- Honor explicit exclusions before editing; omit excluded PRs from the combined PR and closing lines.
+- Proceed without reconfirming the batch. Count eligible PRs: none → report and stop; one → Step 1.5;
+  several → Step 2. Keep the major audit and build gates.
 
 ## Step 1.5: Single PR — approve and merge
 
-Exactly one open Dependabot PR → land it directly; skip Steps 2–7 (no combined branch).
+Exactly one eligible Dependabot PR → land it directly; skip Steps 2–7 (no combined branch).
 
 - Re-query state: `gh pr view <N> --json state,mergeable,headRefOid,statusCheckRollup,files`. Not `OPEN` → stop;
   `CONFLICTING` → comment `@dependabot rebase` via [wk-gh](../gh/README.md) and stop (Dependabot rebases async).

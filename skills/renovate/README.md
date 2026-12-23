@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.23-094933 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.23-095144 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -24,12 +24,11 @@ everything at once.
 
 ```mermaid
 flowchart TD
-    A[Discover open Dependabot PRs] --> B{Any found?}
-    B -- No --> Z[Report: nothing to do]
+    A[Show bumps and flag majors] --> B{Eligible after exclusions?}
+    B -- No --> Z[Report no eligible updates]
     B -- Exactly one --> S1[Check CI green + major audit]
     S1 --> S2[Approve, merge via wk-pr-merge]
-    B -- Two or more --> B2[Pause for user confirmation / exclusions]
-    B2 --> C[Create combined branch from main]
+    B -- Two or more --> C[Create combined branch from main]
     C --> D[Cherry-pick each Dependabot commit for its manifest change]
     D --> F[Pin advertised versions and verify lockfile scope]
     F --> V[Regenerate vendored copies a bump invalidates]
@@ -46,7 +45,9 @@ flowchart TD
 
 ## Key Rules
 
-- **Single PR fast path** — exactly one open Dependabot PR is approved and
+- **Discovery** — flag majors and honor explicit exclusions before edits.
+  Proceed without a confirmation pause; excluded PRs stay open.
+- **Single PR fast path** — exactly one eligible Dependabot PR is approved and
   merged via [wk-pr-merge](../pr-merge/README.md) once CI is green; never
   approve red, never push onto Dependabot's branch.
 - **Build, tests, and CI gate the combined PR** — red locally blocks the push;

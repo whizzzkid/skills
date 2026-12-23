@@ -7,8 +7,8 @@ skill: wk-renovate
 
 ## Principle
 
-Batch-apply workflows must pause for user confirmation after listing candidates
-so known-broken or blocked items can be excluded before any edits begin.
+Honor known exclusions before edits. A batch directive needs no second
+confirmation unless the user asks for a checkpoint.
 
 ## Evidence
 
@@ -17,5 +17,5 @@ interrupted. The manifest had already been edited, requiring a correction.
 
 ## Resolution
 
-Added a confirmation checkpoint to Step 1 — display the table, highlight
-major-version bumps, and wait for explicit proceed or exclusion list.
+The original checkpoint was superseded: highlight majors, apply exclusions
+and route by eligible count. Keep compatibility checks mandatory.
