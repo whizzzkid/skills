@@ -37,7 +37,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.22-235413"
+  version: "2026.12.23-085008"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -55,7 +55,10 @@ Create draft PRs, manage stacks, and distinguish readiness for review from readi
 
 0. **All GitHub reads/writes follow [`wk-gh`](../gh/README.md).** Unconditional: "skip the review" waives Rule 2 only,
    never `wk-gh` routing. Use `<<'EOF'` heredocs; reject empty/implausibly-short/shorter-than-submitted bodies.
-1. **Preserve PR body metadata across rewrites** per `skills/pr/references/pr-description-metadata.md`.
+1. **Preserve PR body metadata across rewrites; refresh everything else** per
+   `skills/pr/references/pr-description-metadata.md`. **Important:** an embedded prompt, spec or requirements block is
+   content, not metadata, even inside `<details>`: design replaced → replace the block. (Review bots read it as the
+   current requirements.)
 2. **Adversarial review gates merge, not publish — once per change.**
    - Push / `gh pr create` / `gh pr ready` need no verdict; dispatch `wk-adversarial-review` once after Step 5 marks
      ready.

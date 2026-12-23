@@ -15,6 +15,9 @@ re-edit — two round-trips for one sync. Fixed order: full pre-push gate →
 `git push` → detect drift → edit the body. Any branch-ref-dependent step (body
 sync, "Closes #N" verification, self-review SHA links) waits for the push.
 
+- **Sole exception — the push replaces the design the body describes:** correct the stale requirements before the
+  push, then sync SHAs and links after it. (Review bots start on push and judge the new code by the body they find.)
+
 ## Step 1: Detect whether a PR exists
 
 After `git push` returns success:
@@ -36,6 +39,7 @@ Compare the PR's current title and body against the branch's post-push state:
 | Body lists commits/behaviors that no longer exist | removed commits, reverted decisions still described as live |
 | Test plan / Closes section is now wrong | steps reference removed code; linked issue closed by a different PR |
 | Body cites a version or config value the push changed | dep version in body doesn't match lockfile |
+| Embedded prompt, spec or requirements describe a replaced design, even inside `<details>` | original agent prompt kept after the approach was dropped |
 
 A clean push that only adds tests/docs aligned with the existing description is
 **not** drift.
@@ -54,9 +58,9 @@ EOF
 
 Rules for the refresh:
 
-- Preserve any `Closes #N` / `Fixes #N` / `Refs #N` annotations unless now wrong.
-- Preserve human-authored sections (reviewer notes, test plan checks the user
-  added). Do not overwrite review checkboxes a human ticked.
+- Decide what to keep and what to refresh per
+  [`pr-description-metadata.md`](../../pr/references/pr-description-metadata.md), the only list: metadata and human
+  input stay; everything else must match the branch.
 - Reflect the **current** set of commits and the **current** behavior — not the
   historical narrative of how the branch evolved.
 - Keep the title under ~70 chars; details belong in the body.

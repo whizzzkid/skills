@@ -2,7 +2,7 @@
 
 > Use when creating git commits or pushing code. Enforces conventional commits with emoji, commit signing, and safe push behavior.
 
-**Version:** `2026.12.04-232646`
+**Version:** `2026.12.23-085008`
 
 ## Invocation
 
@@ -48,7 +48,7 @@ flowchart TD
   `set -euo pipefail`, so an early failure cannot be hidden by later output or followed by a checkout move.
 - **A commit never shares a parallel tool batch with the edits it stages** — parallel calls do not gate on each
   other, so a failed edit still lets the commit land without it; edit, check every result, then stage and commit.
-- **PR Sync runs after every successful push** to a branch with an open PR — title and body are diffed against the post-push state and updated if they have drifted, with human-authored sections (review checkboxes, hand-edited test plans) preserved.
+- **PR Sync runs after every successful push** to a branch with an open PR — title and body are diffed against the post-push state and updated if they have drifted. Metadata and human input are kept and everything else must match the branch, per [`wk-pr`](../pr/README.md)'s list. A push that replaces the design corrects the body's stale requirements first.
 - **Hooks are never bypassed** — `--no-verify` and every env/config disable (`LEFTHOOK=0`, `HUSKY=0`, `SKIP=`)
   are the same forbidden bypass; satisfy the failing gate instead (fix a red test or lint in reach, never hand
   the push back). With unowned untracked files in the tree, stage explicit paths, never a directory.

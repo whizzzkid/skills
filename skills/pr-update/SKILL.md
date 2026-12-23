@@ -27,7 +27,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.11-203621"
+  version: "2026.12.23-085008"
   internal: false
   model:
     openai: gpt-5.6-terra

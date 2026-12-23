@@ -25,7 +25,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.04-232646"
+  version: "2026.12.23-085008"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -230,9 +230,10 @@ remove those tokens from files.
 ## Post-Push: PR Sync
 
 **HARD RULE:** After every push to a branch with an open PR, re-check the PR title and body against post-push state and
-update if drifted. Push first, then sync — never the reverse. Preserve human-authored sections; route through `wk-gh`
-Step 4 for the footer gate. Drift detection, refresh rules, report format:
-[`references/pr-sync.md`](references/pr-sync.md).
+update if drifted. Push first, then sync — never the reverse; sole exception: a push that replaces the design corrects
+the body's stale requirements first. Keep metadata and human input; everything else must match the branch, including
+prompts or specs inside `<details>`. Route through `wk-gh` Step 4 for the footer gate. Drift detection, exception,
+report format: [`references/pr-sync.md`](references/pr-sync.md).
 
 ## Post-CI-Fix Squash Offer
 

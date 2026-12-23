@@ -3,7 +3,7 @@
 > Create and manage GitHub pull requests — draft creation, stacking, CI polling, self-review, and marking
 > ready — with adversarial review gating merge.
 
-**Version:** `2026.12.22-235413`
+**Version:** `2026.12.23-085008`
 
 ## Invocation
 
@@ -106,6 +106,7 @@ flowchart TD
   both before the write and in the server-returned PR body.
 - **Jira key suffix is auto-injected:** The title gets `[BOARD-NUM]` appended from the branch name or latest
   commit if a key is found, preventing [`wk-jira`](../jira/README.md) from needing to patch a keyless title post-creation.
-- **PR description metadata is preserved:** Before any description rewrite, metadata lines (automation blocks,
-  co-author trailers, issue-closing annotations) are preserved per
-  `skills/pr/references/pr-description-metadata.md`.
+- **PR description metadata is preserved, content is refreshed:** Before any description rewrite, metadata lines (build
+  links, co-author trailers, issue-closing annotations) and human input are kept; everything else, including prompts or
+  specs inside `<details>`, must match the current design. The one list, shared by every skill that writes a
+  description, is `skills/pr/references/pr-description-metadata.md`.

@@ -85,8 +85,7 @@ reflect the post-push branch state). For patch-replay specifically, also update:
 
 - PR body's commit list / "What's included" section, if present — branch is now one
   squashed commit, not N.
-- Metadata lines (issue-closing annotations, co-author trailers, automation blocks,
-  ticked test-plan checkboxes) — **HARD RULE:** preserve verbatim per
+- **HARD RULE:** keep metadata and human input, and refresh everything else, per
   `skills/pr/references/pr-description-metadata.md`.
 
 No PR yet (skill ran on a local branch) → skip the sync step and stop after the

@@ -4,7 +4,7 @@
 > patch-replay for a large draft, or rebase on explicit opt-in — with conflict
 > resolution, re-validation, and remote-history-safe publishing.
 
-**Version:** 2026.12.11-203621
+**Version:** 2026.12.23-085008
 
 ## Invocation
 
