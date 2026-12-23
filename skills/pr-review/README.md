@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.22-183858`
+**Version:** `2026.12.23-082753`
 
 ## Invocation
 
@@ -24,6 +24,9 @@
 `heavy` always asks before starting; non-interactive callers (e.g. sitrep auto-reviews) fall back to `medium`.
 
 ## Approve Flag
+
+Hold approval for unanswered size or necessity questions. Compare hand-written lines with the smallest change
+that meets the original request before line review. Group three or more symptoms of one design flaw together.
 
 Add `approve` (e.g. `/wk-pr-review medium approve 123`) to submit the review as an approval on your behalf when every
 PR claim is marked Confirmed/Refuted/Unverified, existing comments and bot findings have been processed, and it has

@@ -8,7 +8,7 @@ description: >-
   pending review comments via GitHub API. Modes: light (diff + claims),
   medium (default; harness + arch/functional review), heavy (runs the
   change and every local gate; confirms first). Optional `approve` token
-  submits an approval when no concern or blocker remains; else pending.
+  submits approval only when all gates pass, including size and necessity; else pending.
   Trailing free text = user focus investigated with extra depth.
 argument-hint: '[light|medium|heavy] [approve] [PR number or URL] [focus...]'
 allowed-tools:
@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.22-183858"
+  version: "2026.12.23-082753"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -91,7 +91,7 @@ never the flag.
   `bot_findings_to_validate` item routed through Phase 3); zero `concern:` comments in this review (`blocker` maps
   there in Phase 3); adversarial/arch verdict not `blocked`; no prior own concern still open (Phase 2 re-review); no
   failing required check (live re-query below); current user is not the PR author (GitHub 422s self-approval).
-  `suggestion:`/`question:`/`praise:` never block.
+  No open size or necessity question (Phase 1); other questions, suggestions and praise do not block.
   - Check each precondition against its recorded artifact (claim ledger, Phase 2 queue outcomes), never recall — a
     skipped phase leaves none, so the gate fails closed (approval cannot be withdrawn once submitted).
   - **Required checks are live state — re-query at the gate, never reuse Phase 1 data** (pending then can be green
@@ -127,6 +127,9 @@ ask for number/URL, then `gh pr checkout`.
   Lead size and stack advice with hand-written lines. (Generated bulk inflates size, not review surface.)
   - Data dominates additions → grep path for writers too; check refresh docs before discounting as generated.
     Unclear source → `question:` how refreshed and why in Git.
+- Before line review, summarize the original ticket or thread in one sentence; missing intent → ask, never infer
+  from PR rationale. Estimate the smallest viable hand-written diff. At several times that size, lead with the
+  size question. For each new module, suggest reusing existing results instead of recomputing them where feasible.
 - **Review focus:** description's explicit asks → `review_focus` list of `{topic, files, question, severity-hint}`;
   drop boilerplate.
 - **Claims:** parse description + commit messages for assertions (behavior, "no-op", perf, "tested X", "fixes Y") →
@@ -245,6 +248,8 @@ re-map every verifier `concern` outside correctness/security/data-loss to `sugge
 - Advisory gate prompt/policy diff → specify in brief: `concern` only for wholly unreported real failures.
 
 ## Phase 4: Review comments
+
+Group ≥3 symptoms of one cause into one design comment at its source; keep the highest severity and evidence.
 
 No comment cap. Inline: bugs, suggestions, genuine intent/behavior questions; never narration, generic praise, or bot
 agreements. Default approve-with-concerns; author-facing text says "concern"/"limitation", never "blocker". One to two
