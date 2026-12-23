@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.07-231121 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.23-094933 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -31,7 +31,7 @@ flowchart TD
     B -- Two or more --> B2[Pause for user confirmation / exclusions]
     B2 --> C[Create combined branch from main]
     C --> D[Cherry-pick each Dependabot commit for its manifest change]
-    D --> F[Re-resolve lockfile scoped to named packages, pinned to advertised versions]
+    D --> F[Pin advertised versions and verify lockfile scope]
     F --> V[Regenerate vendored copies a bump invalidates]
     V --> G[Build + tests must pass]
     G --> G2[Audit every major-version change, up or down]
@@ -72,21 +72,17 @@ flowchart TD
   log names the regeneration; a vendored file its package's validator compares
   to the installed version is regenerated and committed with the bump.
 - **Automated external review** is always skipped for dependency-only updates.
-- **Only advertised bumps land** — Dependabot's lockfile is never taken
-  wholesale (clean pick or conflict); it is re-resolved scoped to the named
-  packages and pinned to their advertised versions, and any unadvertised
-  transitive bump is reported and left for a later run. Unsuffixed bundler
-  native-gem platform entries Dependabot adds are dropped.
+- **Only advertised bumps and required companions land.** For Bundler, copy
+  complete spec blocks and matching checksums for the target platforms.
+  Require a byte-identical lock after plain `bundle lock` at each stage.
+  Report omitted transitive bumps, highlighting security fixes.
 - **Container env is not inherited** — a lockfile regen inside a container
   reproduces the provisioning script's registry-credential export in the same
   exec shell; a deterministic red is rerun with forwarded config-override vars
   unset before any bump takes the blame.
-- **Missing private-source credentials fall back to a hand-pin** — a scoped
-  re-resolve fetches every source's index, so an absent credential blocks even
-  public bumps. The hand-pin runs only after wk-cloudsmith's refresh-then-forward
-  sequence fails (a missing API-key env var does not count); each bump is then pinned from Dependabot's lockfile block when
-  base already satisfies its constraints, and local gates are reported
-  unverified with CI as the gate.
+- **Unavailable credentials** — only after [wk-cloudsmith](../wk-cloudsmith/README.md)
+  refresh and forwarding fail, allow unvalidated pins needing no companion
+  changes. Report local gates unverified and require green CI.
 - **Per-bump commits run hooks** — lockfile-only commits are never
   hook-exempt (no `--no-verify` or env disable); a hook that fails because the
   bundle cannot install without an unobtainable credential stops the run for

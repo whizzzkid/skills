@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.07-231121"
+  version: "2026.12.23-094933"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -92,37 +92,30 @@ Branch name: `dependabot/combined-updates`, or `dependabot/combined-updates-<YYY
 
 - Cherry-pick each Dependabot PR's commit(s) for its manifest changes, keeping one commit per upgrade.
 - **HARD RULE: land only the advertised bumps — never take a Dependabot lockfile wholesale, clean pick or conflict.**
-  - Drop the picked lockfile (`git checkout HEAD -- <lockfile>`: the combined branch's pre-pick state), then re-resolve
-    scoped to the PR's named packages (bundler: `bundle lock --conservative --update <names>`; cargo:
-    `cargo update -p <name> --precise <version>`).
-  - Pin each named package to its exact advertised version; a scoped update resolves to the newest release and
-    overshoots Dependabot's target (bundler: edit the lock line, rerun `bundle install` to validate).
-  - Diff the lockfile vs base: only the named packages and companions their exact pins require may move (versions or
-    new platform entries). Report each transitive bump Dependabot carried that the scoped resolve does not need, and
-    leave it for a later run.
-  - Bundler: drop unsuffixed native-gem entries (`<gem> (x.y.z)` with no platform) when `PLATFORMS` names only
-    arch/OS triples that already carry precompiled entries. (Dependabot resolves on the generic `ruby` platform; a
-    scoped re-resolve never adds them.)
-  - Why: a grouped PR's lockfile can carry transitive majors and platform entries its title and body never name, and
-    the Step 1 confirmation covers only the named bumps; Step 4's audit catches them only after they landed.
+  - Restore the pre-pick lockfile (`git checkout HEAD -- <lockfile>`); retain the PR's manifest changes.
+  - Pin advertised versions exactly. For non-Bundler managers, scope resolution to named packages and check for
+    overshoot (Cargo: `cargo update -p <name> --precise <version>`).
+  - Bundler: transplant each named gem's complete spec blocks from the PR lockfile into the current lock, including
+    dependency lines and matching checksums where present. Never add temporary Gemfile pins or use a broad update.
+    - Keep required platform variants. Drop unsuffixed native entries only when `PLATFORMS` lists solely arch/OS
+      triples with matching precompiled entries.
+    - Check constraints against the combined lock. Pull companions only for unmet constraints; recheck recursively.
+      Respect prior pins; conflicts → exclude and report the incompatible bump.
+    - Snapshot each candidate before plain `bundle lock`; require success and byte-identical output before install.
+      Drift → inspect, correct and retry or exclude. For unavailable credentials only, use the fallback below.
+  - Diff against base after install: allow only named pins and required companions, including platform changes.
+    Report omitted transitives, flag security fixes among them and leave them for follow-up (titles can omit majors).
 - Regenerating inside a container (`devcontainer exec`, `docker compose exec`) → reproduce the provisioning script's
   registry-credential export in the same exec shell (re-derive it from that script, or forward the host's refreshed
   credential by name per [wk-cloudsmith](../wk-cloudsmith/README.md); never paste the secret literal into the
   command). Why: a lifecycle script's `export` dies with its shell, so container creation installs fine while every
   later exec session fails registry auth.
-- **A scoped re-resolve needs credentials for every source, not just the bumped package's.** Bundler fetches every
-  Gemfile source's index, so a missing private-source credential (`Authentication is required`) fails even an
-  all-public `bundle lock --conservative --update <gem>`. First run
-  [wk-cloudsmith](../wk-cloudsmith/README.md)'s refresh-then-forward HARD RULE first (resolve probe, setup-tool token
-  group, forward by name); a missing API-key env var is not "unobtainable". All three failed → hand-pin per bump
-  instead (it skips local gates, so never take it while a credential is reachable):
-  - Read the package's spec block from Dependabot's lockfile (`git show origin/<branch>:<lockfile>`); check every
-    dependency constraint in it against the base lockfile's versions.
-  - All satisfied → edit the version line, add any new dependency lines from that block (and its `CHECKSUMS` line when
-    the lockfile has that section), commit (hooks run; next bullet). Any unsatisfied → it needs a transitive bump;
-    exclude that PR and report it.
-  - Report the local install, build, and test gates as unverified (never passed); CI green is then the only gate.
-    (Verified: a scoped update of a public gem fails auth on an unrelated private source.)
+- **Bundler may need credentials for every source**, even for public bumps (`Authentication is required`).
+  Run [wk-cloudsmith](../wk-cloudsmith/README.md)'s refresh-then-forward HARD RULE (resolve probe, setup-tool token
+  group, forward by name); a missing API-key env var alone does not prove credentials unavailable.
+  - Only if all three fail → use the same spec blocks without local validation. Check every dependency against
+    base and prior pins; any required companion change → exclude and report that PR.
+  - Report lock validation, install, build and tests as unverified; require green CI. Hooks remain mandatory.
 - **Per-bump commits are ordinary commits — hooks run, lockfile-only included.** Follow
   [wk-commit](../commit/README.md)'s hook HARD RULE: never `--no-verify` or an env/config disable. A hook that needs an
   installed bundle fails when a source credential is unobtainable → an out-of-reach blocker: stop and ask the user
@@ -135,8 +128,8 @@ Branch name: `dependabot/combined-updates`, or `dependabot/combined-updates-<YYY
 for branch in <dependabot_branches>; do
   git cherry-pick --no-commit "origin/$branch" || true  # a lockfile conflict is resolved below
   git checkout HEAD -- <lockfile>                       # drop Dependabot's lockfile, keep prior picks
-  <scoped_update <named_packages>>                      # then pin each to its advertised version
-  <package_manager_install>
+  <pin_advertised_versions>                            # Bundler: transplant blocks and verify unchanged lock
+  <package_manager_install>                            # except the credential fallback above
   git add <manifest> <lockfile>
   git commit -C "origin/$branch"                        # hooks run: never --no-verify
 done
