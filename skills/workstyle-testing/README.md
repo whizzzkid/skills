@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.12.14-191909`
+**Version:** `2026.12.23-092824`
 
 ## Invocation
 
@@ -20,6 +20,7 @@
 - A helper that fakes `HOME` also unsets the overrides that outrank it (`XDG_*` for XDG-aware tools), loads in every
   suite that runs the tool, and is backed by one test asserting config lands under the fake `HOME`.
 - Tests assert observable behavior, not internal state or private method calls.
+- Preservation tests seed prior values and must fail when the update stops carrying those values forward.
 - Shape/structure assertions never prove a feature works — drive the real path end-to-end against real values instead.
 - Fixtures for framework-produced objects (traces, events, request envs) are built from one captured real instance,
   and at least one example produces them through the real framework path; the capture is redone when a deployed

@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.14-191909"
+  version: "2026.12.23-092824"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -83,9 +83,10 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   config/state dirs for leaked test artifacts. (An absolute override
   beats `$HOME`, so local runs write into the developer's real dirs
   while CI, whose runners set none, stays green.)
-- **Tests assert behavior, not implementation.** Avoid tests that
-  assert internal state or private method calls. Test the
-  observable outcome.
+- **Assert observable behavior**, not internal state or private calls.
+- **Preservation tests:** Seed distinct non-default values before the update.
+  Assert the new result and every retained value. Omit the carry-forward
+  in a negative control; require failure on the missing prior value.
 - **Shape assertions never prove a feature works.** Asserting a
   config/data value equals an expected literal proves the input
   *looks* right, not that the parse → lookup → compare path runs — it
