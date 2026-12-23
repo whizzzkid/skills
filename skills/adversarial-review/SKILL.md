@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.23-082455"
+  version: "2026.12.23-092540"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -59,8 +59,9 @@ metadata:
 3. **One dispatch per change — completion gate owns it.** Every other caller reads
    `.review-playground/.{cleared,blocked}-{HEAD_SHA}.json`; missing means "not yet at the gate", never permission to
    run.
-4. **One re-review only when lineage breaks; waiver is final.** Apply the clearance-lineage rules above. A waiver or
-   fatigue signal stops dispatch for this session in every later step; never re-litigate it.
+4. **One re-review only when lineage breaks; waiver is final.** A replacement design breaks lineage even if smaller
+   or prompted by a finding. Review its delta once at completion, not before push. A waiver or fatigue signal stops
+   dispatch for the rest of the session; never re-litigate it.
 5. **Mechanical first.** Run all sweeps before LLM reasoning.
 6. **Block before negotiate.** Blockers stop the caller. Downgrade severity only with explicit user confirmation.
 7. **Reproduce before claim.** Runtime-behavior findings reproduced in `.review-playground/` or downgraded to
@@ -130,6 +131,10 @@ After sweeps, dispatch one fresh subagent without session context. Give it two b
 introduction-claim, runtime-behavior, absence-claim, intent, design-invariant, artifact-provenance,
 auth-boundary, transaction-state, fail-safe-policy). `category:` values:
 [`references/hunt-categories.md`](references/hunt-categories.md).
+
+- **Check changed contracts.** If a catch-all argument hides required keywords, name and forward them explicitly.
+  For updated messages, test the transition from posting to skipping: should the previous message remain,
+  change or disappear? Check new text against existing output for duplication.
 
 - **Can approval bypass the required review?** Trace every issuing path, including automatic approval. Compare the
   issuer's inputs and thresholds with the consumer's. Require evidence of completed review bound to that approval
@@ -240,8 +245,9 @@ blockers and evidence. Return one verdict.
   fingerprints.
 - **Blocked:** print every blocker and write `.review-playground/.blocked-{HEAD_SHA}.json` with the same metadata plus
   each finding's fingerprint, reproducer, and fix sketch. Caller fixes and re-invokes.
-- **Suggestions only:** print suggestions; offer A/B/C: fix all in-line, clear with TODO, or defer to tracked work. Auto
-  mode defaults to A when every fix-sketch is <10 lines, else B.
+- **Suggestions only:** state cost versus risk, including why a fix may not be worthwhile. Offer A/B/C:
+  fix all in-line, clear with TODO, or defer to tracked work. Auto mode defaults to A for all fixes <10 lines each,
+  else B.
 - **Stack review (Step 1):** write each record once per covered layer head, not only for the top.
 
 Bot reviewers (`*[bot]`) present → also: bots retract and repost replacement threads post-push, so re-fetch after push

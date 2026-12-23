@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.23-082455`
+**Version:** `2026.12.23-092540`
 
 ## Invocation
 
@@ -50,7 +50,9 @@ flowchart TD
   agent or broad credential merely to fetch one.
 - **Clearance follows reviewed work, not SHA equality** — tree-identical rewrites
   preserve the record. Finding-response commits get targeted validation; only
-  unmatched scope, refactor, or logic triggers a delta-scoped review.
+  unmatched scope, refactor, or logic triggers a delta-scoped review. A smaller replacement design is new work.
+- **Review changed contracts.** Check for hidden required keywords, stale output when posting stops, and repeated
+  message text. Weigh the cost of suggestions against the risk they address.
 - **103 mechanical sweeps run unconditionally** before LLM reasoning.
   Lower-frequency shape-specific sweeps live in
   `references/sweep-catalog-extended.md` under the same rule. The catalog covers
