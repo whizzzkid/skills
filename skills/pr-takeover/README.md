@@ -3,7 +3,7 @@
 Take over a pull request being worked on by someone else and drive it to
 completion using the full [`wk-workflow`](../workflow/README.md).
 
-**Version:** `2026.12.04-201130`
+**Version:** `2026.12.23-082849`
 
 ## Purpose
 
@@ -30,6 +30,9 @@ workflow to completion.
 Auto-upgrade from overwrite → stack when new changes exceed 30% of the
 original PR's line-count diff.
 
+Compare the inherited diff with the smallest design that meets the original request. Before planning a shrink
+or replacement, show both sizes and confirm the choice. Deletions still count toward the stack threshold.
+
 ## Key Phases
 
 1. **Parse** — resolve PR number / URL, detect `--stack` flag
@@ -54,7 +57,7 @@ original PR's line-count diff.
 - Every commit carries `Co-Authored-By: <original-author>` — skipped when the sole author is the user (own-PR takeover).
 - Pre-existing test failures are documented, not silently fixed without attribution.
 - Stacking on a draft base surfaces a three-option prompt; auto-mode retargets to the default branch.
-- 30% scope threshold triggers automatic switch to stack mode.
+- Apply the scope threshold under Modes even for a net reduction.
 - Inherited unsigned commits are re-signed right after checkout, before any work, so later-cited SHAs stay stable.
 - A canceled inherited check is read by log before it is called infra — a fail-closed gate can cancel its own build.
 
