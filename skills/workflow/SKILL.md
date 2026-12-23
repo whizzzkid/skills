@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.23-083317"
+  version: "2026.12.23-083619"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -29,6 +29,7 @@ metadata:
 # Workflow
 
 Phases run ascending; review gate = Phase 5.5 (post-publish; no Phase 4).
+See [failure modes by phase](references/failure-modes.md).
 
 ## Mandatory Activation
 
@@ -72,9 +73,9 @@ Execute without asking at each step. First match wins:
 - **Verify mechanism before offering options** — read Y's interface before claiming "accomplish X via Y"; same for
   comments on an external tool's behavior ([how](references/verify-cli-flags.md#tool-behavior-claims)).
 - **Read before asserting a gap** — grep the artifact (yours included) that turn and quote the line, else label it
-  unverified. (Session memory of what you wrote is not the file.)
-- **Announce-and-invoke same turn:** a skill counts only if its `Skill` call is in the response. Presence + routing:
-  [`skill-reference`](references/skill-reference.md).
+  unverified.
+- **Announce-and-invoke same turn:** a skill counts only if its `Skill` call is in the response.
+  [Presence + routing](references/skill-reference.md).
 
 **HARD RULE — needs shell? then no worktree isolation.** `isolation: "worktree"` blocks Bash, Grep, Glob —
 Read/Edit/Write only, with no runtime error. Decide at dispatch: tests, lint, build, commit, push, PR → skip
@@ -98,10 +99,10 @@ PR update report net lines separately for code, tests and docs.
 **HARD RULE:** invoke `wk-plan` before any planning: `Skill(wk-plan, args="<task from session context>")`.
 
 - **Ticket key in context (`[A-Z][A-Z0-9]+-\d+`) → `Skill(wk-jira)` claim first, then `wk-plan`;** re-check live
-  ticket status at every PR create/ready/merge. (The claim rule lives in `wk-jira`, otherwise never loaded.)
+  ticket status at every PR create/ready/merge.
 - Plan supplied → validate only (references resolve, order valid), then Phase 2. Optional sibling-repo work is opt-in:
   confirm before touching another repo.
-- Complex task → `advisor` server tool: [`advisor-tool`](references/advisor-tool.md).
+- Complex task → [`advisor` server tool](references/advisor-tool.md).
 
 **HARD RULE — wait for plan approval before first Edit/Write/Bash write-action (incl. fetching/reading *for* a build).**
 No size exemption ("too small"/"obviously right" both violate). Present → approve → execute; a user-supplied plan is
@@ -113,7 +114,7 @@ approved.
 before any Edit/Write. Linked worktree → resolve paths under `git rev-parse --show-toplevel`. Then check content, not
 just name: after a fetch, `git log --oneline origin/<base>..HEAD` (base = default unless the plan stacks) must list
 only this task's commits; any other → stacked on unmerged work → ask stack vs rebase onto `origin/<base>` before
-editing. (A name check passes on a branch cut from a feature branch; edits then anchor to text that never merged.)
+editing.
 Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent → stop, never force through.
 
 - **Important — probe repo convention before creating any branch, not at PR time.** The current task branch is
@@ -125,14 +126,13 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
   templates, AI policy; full list in Details); record and follow each obligation (issue-first, DCO `Signed-off-by:`,
   commit format, changelog, test/lint, docs build) — the project's rule wins over a wk-* default. Search issues and
   PRs (`--state all`) before any work; duplicate or in-flight PR → stop and ask.
-  Details: [`oss-upstream-contribution`](references/2026-10-23_oss-upstream-contribution.md).
+  [Details](references/2026-10-23_oss-upstream-contribution.md).
 - **Low noise upstream** per Details' low-noise rules; never put internal names, tickets, data, or URLs in public
   text.
 - **Pre-patch routing:** `.md` → [`wk-markdown`](../markdown/README.md); Mermaid → [`wk-mermaid`](../mermaid/README.md);
   arch-bearing → [`wk-arch-review`](../arch-review/README.md) detector, then draft-complete gate.
 - **Scope each phase PR to that phase's stated deliverable.** Multi-phase spec/plan → build only what the current
-  phase needs; scaffolding, jobs, schema fields, config keys, or columns only a later phase uses wait for it. (Pre-built
-  later-phase code inflates review and locks in unvalidated design.)
+  phase needs; scaffolding, jobs, schema fields, config keys, or columns only a later phase uses wait for it.
 - **Important: try removal or simplification before adding code.** Try narrowing a claim before building proof.
   Shared integrations → grep 2–3 sibling repos first within authorized scope.
 - **HARD RULE — weigh every addition against the user's stated goal, not its local edge case.**
@@ -141,46 +141,40 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
     everything else through.
   - User's process choice forces a workaround → say "this is X done by hand; X is simpler" before automating it.
   - A non-interactive or headless run never overwrites a stored machine fact; it keeps the stored value.
-  - (Each addition looked justified alone; together they left the user unable to operate their own setup.)
 - Step by step; after each: (1) tests, (2) `wk-workstyle`, (3) `wk-docs` for affected docs, (4) `wk-commit`. Never
   batch steps, defer docs, or skip tests between commits. Print before/after SHAs on branch-rewriting ops.
 - **HARD RULE — never commit while a parallel agent may hold a mutated file.** Agents possibly live → confirm every
   agent finished, then `git diff` each production file against the intended change; an unexplained hunk blocks the
-  commit. Mutation-testing agents mutate copies, or only files no other agent loads. (Agents share the working tree; a
-  temporary mutant is indistinguishable from a real edit.)
+  commit. Mutation-testing agents mutate copies, or only files no other agent loads.
 - **Cross-cutting changes** (normalization, renames, schema): grep all sites → implement all → commit → one adversarial
   review → ≤1 follow-up.
 - **Artifact sync:** structural change → [sync artifacts](references/doc-sync-mechanics.md), same commit. External
   failure → [reproduce before fixing](references/external-call-reproduction.md).
 - **HARD RULE — a race/ordering bug goes red against unfixed code before the first fix edit.** Reproduce first; green →
-  premise refuted: read the framework path that should produce it, then ask before any edit. (A fix for a race the
-  framework prevents passes every test while its negative control stays green.)
+  premise refuted: read the framework path that should produce it, then ask before any edit.
 
-Edit-scope pre-flights: enumerate every affected site; fix all in one pass before tests:
-[`edit-scope-preflights`](references/edit-scope-preflights.md).
+[Edit-scope pre-flights](references/edit-scope-preflights.md): enumerate every affected site; fix all before tests
+in one pass.
 
 - **A new step inherits only the guards that ran before it.** Step consumes an input → walk entrypoint → new call,
   listing the validations run by that line; every bound or format assumption in code or comments cites one, else guard
-  locally plus a sad-path test whose malformed input passes the earlier, weaker checks. (A bound taken from the
-  validated shape breaks when that validation runs later.)
+  locally plus a sad-path test whose malformed input passes the earlier, weaker checks.
 - **HARD RULE — coupled edits land all-or-nothing.** An edit another edit depends on (a reference and its file, a call
   and its definition, two injections that only work together) → name the coupling invariant, check every precondition
   (each anchor, target, file) before applying any edit, fail loudly on a miss; one sad-path test per absent
   precondition before committing. An edit helper silently skipping a missing anchor needs an explicit guard.
-  (Independent halves reproduce the bug, or wire nothing, on a target missing one anchor.)
 
 Code standards:
 
 - **Version pins** exact (no `latest`/`^`/`~`); **regexes** use named captures; **Bash:** absolute paths, no `cd`.
-  Pin files and more: [`code-standards-extended`](references/code-standards-extended.md).
+  [Pin files and more](references/code-standards-extended.md).
 - **Very important — one command per Bash call.** Never chain with `&&`, `||`, or `;`; independent → parallel,
   dependent → sequential calls (chains defeat per-command review; classifiers block what they cannot decompose).
   Pre-send: split any such call — stage, commit, push are three calls; an edit and its verify grep are two. Surface
   denials; never silently restructure.
-- **CLI flags:** [`verify-cli-flags`](references/verify-cli-flags.md). **Platform-API traps:**
-  [`platform-api-traps`](references/platform-api-traps.md).
+- **[CLI flags](references/verify-cli-flags.md)** and **[platform-API traps](references/platform-api-traps.md)**.
 - **HARD RULE — reuse existing config/secret resolution; never invent parallel overrides.** User names a convention →
-  adopt it. ([`reuse-existing-mechanism`](references/reuse-existing-mechanism.md))
+  adopt it. ([resolution details](references/reuse-existing-mechanism.md))
 
 ## Phase 3: Test
 
@@ -192,7 +186,7 @@ short-circuits provisioning — never build an env for a removed gate; name what
 
 - **An environment failure blocks only the gates that need it.** Registry auth, credentials, daemon, or install
   failure → keep implementing and committing; surface the blocker once (fix CTA, no retry loop) scoped to the gates it
-  leaves unverified; never mark those passed. (Halting writes nothing the user asked for.)
+  leaves unverified; never mark those passed.
 
 Expect a gate to exceed a minute → announce it, run it as a separate background task and stream output
 to a readable log. Report progress during the run; an end-only filter hides activity.
@@ -205,17 +199,15 @@ concurrency, off-by-one). Verify:
 - **Important — "every path" invariant → termination matrix before the first push.** Fix promising no path leaves X
   in state Y → list every way the process ends (each deliberate exit code, uncaught exception, signal, external
   update refused once and twice, crash before vs after the success write); test each cell before publishing.
-  (Path-by-path patching draws one new review finding per push.)
 - Validate transformations with formerly-failing input. **Fix-symptom match:** the fix targets the exact reported
   symptom.
 - **Important — a fast/narrow check is never the authoritative gate; run the full gate.** Pre-commit subsets and
   feature-scoped suite-selector runs are narrow; repo-wide scanners (style, lint-like, localization tests) cover every
-  file, so they gate every change. (A green narrow run feels authoritative while CI stays red.)
+  file, so they gate every change.
 - **Dependent verification fails fast** — run expected-red and green gates separately (one shell → `set -euo pipefail`).
 - **Never take a verdict from `$?` after a pipe** (`wk-workstyle-shell`).
 - **Important — a "slow" build is a hang until its processes prove busy; diagnose before optimizing.** Before
-  changing flags, caching, or parallelism, run the [diagnosis](references/environment-guardrails.md). (A 0%-CPU
-  process is blocked; no flag fixes a lock wait or mixed-toolchain headers.)
+  changing flags, caching, or parallelism, run the [diagnosis](references/environment-guardrails.md).
 - User-loadable artifact: [`build last`](references/2026-08-04_final-development-build.md); generated:
   [`acceptance`](references/2026-08-01_generated-artifact-acceptance.md). Data-only change → compare published set
   membership/count before vs after.
@@ -224,8 +216,8 @@ concurrency, off-by-one). Verify:
   domain priors — cumulative shares never fall as the window widens, one population's shares sum to ~100%, a cutoff or
   event cycle cannot manufacture a zero; (3) prefer full-follow-up cohorts with a complete outcome breakdown over a
   partial-population share; (4) one definition per concept across views; (5) recompute independently before showing
-  the user. (Render and privacy checks pass while a number reads as nonsense to a domain reader.)
-- Shell-script tests: [`shell-script-test-checks`](references/shell-script-test-checks.md).
+  the user.
+- [Shell-script test checks](references/shell-script-test-checks.md).
 
 ## Phase 3.5: Refactor & Deletion-Safety Scan
 
@@ -236,8 +228,8 @@ no longer holds. Classify **Apply now** (reuse helper, lift duplicate, flatten c
 
 Deletion-safety: classify every removed line/symbol/file intentional or accidental; unexplained removal = blocker.
 Live callers, a guard/validation/test dropped without replacement, or a still-imported file (or responsibility not
-moved) → accidental → restore or migrate. Unrelated cleanup → own commit. Detail:
-[`deletion-safety-scan`](references/deletion-safety-scan.md).
+moved) → accidental → restore or migrate. Unrelated cleanup → own commit.
+[Deletion-safety details](references/deletion-safety-scan.md).
 
 ## Phase 3.6: Frontend Live Preview
 
@@ -251,13 +243,11 @@ blocker. Leave the app running → Phase 5.
   → network request counts or a window marker (a re-fetch renders the same text). "Same size/box as X" → equal
   `getBoundingClientRect()` width and height across variants (content-sized labels differ; share one fixed width).
 - **Every capture shared (PR, docs, hand-off) matches HEAD.** Rendered output changed → one capture script re-run for
-  all, overwrite, delete superseded files, then claim the fix; never share one older than the last visual commit. (A
-  stale image outweighs any prose caveat.)
+  all, overwrite, delete superseded files, then claim the fix; never share one older than the last visual commit.
 
 **HARD RULE — lifecycle-dependent UI goes live right after its first wiring commit.** Relies on framework lifecycle
 (persisted/permanent nodes, frame busy state, morphing, cache restore) → drive it in a real browser before docs or PR,
-then add each browser-observed lifecycle step to the fake harness as a regression test. (A hand-rolled fake models only
-the lifecycle its author knew; it passed what the browser broke.)
+then add each browser-observed lifecycle step to the fake harness as a regression test.
 
 ## Phase 5: PR
 
@@ -303,8 +293,7 @@ Fix CI until green, alongside Phase 5.5.
   **interleave** independent tasks.
 - **Wait on a background task's completion notification, never a process-match loop**
   ([per-OS](references/platform-api-traps.md)). Must probe → bracket one char (`[t]ask`).
-- Diagnosis: [`ci-diagnosis-table`](references/ci-diagnosis-table.md). Fix ordering:
-  [`ci-fix-candidate-ordering`](references/ci-fix-candidate-ordering.md).
+- [Diagnosis](references/ci-diagnosis-table.md). [Fix ordering](references/ci-fix-candidate-ordering.md).
 - Fix loop: (1) targeted fix, (2) failing gate locally, (3) `wk-commit`, (4) push, (5) update PR, (6) re-enter. Max 3
   attempts per run, each different; before attempt 3, state the axis varied. After 3, hand off.
 

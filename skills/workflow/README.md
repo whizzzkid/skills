@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.23-083317`
+**Version:** `2026.12.23-083619`
 
 ## Invocation
 
@@ -41,6 +41,8 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+See [failure modes by phase](references/failure-modes.md) for the reasoning behind the checks.
 
 - **Long checks stay visible.** Wait for required approval, then announce and run each check expected to exceed
   a minute in its own background task with a readable log and progress updates.
