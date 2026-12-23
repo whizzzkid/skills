@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.23-003912`
+**Version:** `2026.12.23-082455`
 
 ## Invocation
 
@@ -32,6 +32,9 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Necessity first** — the reviewer estimates the smallest design from the request and diff before seeing the
+  PR rationale. Group related findings by cause without dropping evidence or skipping the full review.
 
 - **Trace approval paths** — compare issuer and consumer rules and verify the approval records the required review,
   not an automatic pass or an earlier status check.

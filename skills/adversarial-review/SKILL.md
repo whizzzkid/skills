@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.23-003912"
+  version: "2026.12.23-082455"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -119,9 +119,13 @@ rule when the trigger matches.
 
 ## Step 3: Fresh Adversarial Subagent
 
-After sweeps, dispatch a fresh subagent with no prior session context. Pipe `git diff "$BASE...HEAD"` directly plus the
-PR title/body purpose section; never hand-transcribe; verify hunk boundaries if excerpting. Make it adversarial,
-objective, naming-aware, and diff-sensitive, and brief it with every stance in
+After sweeps, dispatch one fresh subagent without session context. Give it two briefs in order:
+
+1. **Necessity first.** Pipe the original request and `git diff "$BASE...HEAD"` directly, withholding the PR rationale.
+   Ask for the smallest viable design, estimated lines and what each extra part buys. If intent is missing, ask.
+   Surface a viable simplification before line review; never clear on this pass alone.
+2. Supply the PR title/body purpose. Verify excerpt boundaries; never transcribe hunks. Require adversarial,
+   objective, naming-aware, diff-sensitive review with every stance in
 [`references/subagent-stances.md`](references/subagent-stances.md) (coverage, narrate-why, refactor, relocation,
 introduction-claim, runtime-behavior, absence-claim, intent, design-invariant, artifact-provenance,
 auth-boundary, transaction-state, fail-safe-policy). `category:` values:
@@ -229,7 +233,8 @@ a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff
 
 ## Step 6: Verdict and Records
 
-Deduplicate by `(file, line, category)`, then return one verdict.
+Deduplicate by `(file, line, category)`. Report one design finding per shared cause, retaining all affected sites,
+blockers and evidence. Return one verdict.
 - **Clear:** zero blockers and zero unverified high-confidence runtime claims. Print commit range, HEAD SHA, and counts.
   Write `.review-playground/.cleared-{HEAD_SHA}.json` with SHA, base, timestamp, verdict, counts, and finding
   fingerprints.
