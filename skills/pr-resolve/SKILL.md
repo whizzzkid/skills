@@ -53,7 +53,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.23-082653"
+  version: "2026.12.23-092652"
   model:
     openai: gpt-5.6-terra
 ---
@@ -124,8 +124,10 @@ conversation=N` (fetch all three surfaces) and `pending-self-review: yes|no → 
 
 ## Step 4: Generate Suggestions
 
-- Group verified findings by root cause before proposing fixes. A copy drifting from its source → first consider
-  deleting the copy and using the source. A second bot round with the same cause → reassess the design first.
+- Group verified findings by cause. Prefer deleting divergent copies and linking to one authoritative rule.
+  Repeated bot round on the same cause → reassess the design first.
+- Trace a false finding to the text it quotes, including embedded requirements. If that text is stale,
+  queue a correction at its source, not just a dismissal. Preserve human input and confirm outbound permissions.
 - Record PR additions/deletions and estimate the net change. If fixes grow an already oversized PR, pause for the
   user's decision on the smaller design before Step 6, even in auto mode.
 
