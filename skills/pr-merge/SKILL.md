@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.23-092257"
+  version: "2026.12.23-092432"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -179,6 +179,12 @@ or skipped with reason. Any skip or unanswered follow-up blocks cleanup.
 Step 10 — **HARD RULE — run dead last, after every Step 8 follow-up is resolved.** `{entered_merged}` → audit
 for open children before branch deletion. Removal: [`references/worktree-cleanup.md`](references/worktree-cleanup.md).
 
+- **Partial stack:** Before removing a merged checkout, verify each remaining child's checkout is clean,
+  on the expected branch at its remote tip, with no unfinished integration. Otherwise keep the merged checkout.
+  - Original parent in tested child's ancestry after squash → compare the original parent's full Git tree with
+    the new base's. If identical, require the reconciled child's tree to equal its tested tree, even after a
+    clean auto-merge. Compare resolved `git rev-parse <revision>^{tree}` IDs; missing evidence blocks cleanup.
+  - Different base content → inspect the delta and retest the child; never discard new base changes to force parity.
 - **HARD RULE — the precondition check is the authorization; never ask before removing the merged worktree.** All
   hold → remove, then report: `git status --short` empty after throwaway-artifact cleanup; local `HEAD` is the merged
   PR's `headRefOid` or its ancestor (`git fetch origin "pull/{number}/head"`, then `git merge-base --is-ancestor HEAD

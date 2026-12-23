@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.12.23-092257`
+**Version:** `2026.12.23-092432`
 
 ## Invocation
 
@@ -109,7 +109,9 @@ All five must pass; any failure blocks and reports what needs fixing:
 - **Direct invocation authorizes documented cleanup:** `/wk-pr-merge` deletes the
   merged branch; use `--keep-branch` to opt out. A natural-language merge request
   without a cleanup preference still prompts when the repository default is off.
-- **Worktree removal needs no confirmation** — a clean status, local HEAD equal
+- **Partial stack cleanup waits for ready child checkouts.** For a tree-equivalent squash, verify that reconciliation
+  preserved the tested child tree. Changed base content needs review and retesting.
+- **Worktree removal needs no confirmation** — after these checks, a clean status, local HEAD equal
   to or an ancestor of the merged PR head SHA, and no open PR targeting the branch authorize it,
   even when the worktree is the session's current directory. In that case removal
   and branch delete run as one sequenced call, never in parallel.
