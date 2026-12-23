@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.23-083619"
+  version: "2026.12.23-091908"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -58,8 +58,9 @@ Execute without asking at each step. First match wins:
    parent skill (a parent's "post a comment" step loads nothing; a host attribution reminder is not the footer).
 3. CI fails or review blocks → automatic fix loop, up to 3 attempts.
 4. Terminal directive as a question ("merge?", "push?") → query state, act now; never wait/poll.
-5. Defect diagnosed / analysis done, owning file known → edit it now; never re-state tradeoffs. A turn with no new
-   facts ends in a write.
+5. **Important:** Diagnosis complete, owner known → edit now; never restate tradeoffs. No new facts → end in a write.
+   During authorized comment resolution, correct stale claims even in inherited PR text. Follow commit sync rules
+   for pushes and description edits; report the fixes and any changed review inputs.
 6. Feedback mid-action → recheck authorization before continuing. Apply clarified restrictions to the named
    actor and action; runtime side effects and publishing are separate. Finish only still-authorized work.
 

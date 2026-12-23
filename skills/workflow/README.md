@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.23-083619`
+**Version:** `2026.12.23-091908`
 
 ## Invocation
 
@@ -41,6 +41,9 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Resolve authorized corrections directly.** Fix stale inherited PR text and report changes to review inputs;
+  ask before changing the design or expanding scope.
 
 See [failure modes by phase](references/failure-modes.md) for the reasoning behind the checks.
 
