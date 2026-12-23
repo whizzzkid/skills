@@ -4,7 +4,7 @@
 > and manage the full resolution cycle from branch sync through push, CI
 > polling, and session retro.
 
-**Version:** `2026.12.10-183618`
+**Version:** `2026.12.23-082653`
 
 ## Invocation
 
@@ -44,6 +44,9 @@ sequenceDiagram
 ```
 
 ## Noteworthy
+
+- **Group findings by cause.** Prefer removing divergent copies, revisit recurring bot findings and pause before
+  growing an oversized PR. Report before/after line counts.
 
 - **Resume after compaction:** When the session resumes from a context-compaction
   summary mid-skill, identify the last completed step, confirm the resume point,

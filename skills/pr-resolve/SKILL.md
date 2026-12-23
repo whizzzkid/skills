@@ -53,7 +53,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.10-183618"
+  version: "2026.12.23-082653"
   model:
     openai: gpt-5.6-terra
 ---
@@ -124,6 +124,11 @@ conversation=N` (fetch all three surfaces) and `pending-self-review: yes|no → 
 
 ## Step 4: Generate Suggestions
 
+- Group verified findings by root cause before proposing fixes. A copy drifting from its source → first consider
+  deleting the copy and using the source. A second bot round with the same cause → reassess the design first.
+- Record PR additions/deletions and estimate the net change. If fixes grow an already oversized PR, pause for the
+  user's decision on the smaller design before Step 6, even in auto mode.
+
 - **HARD RULE — honor the user's named target.** Name the exact finding before writing code; multiple findings → ask
   which, never infer; don't act on adjacent findings until the stated one is resolved.
 - **HARD RULE: triage every comment before applying any fix.** One batched pass, never comment-by-comment
@@ -184,7 +189,7 @@ conversation=N` (fetch all three surfaces) and `pending-self-review: yes|no → 
   re-reviews every push and can post a blocking finding after CI turns green.) 1) CI poll via configured skill;
   failed/canceled → surface and exit. 2) CI passes → re-run Step 3; new unresolved → loop Steps 4–9. Cap: 3
   iterations. 3) Before terminal summary: verify remote HEAD = pushed commit, CI terminal.
-- **Step 10 — Final Summary:** template: commands.md §10.
+- **Step 10 — Final Summary:** add before/after PR additions and deletions against the same base to commands.md §10.
 - **Step 11 — Session Retro:** run `wk-retro` on every completion — never silently skip.
 
 ## Post-Completion
