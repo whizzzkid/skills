@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.23-091908"
+  version: "2026.12.24-233207"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -206,7 +206,9 @@ concurrency, off-by-one). Verify:
   feature-scoped suite-selector runs are narrow; repo-wide scanners (style, lint-like, localization tests) cover every
   file, so they gate every change.
 - **Dependent verification fails fast** — run expected-red and green gates separately (one shell → `set -euo pipefail`).
-- **Never take a verdict from `$?` after a pipe** (`wk-workstyle-shell`).
+- Run scratch controls in a separate process with its own working directory. Pin each gate to the intended
+  absolute checkout, including parallel jobs. Verify the runner's exit and expected nonzero test count;
+  never infer success from a log reader or `$?` after a pipe ([wk-workstyle-shell](../workstyle-shell/README.md)).
 - **Important — a "slow" build is a hang until its processes prove busy; diagnose before optimizing.** Before
   changing flags, caching, or parallelism, run the [diagnosis](references/environment-guardrails.md).
 - User-loadable artifact: [`build last`](references/2026-08-04_final-development-build.md); generated:

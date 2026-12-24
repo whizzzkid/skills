@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.23-091908`
+**Version:** `2026.12.24-233207`
 
 ## Invocation
 
@@ -157,6 +157,7 @@ See [failure modes by phase](references/failure-modes.md) for the reasoning behi
   repeat a local gate that already passed for that exact commit.
 - **"Every path" invariants get a termination matrix first:** every exit code, exception, signal, failed external
   update, and crash before/after the success write is listed and tested before the first push.
+- **Isolate scratch controls:** verify each gate’s checkout, runner status and expected test count.
 - **Dependent verification fails fast:** run expected-red proofs separately
   from later green gates, or start a grouped shell command with
   `set -euo pipefail`.
