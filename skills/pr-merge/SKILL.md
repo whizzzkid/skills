@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.24-233001"
+  version: "2026.12.24-233102"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -148,10 +148,11 @@ and stop. "Deferred"/"Follow-up"/"Future work" items → not blockers; collect f
     option offered.)
 
 ```bash
-gh pr merge {number} {selected-method-flag} --delete-branch --repo "{repo_with_owner}"
+gh pr merge {number} {selected-method-flag} --delete-branch --repo "{repo_with_owner}" --match-head-commit {head_sha}
 ```
 
-Always pass `--repo` (forces API merge; avoids worktree checkout failures). Edge cases:
+Pin `{head_sha}` to the head that passed review and CI. Head changed → restart at Step 1; never retry
+without the pin. Always pass `--repo` (forces API merge; avoids worktree checkout failures). Edge cases:
 [`references/merge-edge-cases.md`](references/merge-edge-cases.md).
 
 ## Steps 7–8: Transition the linked ticket, then output follow-ups

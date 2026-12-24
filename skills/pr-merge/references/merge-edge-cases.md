@@ -4,7 +4,7 @@
 
 `gh pr merge` may fail when GitHub's org-level stacked-PRs flags the PR
 server-side, independent of local `gh stack view`. Fallback chain:
-1. `gh pr merge --auto`
+1. `gh pr merge {number} --repo "{repo_with_owner}" --auto --match-head-commit {head_sha}`
 2. `gh stack merge {number} --yes --merge-method {method}`
 3. Both classifier-blocked → surface `gh api repos/{owner}/{repo}/pulls/{number}/merge --method PUT -f merge_method={method}` for the user to run manually.
 

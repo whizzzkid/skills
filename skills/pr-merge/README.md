@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.12.24-233001`
+**Version:** `2026.12.24-233102`
 
 ## Invocation
 
@@ -103,6 +103,7 @@ All five must pass; any failure blocks and reports what needs fixing:
   informational and left open; the Step 6 merge attempt is the ground-truth
   probe of whether branch protection actually counts them.
 - **Squash tree drift:** separate base advances from submitted changes using the actual merge parent.
+- **Pin single-PR merges to the reviewed head.** If the head changes, restart verification.
 - **Active rulesets choose the merge method** — select the first allowed method
   in preference order: squash, rebase, then merge; never probe a forbidden method.
 - **Jira auto-close does not happen via `Closes #N`** — GitHub's
