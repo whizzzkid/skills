@@ -2,7 +2,7 @@
 
 > Use when creating git commits or pushing code. Enforces conventional commits with emoji, commit signing, and safe push behavior.
 
-**Version:** `2026.12.23-085008`
+**Version:** `2026.12.24-235533`
 
 ## Invocation
 
@@ -36,6 +36,8 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Scripted commits:** check branch availability, stop on a failed switch, and verify the active branch before staging.
 
 - **Push is part of the commit sequence**, not a separate step — every commit is followed by a push unless the user has explicitly said not to. Silent skip is a violation, and so is ending the turn with push or PR creation listed as "next". The first push of a brand-new branch with no open PR pushes without asking whenever the session is authorized — any implementation directive under [`wk-workflow`](../workflow/README.md)'s mandated PR lifecycle, a repo mandate, or an explicit publish prompt, in or out of auto mode — and confirms only in exploratory or analysis-only sessions, to avoid orphaned remote branches.
 - **Exactly one emoji per commit subject** — classifiers beat primary action emojis (`📌` beats `🔧` for a pin), and `🤖` is the canonical fallback for agent-authored or mixed-bag commits rather than stacking multiple emojis.

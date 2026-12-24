@@ -25,7 +25,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.23-085008"
+  version: "2026.12.24-235533"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -189,6 +189,11 @@ it produces is agent-created.
   rewritten commits under a **new branch name** and repoint the PR. Never `--no-verify` or otherwise bypass the block.
 
 ### Staging Discipline
+
+- Before creating a branch for scripted commits, check local refs and worktrees for a name collision.
+- Stop explicitly on switch failure (`git switch … || exit 1`); do not rely on `set -e` alone.
+- Before staging the series, require `git branch --show-current` to match the intended branch exactly.
+  Stop on error, detached HEAD, or mismatch (a failed switch can leave the previous branch active).
 
 Delete handoff docs in the same commit as the work they describe. Exclude ephemeral working docs (`docs/plans/`). Verify
 staged set matches intent before grouped commits (`git diff --cached --name-only`). Stage generated artifacts
