@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.24-233207`
+**Version:** `2026.12.24-233316`
 
 ## Invocation
 
@@ -71,6 +71,7 @@ See [failure modes by phase](references/failure-modes.md) for the reasoning behi
 - **Coupled edits land all-or-nothing** — when one edit is useless or harmful without another, Phase 2 names the
   coupling, checks every anchor and target before applying either, fails loudly on a missing one, and adds a sad-path
   test per missing precondition.
+- **Private retries:** verify the target and replay by reference without copying message bodies.
 - **A race goes red before it is fixed** — a race/ordering bug is reproduced against the unfixed code first; a green
   reproduction refutes the premise, and the user is asked before any edit.
 - **A claimed gap cites the file** — before saying an artifact (including one the agent wrote) lacks something, the

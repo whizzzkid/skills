@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.24-233207"
+  version: "2026.12.24-233316"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -151,6 +151,8 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
   review → ≤1 follow-up.
 - **Artifact sync:** structural change → [sync artifacts](references/doc-sync-mechanics.md), same commit. External
   failure → [reproduce before fixing](references/external-call-reproduction.md).
+- Authorized retry of a private record → verify its ID and source position, then use targeted replay.
+  Never copy private bodies to another queue. Stop if the target or duplicate effects are uncertain.
 - **HARD RULE — a race/ordering bug goes red against unfixed code before the first fix edit.** Reproduce first; green →
   premise refuted: read the framework path that should produce it, then ask before any edit.
 
