@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.24-232840 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.24-235809 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -28,7 +28,9 @@ flowchart TD
     B -- No --> Z[Report no eligible updates]
     B -- Exactly one --> S1[Check CI green + major audit]
     S1 --> S2[Approve, merge via wk-pr-merge]
-    B -- Two or more --> C[Create combined branch from main]
+    B -- Two or more --> T{Sole owner and no overlapping PR?}
+    T -- No --> U[Coordinate with peers before proceeding]
+    T -- Yes --> C[Create combined branch from the target base]
     C --> D[Cherry-pick each Dependabot commit for its manifest change]
     D --> F[Pin advertised versions and verify lockfile scope]
     F --> V[Regenerate vendored copies a bump invalidates]
@@ -48,6 +50,9 @@ flowchart TD
 ```
 
 ## Key Rules
+
+- **One batch owner** — check peer sessions and open PRs for shared updates before branching.
+  Coordinate overlaps and recheck before publishing.
 
 - **Discovery** — flag majors and honor explicit exclusions before edits.
   Proceed without a confirmation pause; excluded PRs stay open.

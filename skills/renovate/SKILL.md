@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.24-232840"
+  version: "2026.12.24-235809"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -78,6 +78,11 @@ gh pr review <N> --approve --body "Dependency-only update; CI green."
   merge on a missing approval.
 
 ## Step 2: Create a Combined Branch
+
+- Before branching, list visible peer sessions and open combined PRs for the same repository and base.
+  Compare source PR numbers, not branch names. Notify any peer handling overlapping updates and agree on one owner.
+- Another owner or existing combined PR → report it and stop duplicate work. Unclear overlap → resolve before editing.
+- Recheck for overlapping PRs before publishing; a free branch name does not establish ownership.
 
 ```bash
 git fetch origin
