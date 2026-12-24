@@ -2,7 +2,7 @@
 
 > Use when creating or debugging a devcontainer for a Rails app (or any mise-managed project).
 
-**Version:** `2026.12.23-095315`
+**Version:** `2026.12.24-232726`
 
 ## Invocation
 
@@ -57,6 +57,7 @@ flowchart TD
   post-create steps by hand.
 - **Guard the test suite against dev-only env overrides** — Compose `environment:` applies to every process, so an
   opt-in override also flips the test run; unset it in a test support file and prove the guard with a negative control.
+  For config failures, rerun the same seed without the suspect override inside the container.
   Settle the branch before `devcontainer up` — post-create reads the live tree, so a mid-install switch breaks the bundle.
 - **Prepare the test DB the way CI does** — `RAILS_ENV=test db:prepare` (or `db:reset`) loads seeds into a fresh DB
   and skews count-based tests; use CI's recipe or `db:test:prepare`.

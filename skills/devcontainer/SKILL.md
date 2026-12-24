@@ -15,7 +15,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.12.23-095315"
+  version: "2026.12.24-232726"
   model:
     openai: gpt-5.6-terra
 ---
@@ -251,7 +251,7 @@ docker compose -p "$proj" -f .devcontainer/docker-compose.yml -f <override.yml> 
 | `devcontainer up` fails "building the Docker Compose images" while a plain base build succeeds | Compose bake requests an fs entitlement for the CLI's temp features Dockerfile | Trace-log the real error, prefix `BUILDX_BAKE_ENTITLEMENTS_FS=0` on the CLI call; plain compose only when nothing uses `devcontainer exec` — *`devcontainer up` fails at the image build* |
 | `devcontainer exec` finds no container; hooks that shell into it fail | Stack was started by plain `docker compose`, which never sets the CLI's `devcontainer.local_folder` / `config_file` labels | Fix the build and bring it up via `devcontainer up`; port clash only: stamp both labels in a compose override; ad hoc only: `devcontainer exec --container-id <id>` |
 | Test counts / uniqueness fail on a freshly prepared test DB | `RAILS_ENV=test bin/rails db:prepare` (and `db:reset`) runs `db/seeds.rb` whenever it initializes a DB (seeding defaults on for the primary config in every env) | Mirror CI's test-DB recipe (e.g. `db:drop db:create db:migrate`) or `bin/rails db:test:prepare` (purge + schema load, no seeds) |
-| An untouched spec that reads the real config file fails only inside the container | Compose exports a `CONFIG__<SECTION>__<KEY>` override, which the config library ranks above the YAML file | List names only (`env \| cut -d= -f1 \| command grep '^CONFIG__'`, never values), re-run with `env -u <VAR>`; passes → record the override in the PR test plan, not as a regression |
+| Real-config spec fails only in-container | Compose exports a `CONFIG__<SECTION>__<KEY>` override, which the config library ranks above the YAML file | List names only (`env \| cut -d= -f1 \| command grep '^CONFIG__'`, never values), rerun the same seed with `env -u <VAR>` inside the container; passes → record the override in the PR test plan, not as a regression |
 | `openssl` (or `psych`) native extension fails in `postCreateCommand` | Slim official base image purged its build headers | Install the slim-image apt baseline (Step 1); probe the base with `dpkg -s libssl-dev` |
 | `GemNotFound` right after `postCreateCommand`'s `bundle install` | Branch switched while post-create was installing; the lockfile changed mid-install | Settle the branch first; re-run post-create after any switch |
 
