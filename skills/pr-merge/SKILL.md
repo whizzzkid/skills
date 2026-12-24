@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.23-092432"
+  version: "2026.12.23-235333"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -134,8 +134,10 @@ and stop. "Deferred"/"Follow-up"/"Future work" items → not blockers; collect f
     return to Step 1's stack import and merge via [`references/stack-merge.md`](references/stack-merge.md).
 - **HARD RULE — select from the active ruleset before merging.** Read `allowed_merge_methods` via `wk-gh`
   Step 3; first allowed of squash > rebase > merge. Policy error → re-read rulesets.
-- **Permission preflight (auto mode).** `command grep -rE 'gh pr merge' $HOME/.claude/settings.json
-  .claude/settings*.json`; no allow rule → before the merge call, tell the user the permission layer may refuse it
+- **Permission preflight (auto mode).** Check `$HOME/.claude/settings.json` and existing project settings files
+  (list direct entries in `.claude` matching `settings*.json`; never expand a shell glob). Skip absent files.
+  Run `command grep -F 'gh pr merge' "$file"` per file: 0 → verify an allow entry, 1 → no match, >1 or failed
+  listing → report an incomplete check. No confirmed allow → before merging, warn that permissions may block it
   even with a human approval and green CI, and offer `{url}` (merge it themselves) or a `Bash(gh pr merge:*)` rule
   they add at the scope they pick — this repo's `.claude/settings.local.json` or user-wide (never self-edit
   settings). Then attempt; a denial follows the edge-case path below. (Warning up front turns a denial into a click,

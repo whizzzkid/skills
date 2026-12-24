@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.12.23-092432`
+**Version:** `2026.12.23-235333`
 
 ## Invocation
 
@@ -69,7 +69,8 @@ All five must pass; any failure blocks and reports what needs fixing:
 - **One merge policy per batch** — a request covering several PRs gets one
   stated, confirmed policy (agent merges in a stated order, or the user merges
   them all) applied identically to each PR.
-- **Merge permission is preflighted in auto mode** — with no allow rule for
+- **Merge permission is preflighted in auto mode** — check user settings even without project settings.
+  Report read failures separately. With no confirmed allow rule for
   `gh pr merge`, the user is told before the merge call that the permission
   layer may refuse it even with a human approval, and gets the PR link to merge
   it themselves or an allow rule to add at a scope they pick (this repo or

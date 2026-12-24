@@ -7,11 +7,12 @@ built → wastes the work.
 
 ## Check the write permission before building the payload
 
-```bash
-grep -rE 'gh api repos/.*/pulls/.*/reviews' $HOME/.claude/settings.json .claude/settings*.json 2>/dev/null
-```
+Check `$HOME/.claude/settings.json` and existing project settings files (list direct entries in `.claude`
+matching `settings*.json`; never expand a shell glob). Skip absent files. Per file, run
+`command grep -E 'gh api repos/.*/pulls/.*/reviews' "$file"`. Exit 0 → verify an allow entry; 1 → no match;
+`>1` or failed listing → report an incomplete check.
 
-No match → surface a one-line prompt, then proceed (classifier still gates the
+No confirmed allow → surface a one-line prompt, then proceed (classifier still gates the
 actual POST — this only warns early):
 
 > Self-review posts a review via

@@ -67,8 +67,10 @@ stay pending. Never retry as `COMMENT`. Submitting is irreversible — inline co
 
 Permission-layer denial of the `events` POST (not a hook rewrite) → no retry; leave the pending review in place and
 hand the user its `html_url`, the payload path, and the one-line `gh api … --input <file>`. Preflight in auto mode:
-`command grep -rE 'gh api repos/.*/pulls/.*/reviews' $HOME/.claude/settings.json .claude/settings*.json`; no match →
-warn in the Phase 4 summary that the approval may be refused.
+check `$HOME/.claude/settings.json` and existing project settings files (list direct entries in `.claude` matching
+`settings*.json`; never expand a shell glob). Skip absent files. Run
+`command grep -E 'gh api repos/.*/pulls/.*/reviews' "$file"` per file. Exit 0 → verify an allow entry; 1 → no match;
+`>1` or failed listing → report an incomplete check. No confirmed allow → warn in Phase 4 that approval may be refused.
 
 ## Append to existing pending review
 
