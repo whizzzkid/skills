@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.12.24-233102`
+**Version:** `2026.12.24-235709`
 
 ## Invocation
 
@@ -41,6 +41,9 @@ flowchart TD
 ```
 
 ## Checks Before Merge
+
+Report live auto-merge status before each decision. If enabled with pending gates, warn and offer to disable it
+with authorization. Check timeline events before attributing an unexpected merge.
 
 All five must pass; any failure blocks and reports what needs fixing:
 

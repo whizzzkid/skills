@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.24-233102"
+  version: "2026.12.24-235709"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -56,12 +56,18 @@ Pre-merge checklist → merge → transition ticket → follow-ups → retro →
 ## Step 1: Resolve the PR
 
 ```bash
-gh pr view --json number,title,baseRefName,headRefName,headRefOid,url,reviewDecision,body,state,mergeCommit
+gh pr view --json number,title,baseRefName,headRefName,headRefOid,url,reviewDecision,body,state,mergeCommit,autoMergeRequest
 ```
 
 Extract `{number}`, `{title}`, `{base}`, `{head}`, `{head_sha}`, `{url}`, `{owner}/{repo}` (from URL, never
 `$GITHUB_ORG`), `{body}`, `{state}`, `{merge_sha}`, `{entered_merged}` (default false).
 
+- Read `autoMergeRequest` now and refresh it with `state` before every pre-merge report, including each stack member.
+  Report enabled, off (null), or unknown (missing or failed read). Never promise the PR will wait.
+- Auto-merge enabled with any gate or decision pending → warn immediately and offer to disable it.
+  Require authorization before disabling; recheck state afterward.
+- Unexpected merge → inspect timeline enable, disable and merge events before attributing it.
+  Distinguish who enabled automation from who merged; leave unsupported attribution unknown.
 - **HARD RULE — explicit PR identity owns every scoped command.** Use `{repo_with_owner}` (`{owner}/{repo}`)
   for reads, retargets, merges, branch deletion, verification; `$GITHUB_ORG` only for discovery without an
   explicit repo.
@@ -120,7 +126,7 @@ and stop. "Deferred"/"Follow-up"/"Future work" items → not blockers; collect f
 
 ## Step 6: Merge
 
-- **HARD RULE — re-resolve remote state at every mutation boundary** — `state`, `headRefOid`, `mergeCommit`
+- **HARD RULE — re-resolve at every mutation boundary** — `state`, `headRefOid`, `mergeCommit`, `autoMergeRequest`
   before each push/merge. Already MERGED → skip to Step 7. After an interrupted push/merge, query state + remote
   head before retrying. See [concurrent merge reconciliation](references/concurrent-merge-reconciliation.md).
 - **HARD RULE — retarget stacked children BEFORE merging with `--delete-branch`:**
