@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.23-095144"
+  version: "2026.12.24-232840"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -202,16 +202,17 @@ Step 4 found a major → run Step 6's adversarial review first. Push the branch,
 git push -u origin dependabot/combined-updates
 ```
 
-- **CI gates ready.** Watch checks on the pushed SHA (`gh pr checks <combined> --watch --fail-fast`; Buildkite →
-  [wk-buildkite](../buildkite/README.md)). Red → `wk-workflow` Phase 6 fix loop (max 3 attempts); mark ready only when
-  every required check is green. (Most CI triggers on the PR, so the draft is how CI runs before review.)
+- **Review bot skips drafts** → post self-review, sync verified test boxes and mark ready immediately.
+  Otherwise keep the draft until required checks pass unless the user directs early readiness.
+- Require green CI on the current head before merge. Watch `gh pr checks <combined> --watch --fail-fast`;
+  Buildkite → [wk-buildkite](../buildkite/README.md). Red → [wk-workflow](../workflow/README.md) Phase 6 (3 tries).
 - **One closing keyword per PR, one per line:** `Closes #NNN` per line — never `Closes #NNN, #MMM` (GitHub links only
   the number directly after a keyword; the rest stay open). `Closes` auto-closes pull requests as well as issues on
   merge (field-verified). Only PRs actually applied get a line; Step 7 closes stragglers.
 
 ## Step 6: Skip Optional Gates
 
-- **Automated external review:** skip for dependency-only updates.
+- **Optional external review:** skip for dependency-only updates; retain required repository reviews.
 - **Adversarial review:** run when Step 4 found any major-version change (up or down, direct or transitive) — never
   skip it then. **Run it before the push (latest: while the PR is still draft) and record the verdict in the body.**
   (A user can enable auto-merge on the draft; it merges on green CI before any post-ready gate fires.) Otherwise

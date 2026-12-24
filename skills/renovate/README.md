@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.23-095144 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.24-232840 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -39,7 +39,11 @@ flowchart TD
     H -- No --> J[Skip adversarial review]
     I --> K[Open draft PR, one Closes #N line per original]
     J --> K
-    K --> K2[CI green → mark ready]
+    K --> B1{"Review bot skips drafts?"}
+    B1 -- Yes --> R["Self-review then mark ready immediately"]
+    B1 -- No --> W["Wait for green CI unless directed otherwise"]
+    W --> K2["Require green CI before merge"]
+    R --> K2
     K2 --> L[Post-merge: gh pr close stragglers]
 ```
 
@@ -51,7 +55,8 @@ flowchart TD
   merged via [wk-pr-merge](../pr-merge/README.md) once CI is green; never
   approve red, never push onto Dependabot's branch.
 - **Build, tests, and CI gate the combined PR** — red locally blocks the push;
-  the PR opens as a draft and is marked ready only when CI is green.
+  open a draft and mark ready after self-review if the review bot skips drafts.
+  Otherwise wait for green CI unless directed to mark ready early. Merge still requires green CI.
 - **`Closes #N` auto-closes PRs too** — one keyword per PR, one per line
   (`Closes #NNN, #MMM` closes only the first); Step 7 handles any stragglers.
 - **Every major-version change is audited** — up or down, direct or
@@ -72,7 +77,7 @@ flowchart TD
 - **Vendored copies regenerate with the bump** — the original PR's failing CI
   log names the regeneration; a vendored file its package's validator compares
   to the installed version is regenerated and committed with the bump.
-- **Automated external review** is always skipped for dependency-only updates.
+- Skip optional external reviews for dependency-only updates; repository review requirements still apply.
 - **Only advertised bumps and required companions land.** For Bundler, copy
   complete spec blocks and matching checksums for the target platforms.
   Require a byte-identical lock after plain `bundle lock` at each stage.
