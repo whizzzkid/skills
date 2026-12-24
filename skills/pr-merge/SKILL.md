@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.23-235333"
+  version: "2026.12.24-233001"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -155,6 +155,12 @@ Always pass `--repo` (forces API merge; avoids worktree checkout failures). Edge
 [`references/merge-edge-cases.md`](references/merge-edge-cases.md).
 
 ## Steps 7–8: Transition the linked ticket, then output follow-ups
+
+- **Squash tree differs from tested head** → verify the tested fork, tested tip, squash commit and sole parent.
+  Inspect fork → parent changes separately. Compare fork → tested tip and parent → squash with
+  `git diff --binary <from> <to>` and `git patch-id --stable` on each successful diff.
+  Require one nonempty ID per patch. Equal IDs support patch parity, not byte equality or passing tests
+  (whitespace is ignored). Missing evidence, differing IDs or unexplained changes → investigate before closure.
 
 Step 7: follow [`references/ticket-transition.md`](references/ticket-transition.md). Release requested
 (Step 7.5) → ask draft vs. publish, then `gh release create`.
