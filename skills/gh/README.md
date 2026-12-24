@@ -2,7 +2,7 @@
 
 > Ensures all `gh` CLI and GitHub interactions are scoped to the user's organization via `$GITHUB_ORG`.
 
-**Version:** `2026.12.23-083118`
+**Version:** `2026.12.24-232552`
 
 ## Invocation
 
@@ -124,6 +124,7 @@ flowchart TD
   single-commit repo or a GitHub Support purge, rotating any leaked secret first.
 - **"Can't block merge" is a cited claim:** before calling a check or red build advisory, read the branch's
   ruleset rules and classic protection and cite the required contexts; pipeline config never proves it.
+- **Before stack replay:** verify the fork and ordered open-layer commits; abort on drift.
 - **Stack metadata is not a gate SHA:** use `gh stack view --json` for topology
   and membership, then resolve each pull request's live `headRefOid` with
   `gh pr view` before CI or merge gating.

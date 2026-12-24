@@ -68,7 +68,8 @@ gh extension list | grep -q 'github/gh-stack' \
    git for-each-ref --format='%(refname:short) %(objectname)' refs/heads
    ```
 
-3. Run `gh stack rebase`. Resolve one layer at a time, stage only its resolved
+3. Apply the [stack replay checks](../../gh/SKILL.md#stack-topology-vs-live-pull-request-state).
+   Run `gh stack rebase`. Resolve one layer at a time, stage only its resolved
    paths, then run `gh stack rebase --continue`; repeat until complete.
 4. Unsafe or ambiguous resolution → run `gh stack rebase --abort`; confirm every
    branch matches the snapshot before choosing another strategy.

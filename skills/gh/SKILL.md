@@ -18,7 +18,7 @@ env-vars:
   - GITHUB_TOKEN
 metadata:
   author: whizzzkid
-  version: "2026.12.23-083118"
+  version: "2026.12.24-232552"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -142,6 +142,11 @@ Projections needing shell values (`gh --jq` takes no `--arg`) and endpoint quoti
   unchanged remote and a branch not checked out in any worktree.
   Run `git update-ref refs/heads/<child> <new-tip> <old-tip>` and verify.
   Any failed guard or mismatch → stop and inspect the stack; never overwrite local work.
+- **Before stack replay or sync**, fetch trunk and verify the imported base against
+  `git merge-base --all <trunk> <tip>`. Require one fork and compare ordered replay IDs with
+  `git rev-list --reverse <trunk>..<tip>` restricted to verified open layers (exclude squash-landed parents).
+  Extra, missing or uncertain commits → stop; abort any active replay and verify saved heads.
+  Correct the stack boundary before retrying as a unit; for one open layer, use its verified fork.
 
 ## Step 3: Canonical surface for GitHub writes
 
