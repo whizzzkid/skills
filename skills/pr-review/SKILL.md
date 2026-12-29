@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-221909"
+  version: "2026.12.29-224824"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -153,6 +153,8 @@ ask for number/URL, then `gh pr checkout`.
   - Related PR "pending"/"lands first" → check merge state; if merged, revisit follow-ups. Merged stack parent
     fails `git merge-base --is-ancestor <parent-merge> origin/<base>` → dead intermediate branch; flag inherited diff,
     review only child's commits.
+  - Check each PR commit's files against the final diff. Review surviving changes from merged children too;
+    flag omissions or stale behavior in the title, description or queued squash message (if set) before approval.
   - Named sibling/stack interaction → run `git merge-tree --write-tree` on both pinned heads. Only on success,
     export the tree to a repo-safe scratch path outside system temp. Run applicable codegen, build and affected
     tests within mode limits. Clean merge alone → compatibility Unverified; isolate path failures from regressions.

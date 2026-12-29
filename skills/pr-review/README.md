@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.29-221909`
+**Version:** `2026.12.29-224824`
 
 ## Invocation
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## Noteworthy
 
+- **Merged children:** compare each commit with the final diff and flag stale PR or queued squash text
+  before approval. A child merged into the review branch can expand what ships.
 - **Unchecked properties:** look for measurements in cited CI artifacts before leaving a gap unverified.
   Compare explanations with the original errors in linked PRs; the same symptom can have different causes.
 - **Related changes:** test the combined tree in a scratch location the repo permits. A clean merge proves
