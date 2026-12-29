@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.23-092540"
+  version: "2026.12.29-190048"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -82,15 +82,12 @@ resolvable via `gh pr view` or `git symbolic-ref refs/remotes/origin/HEAD`; writ
 
 ```bash
 DEFAULT=$(git symbolic-ref refs/remotes/origin/HEAD --short 2>/dev/null | sed 's@^origin/@@')
-DEFAULT=${DEFAULT:-main}
 PR_NUM=$(gh pr view --json number --jq .number 2>/dev/null || echo "")
 if [ -n "$PR_NUM" ]; then
   BASE=$(gh pr view "$PR_NUM" --json baseRefName --jq .baseRefName)
 else
-  BASE="$DEFAULT"
+  BASE="${DEFAULT:?Resolve the default branch first}"
 fi
-git fetch origin "$BASE" --quiet
-MERGE_BASE=$(git merge-base HEAD "origin/$BASE")
 ```
 
 - **Stacked PR → review the whole stack once.** `BASE` is a parent layer and a lower layer's head has no clear record →
@@ -99,13 +96,18 @@ MERGE_BASE=$(git merge-base HEAD "origin/$BASE")
   the diff covers. (Per-layer diffs miss cross-layer interactions and multiply dispatches; a top-only record leaves
   every lower layer's merge gate without one.)
 
-Refuse to proceed on uncommitted changes. Build the surface map:
+Refuse uncommitted changes. Fetch the selected base and check history before building the map:
 
 ```bash
-git diff "$BASE...HEAD" --stat
-git diff "$BASE...HEAD" --name-status
-git log "$BASE..HEAD" --oneline
+git fetch origin "$BASE" --quiet
+git rev-parse --is-shallow-repository
 ```
+
+- Complete history → set `MERGE_BASE=$(git merge-base HEAD "origin/$BASE")`. Stop on failure. Use
+  `git diff "$MERGE_BASE" HEAD` with `--stat` and `--name-status`, plus `git log "origin/$BASE..HEAD" --oneline`.
+- Shallow → use the host comparison for the selected base and HEAD, including files, commits and diff.
+  Read pre-change files at its merge-base SHA, not the moving base tip. Pass this evidence to every reviewer;
+  forbid local ancestry diffs. Unverified range or incomplete response → stop.
 
 Per changed file capture: new/modified functions, methods, classes, signatures, CLI flags, env vars, public API entries;
 new/modified tests and fixtures; removed lines, with refactors marked **net-new** vs **relocated**; touched docs, specs,
@@ -122,7 +124,7 @@ rule when the trigger matches.
 
 After sweeps, dispatch one fresh subagent without session context. Give it two briefs in order:
 
-1. **Necessity first.** Pipe the original request and `git diff "$BASE...HEAD"` directly, withholding the PR rationale.
+1. **Necessity first.** Pass the original request and Step 1 diff directly, withholding the PR rationale.
    Ask for the smallest viable design, estimated lines and what each extra part buys. If intent is missing, ask.
    Surface a viable simplification before line review; never clear on this pass alone.
 2. Supply the PR title/body purpose. Verify excerpt boundaries; never transcribe hunks. Require adversarial,
