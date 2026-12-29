@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-225001"
+  version: "2026.12.29-225158"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -84,18 +84,17 @@ Optional: mode (case-insensitive) → `approve` → PR number/URL → focus.
   fine", "ship it"), a prior task, or a dispatching caller's prompt; dispatched subagents and loops never approve
   (approval is irreversible and speaks for the user). Multi-PR `approve` → one pending-only reviewer per PR; the
   parent runs each gate and live re-query; every prompt lists sibling PRs and shared claims (one check per claim).
-- **Approve gate — all must hold at Phase 5, else hold as pending:** every `pr_claims` item marked
-  Confirmed/Refuted/Unverified, each Refuted one commented; Phase 2 completed (threads classified, every
-  `bot_findings_to_validate` item routed through Phase 3); zero `concern:` comments in this review (`blocker` maps
-  there in Phase 3); adversarial/arch verdict not `blocked`; no prior own concern still open (Phase 2 re-review); no
-  failing required check (live re-query below); current user is not the PR author (GitHub 422s self-approval).
-  No open size or necessity question (Phase 1); other questions, suggestions and praise do not block.
-  - Check each precondition against its recorded artifact (claim ledger, Phase 2 queue outcomes), never recall — a
-    skipped phase leaves none, so the gate fails closed (approval cannot be withdrawn once submitted).
-  - **Required checks are live state — re-query at the gate, never reuse Phase 1 data** (pending then can be green
-    or red now). With the head recheck, read `gh pr view --json headRefOid,statusCheckRollup` (`headRefOid` must equal
-    `PR_HEAD`) and the branch's required-status list per [`wk-gh`](../gh/README.md); judge entries by its rollup union
-    rules. Required check pending or not yet posted → not failing; name it in the terminal.
+- **Phase 5 approve gate:** require recorded proof for each item (claim ledger, Phase 2 outcomes), never recall.
+  Missing evidence (e.g. skipped phase) → fail closed; approval is irreversible.
+  - Every `pr_claims` item Confirmed/Refuted/Unverified; comment on each Refuted item.
+  - Phase 2 complete: threads classified, all `bot_findings_to_validate` routed through Phase 3.
+  - No `concern:` here (incl. Phase 3 `blocker`), prior own concern open (Phase 2), or `blocked` adversarial/arch
+    verdict. No open Phase 1 size/necessity question; other questions, suggestions and praise don't block.
+  - User ≠ author (self-approval → 422).
+  - **No failing required check.** Re-query live, never reuse Phase 1 (pending can turn green or red):
+    `gh pr view --json headRefOid,statusCheckRollup` (`headRefOid` must equal `PR_HEAD`) + branch required-status
+    list per [`wk-gh`](../gh/README.md); apply its rollup union rules. Name pending/absent required checks in
+    terminal; neither fails.
 - **HARD RULE — auto-merge makes approval the merge trigger.** That live query also reads `autoMergeRequest`:
   non-null + any `suggestion:`/`question:`/author-actionable `Re:` → disable it before submitting and add the body
   note so comments land first ([mechanics](references/posting-pending-review.md#submit-as-approval-approve-flag-only));
@@ -130,53 +129,50 @@ ask for number/URL, then `gh pr checkout`.
   For each new module suggest reusing results over recomputing where feasible.
 - **Review focus:** description's explicit asks → `review_focus` list of `{topic, files, question, severity-hint}`;
   drop boilerplate.
-- **Claims:** parse description + commit messages for assertions (behavior, "no-op", perf, "tested X", "fixes Y") →
-  `pr_claims`; every mode marks each Confirmed / Refuted / Unverified. Refuted → comment.
-  - Event unreported/unhandled → list in-scope sibling emitters/handlers. Compare events and coverage across
-    inputs beyond changed-field readers; note partial overlap and remaining gaps.
+- **Claims:** extract `pr_claims` from description + commit messages (behavior, no-op, perf, tests, fixes).
+  Every mode: mark each Confirmed/Refuted/Unverified; comment on Refuted.
+  - Event unreported/unhandled → list in-scope sibling emitters/handlers; compare events and coverage across inputs
+    beyond changed-field readers. Note partial overlap and gaps.
   - Empirical (mutations, test counts, gating, "fails without fix") → replay in detached scratch worktree;
-    reading never confirms. `light`: one targeted run/claim or Unverified. Use repo entrypoint (Makefile, CI step,
-    package script); ignore wrong-runner failures. Count tests in all scoped files at head; partial deficit ≠ Refuted.
-  - For each new or changed negative fixture, pass a deliberately forbidden result through the real matcher
-    and scoring gate. Require rejection for that violation before trusting the score; unrun → Unverified.
+    reading never confirms. `light`: one targeted run/claim or Unverified. Use repo entrypoint (Makefile, CI,
+    package script); ignore wrong-runner failures. Count tests in all scoped head files; partial deficit ≠ Refuted.
+  - Each new/changed negative fixture → feed a forbidden result through real matcher and scoring gate.
+    Trust score only on rejection for that violation; unrun → Unverified.
   - Guard claims ("cannot drift", "forces a bump", "no update flag") → replay the guard-test bypass probe in
     [`wk-adversarial-review`](../adversarial-review/README.md) Step 5 (every mode); a bypass → Refuted.
-  - Treat each disclosed "not checked" property as a `pr_claims` item. List each cited CI run's artifacts;
-    inspect relevant measurements for the right revision and conditions. Missing or mismatched → Unverified.
-  - Check comments' proposed causes against verbatim errors in linked PRs; matching symptoms alone don't prove cause.
-  - Recompute all figures (counts, timestamps, CI windows, env-specific failures) from primary data (CI API, logs);
-    rerun author's experiment. Pair by result pattern, not next line (multiline payloads).
-  - Repo tool unavailable → before scripting hash/checksum/count read all normalization (split, trim, line endings,
-    excluded keys); mismatch stays Unverified, never Refuted, until logic matches.
-  - Env-dependent claims ("fails locally", "CI-only") → replay under `env -i HOME="$HOME" PATH="$PATH"`, then add
-    each gating var singly to attribute every difference (an inherited shell env makes a "local" replay CI-like).
-  - Stale-content claims ("a reused image/cache ran old X") → grep which consumer reads the cached copy (a mount or
-    path flag can shadow it), then hash X in a real run's artifact against both commits (embedded is not read).
-  - Related PR "pending"/"lands first" → check merge state; if merged, revisit follow-ups. Merged stack parent
-    fails `git merge-base --is-ancestor <parent-merge> origin/<base>` → dead intermediate branch; flag inherited diff,
+  - Add each disclosed "not checked" property to `pr_claims`. List artifacts per cited CI run; inspect relevant
+    measures for correct revision and conditions. Missing/mismatched → Unverified.
+  - Check comments' causal claims against linked PRs' verbatim errors (same symptom ≠ same cause).
+  - Recompute all figures (counts, timestamps, CI windows, env-specific failures) from CI API/logs or other primary
+    data; rerun author's experiment. Pair by result pattern, not next line (multiline payloads).
+  - Repo tool unavailable → read all normalization (split, trim, line endings, excluded keys) before scripting
+    hash/checksum/count. Mismatch → Unverified, never Refuted until logic matches.
+  - Env-dependent ("local", "CI-only") → replay under `env -i HOME="$HOME" PATH="$PATH"`; add gating vars singly
+    to explain each difference (inherited env can mimic CI).
+  - Stale content (image/cache) → grep which consumer reads cached X (mount/path flag may shadow it); hash X in real run
+    artifact against both commits (embedded ≠ read).
+  - Related PR "pending"/"lands first" → check merge state; revisit follow-ups if merged. Merged stack parent fails
+    `git merge-base --is-ancestor <parent-merge> origin/<base>` → dead intermediate branch; flag inherited diff,
     review only child's commits.
-  - Check each PR commit's files against the final diff. Review surviving changes from merged children too;
-    flag omissions or stale behavior in the title, description or queued squash message (if set) before approval.
-  - Named sibling/stack interaction → run `git merge-tree --write-tree` on both pinned heads. Only on success,
-    export the tree to a repo-safe scratch path outside system temp. Run applicable codegen, build and affected
-    tests within mode limits. Clean merge alone → compatibility Unverified; isolate path failures from regressions.
-  - Governance claims ("only X can change Y", "needs X's review") → read the effective branch rules per
-    [`wk-gh`](../gh/README.md) (`pull_request` rule: `require_code_owner_review`, `required_approving_review_count`),
-    `codeowners/errors`, and recent merges' approvers; bot approvals filling the count void the gate. CODEOWNERS
-    syntax alone never confirms one.
+  - Compare each PR commit's files to final diff; review surviving merged-child changes too. Before approval flag
+    omissions/stale behavior in title, description or queued squash message (if set).
+  - Named sibling/stack interaction → `git merge-tree --write-tree` on both pinned heads. Success only → export tree
+    to repo-safe scratch outside system temp; run applicable codegen, build and affected tests within mode limits.
+    Clean merge alone → compatibility Unverified; isolate path failures from regressions.
+  - Governance (who can change/must review) → read effective branch rules per [`wk-gh`](../gh/README.md)
+    (`pull_request`: `require_code_owner_review`, `required_approving_review_count`), `codeowners/errors` and recent
+    merges' approvers. Bots filling count void gate; CODEOWNERS syntax alone never proves it.
   - Tee full test output to log, never `tail -1`; rerun bare FAIL before trusting.
   - "Fixed"/"addressed" → read cited file at PR head; file lists never prove fixes (base merges add base changes).
-- **Config/frontmatter/policy data:** grep each touched key's readers; judge by consumer, never key name. Any mode/path
-  ignoring it refutes unconditional claims; prove via existing pinning test (external mode setting → `question:`).
-  - In-repo resolver → diff effective base/head outputs, not rows: each touched key, each rule's glob inputs, every
-    actor/modifier. Check loosenings as claims (new rules can activate global modifiers).
-  - Pattern transform claim (scrubber, masker, normalizer) → run randomized sample of claimed class on base/head;
-    report hit rate. (Partial shape matches make one hand-picked value inconclusive either way.)
-  - Multi-stage LLM prompt or policy diff → map each changed rule to its enforcing stage. Read downstream instructions
-    for allowed and forbidden rejection reasons.
-    Compare drops/inputs for the affected check and peers on the same random sample of local run artifacts.
-    Split accuracy claims at the prior change's merge time; require labeled outcomes, not drop rates. Missing evidence
-    or empty sample → Unverified.
+- **Config/frontmatter/policy data:** grep readers per touched key; trust consumer, not name. Any mode/path
+  ignoring it refutes blanket claims; prove via existing pinning test (external mode setting → `question:`).
+  - In-repo resolver → diff effective base/head outputs, not rows, across touched keys, each rule's glob inputs
+    and all actors/modifiers. Check loosenings as claims (new rules may activate global modifiers).
+  - Pattern transforms (scrub/mask/normalize) → random sample of claimed class on base/head; report hit rate
+    (partial matches make one picked value inconclusive).
+  - Multi-stage LLM prompt/policy → map changed rules to enforcing stages; read downstream allowed/forbidden
+    rejection reasons. Compare drops/inputs for affected check and peers on same random local run artifact sample.
+    Split accuracy at prior merge time; require labeled outcomes, not drop rates. Empty/missing → Unverified.
 - Announce: > "Reviewing PR #N (`{mode}`): *title* — X files, Y commits. Base: `{base}`. Author asks: {k}. Claims:
   {c}. Focus: {user_focus | none}."
 - **Architecture:** run the [`wk-arch-review`](../arch-review/README.md) detector over `gh pr diff <n> --name-only`.
@@ -191,18 +187,18 @@ ask for number/URL, then `gh pr checkout`.
 
 Fetch [threads](references/graphql-unresolved-threads.md).
 
-- **Stale** (`position` null, file changed since `updated_at`, or line content differs) → **stale (fixed)** /
-  **stale (unclear)**; otherwise **active**. Absent file named in body → **stale (superseded)** unless renamed:
-  give verifiers old→new path map; match by content, not `path`+`line`.
+- Null `position`, file changed since `updated_at` or line differs → **stale (fixed)** / **stale (unclear)**;
+  else **active**. Missing file named in body → **stale (superseded)** unless renamed: give verifiers old→new
+  paths; match content, not `path`+`line`.
 - **HARD RULE:** Never resolve threads without explicit user consent. Present list, confirm, match by
   `path`+`line`+`body`, resolve via GraphQL mutation.
-- **Queues:** `bot_findings_to_validate` (active bot comments → Phase 3) and exclusion list `(file, line_range,
-  topic)` → prevents dupes. Re-scope bot severity: grep trigger + one hop downstream.
-- **Re-review:** follow up prior own comments before new issues. Edits prove attempts only; run all
-  [per-finding checks](references/re-review-follow-up.md).
-- **Own pending draft** (current user's `state: PENDING`, interrupted run or user draft) → fetch body and
-  `/reviews/{id}/comments` now. Re-verify footer-marked candidates in Phase 3; never exclusion-list or re-review
-  (author hasn't seen them). Keep user's unfootered comments verbatim. Re-anchor, disclose in Phase 4,
+- Queue active bot comments in `bot_findings_to_validate` → Phase 3; re-scope severity via grep of trigger + one hop
+  downstream. Build exclusion list `(file, line_range, topic)` to prevent duplicates.
+- **Re-review:** prior own comments first; edits prove attempts only.
+  Run all [per-finding checks](references/re-review-follow-up.md).
+- **Own pending draft** (`state: PENDING`, interrupted or user-written) → fetch body and `/reviews/{id}/comments` now.
+  Re-verify footer-marked candidates in Phase 3; never exclusion-list or re-review (author hasn't seen them).
+  Preserve user's unfootered comments verbatim. Re-anchor, disclose in Phase 4,
   [recreate or reuse in Phase 5](references/posting-pending-review.md#append-to-existing-pending-review).
 
 ## Phase 3: Adversarial investigation
@@ -216,12 +212,10 @@ Agent verdicts trump static reasoning; drop/revise refuted candidates.
 the real implementation or a faithful harness with adversarial inputs; record PASS/FAIL before Phase 4. Never compose
 comments from un-run reasoning.
 
-- **No container of your own → borrow one only for dependency-injected code** (no DB, network, or shared state); needs
-  real services → Unverified, or ask. Copy/match/scope/cleanup steps:
-  [harness](references/concurrency-lock-harness.md#borrowed-container-probes).
-- **Concurrency/lock findings need real separate connections** — a single-connection spec (transactional fixtures,
-  one snapshot) never faithfully harnesses a deadlock or race claim; compare against a mutant. Winner/losers and
-  stale-snapshot recipes: [harness](references/concurrency-lock-harness.md).
+- No container → borrow only for dependency-injected code (no DB/network/shared state); real services →
+  Unverified or ask. [Copy/match/scope/cleanup](references/concurrency-lock-harness.md#borrowed-container-probes).
+- Locks/concurrency → use real separate connections; compare to mutant (one connection/snapshot as in transactional
+  fixtures can't model races/deadlocks). [Winner/losers + stale snapshots](references/concurrency-lock-harness.md).
 
 **HARD RULE — check derivation before contradicting a figure.** Grep the artifact for its derivation rule; read a timing
 constant's whole comment block before replacing it. Refuted but derivation unstated → clarity suggestion, not drop.
@@ -232,15 +226,15 @@ payload), not just setter code. (Always empty on one trigger path → dead branc
 
 **Every-mode checks:**
 
-- **Shared files:** `command grep -rl` each path; resolve added/edited numbered or named references (rule, step,
-  section) in every consumer. (Same number can mean different rules per includer, invisible in diff.)
-- **Reworded/relaxed headline, warning or severity** ("doesn't block") → test each branch rendering it or its finding
-  (incomplete coverage, muted, collapsed, error). One stale branch refutes it; default-only reviews miss these.
-- **Guard/permission doc edits:** run `git log -S '<phrase>' -- <file>` on old and new wording. Restoring a deliberate
-  base deletion → stale-branch regression disguised as routine edit; verify claimed control at source.
-- **New external API calls:** compare credential scope at mint (workflow `permissions:`, app-token step, service-account
-  role) to documented endpoint requirement. Missing → `question:` naming scope. (Fake HTTP specs pass despite universal
-  production 403 errors; fail-closed handling silently denies.)
+- **Shared files:** `command grep -rl` each path; resolve added/edited numbered/named rule, step or section refs
+  in every consumer (same number can mean different rules per includer, invisible in diff).
+- **Reworded/relaxed headline, warning or severity** → test all branches showing it or its finding (incomplete
+  coverage, muted, collapsed, error). Default-only misses stale branches; one refutes claim.
+- **Guard/permission docs:** `git log -S '<phrase>' -- <file>` on old and new wording. Restored deliberate base
+  deletion → hidden stale-branch regression; verify control at source.
+- **New external API calls:** compare minted scope (workflow `permissions:`, app-token step, service-account role)
+  to documented endpoint need. Missing → `question:` naming scope (fake specs pass despite universal production
+  403 errors; fail-closed silently denies).
 
 **Bot findings:** validate each with the same engine → `Confirmed` / `Refuted` / `Inconclusive`; never skip.
 
@@ -261,13 +255,13 @@ Default approve-with-concerns. Use 1–2 sentences; say "concern"/"limitation", 
 
 - Severity: **`concern:`** critical/security/data-loss (sparingly); **`suggestion:`** style/naming/refactoring
   (default); **`question:`** genuine uncertainty; **`praise:`** non-obvious patterns (generic → omit).
-- **Never post a lintable nit** (width, wrapping, whitespace, import order, quote style), configured or not; a missing
-  lint rule that matters → one change-wide body suggestion to add it. Never review by your own authoring rules.
+- **Never post lintable nits** (width, wrap, whitespace, import order, quote style), configured or not.
+  Important missing lint rule → one change-wide body suggestion to add it. Never apply personal authoring rules.
 - Body: `**{severity}:** {observation}` + optional context/evidence/fix.
-- Requested follow-up tickets → search via [`wk-jira`](../jira/README.md) for the relevant epic before filing;
+- Requested follow-up tickets → search for relevant epic via [`wk-jira`](../jira/README.md) before filing;
   cite confirmed key inline only if safe.
-- Always flag opaque agent-made identifiers in human-facing output, docs or prompts (code-like IDs, batch/round numbers,
-  "rule N" without a repo list) → `suggestion:` for a readable name or legend.
+- Opaque agent-made IDs in human-facing output/docs/prompts (code-like IDs, batch/round numbers, "rule N" without repo
+  list) → always flag with `suggestion:` for readable name/legend.
 - **HARD RULE — attribute agent evidence:** "My agent ran `<X>` and found `<Y>`", never bare "I verified" — in inline
   comments and body. Bare first-person only for the human's own posture.
 - Concrete diff-line replacements → prefer ` ```suggestion ` fences;
