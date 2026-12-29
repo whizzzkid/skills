@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.29-190048`
+**Version:** `2026.12.29-190256`
 
 ## Invocation
 
@@ -86,6 +86,8 @@ flowchart TD
   `.review-playground/` are downgraded from `blocker` to `question`. Every local run is scoped to the changed examples
   (never a suite or whole spec directory) — CI owns full-suite regressions, and mutation cycles inherit that scoping.
   A passing no-op control and each mutant must run the same nonempty set of intended examples.
+  Under broad exception handling, confirm the changed path completed before reporting a survivor.
+  Rerun a non-crashing equivalent if the handler swallowed an exception.
   Every mutant is restored from a pre-mutation playground copy and `cmp`-checked, never through VCS. Mutants include
   reverting a new call site to its old path, so a green caller suite exposes untested wiring.
   A guard test (golden, snapshot, drift check) that kills a mutant is re-run after obeying its own failure message; a

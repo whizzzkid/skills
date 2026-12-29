@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-190048"
+  version: "2026.12.29-190256"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -217,7 +217,9 @@ a hard rule. `question`: genuine uncertainty. Omit hedging, filler, praise, diff
   - Run a passing no-op control with the same filter. Verify the intended examples actually run in both arms;
     zero or mismatched selections invalidate the comparison. Fix the harness before judging the test.
   - Flip a conditional, hardcode a return, swap args, remove an assertion, or revert a new call site to its old path.
-    Green → fake test or untested wiring.
+  - Green under broad exception handling → trace the changed path to completion and check rescue logs.
+    Swallowed exception → rerun an equivalent non-crashing mutant. Unproven completion → inconclusive.
+    Only a confirmed survivor suggests a fake test or untested wiring.
   - Matcher/filter comparing field X → confirm the test fixtures set X to a production-realistic non-zero value; a
     helper's zero default lets a `spec.X == f.X` mutant survive (empty equals empty). Report the fixture gap.
   - Guard test (golden, snapshot, drift/regen check) killing a mutant → obey its failure message literally (paste its
