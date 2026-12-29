@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-190657"
+  version: "2026.12.29-221723"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -147,9 +147,12 @@ ask for number/URL, then `gh pr checkout`.
     each gating var singly to attribute every difference (an inherited shell env makes a "local" replay CI-like).
   - Stale-content claims ("a reused image/cache ran old X") → grep which consumer reads the cached copy (a mount or
     path flag can shadow it), then hash X in a real run's artifact against both commits (embedded is not read).
-  - Related PR "pending"/"lands first" → check merge state; merged → revisit predicted follow-ups. Merged stack parent
+  - Related PR "pending"/"lands first" → check merge state; if merged, revisit follow-ups. Merged stack parent
     fails `git merge-base --is-ancestor <parent-merge> origin/<base>` → dead intermediate branch; flag inherited diff,
     review only child's commits.
+  - Named sibling/stack interaction → run `git merge-tree --write-tree` on both pinned heads. Only on success,
+    export the tree to a repo-safe scratch path outside system temp. Run applicable codegen, build and affected
+    tests within mode limits. Clean merge alone → compatibility Unverified; isolate path failures from regressions.
   - Governance claims ("only X can change Y", "needs X's review") → read the effective branch rules per
     [`wk-gh`](../gh/README.md) (`pull_request` rule: `require_code_owner_review`, `required_approving_review_count`),
     `codeowners/errors`, and recent merges' approvers; bot approvals filling the count void the gate. CODEOWNERS

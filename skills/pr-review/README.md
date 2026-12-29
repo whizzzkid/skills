@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.29-190657`
+**Version:** `2026.12.29-221723`
 
 ## Invocation
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## Noteworthy
 
+- **Related changes:** test the combined tree in a scratch location the repo permits. A clean merge proves
+  only that Git could combine the changes, not that generated output and consumers still agree.
 - **Absence claims:** check whether another emitter or handler observes the same event through a different
   input. Distinguish partial coverage from a complete duplicate.
 - **Prompt changes:** Phase 1 checks which stage can enforce each rule. It compares rejection rates across checks
