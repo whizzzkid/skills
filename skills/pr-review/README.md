@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.29-224824`
+**Version:** `2026.12.29-225001`
 
 ## Invocation
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## Noteworthy
 
+- **Negative fixtures:** check that the scoring gate rejects a deliberately wrong result for the intended
+  reason. A passing score alone cannot show whether the gate reads the fixture's constraints.
 - **Merged children:** compare each commit with the final diff and flag stale PR or queued squash text
   before approval. A child merged into the review branch can expand what ships.
 - **Unchecked properties:** look for measurements in cited CI artifacts before leaving a gap unverified.

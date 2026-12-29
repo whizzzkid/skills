@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-224824"
+  version: "2026.12.29-225001"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -137,6 +137,8 @@ ask for number/URL, then `gh pr checkout`.
   - Empirical (mutations, test counts, gating, "fails without fix") → replay in detached scratch worktree;
     reading never confirms. `light`: one targeted run/claim or Unverified. Use repo entrypoint (Makefile, CI step,
     package script); ignore wrong-runner failures. Count tests in all scoped files at head; partial deficit ≠ Refuted.
+  - For each new or changed negative fixture, pass a deliberately forbidden result through the real matcher
+    and scoring gate. Require rejection for that violation before trusting the score; unrun → Unverified.
   - Guard claims ("cannot drift", "forces a bump", "no update flag") → replay the guard-test bypass probe in
     [`wk-adversarial-review`](../adversarial-review/README.md) Step 5 (every mode); a bypass → Refuted.
   - Treat each disclosed "not checked" property as a `pr_claims` item. List each cited CI run's artifacts;
