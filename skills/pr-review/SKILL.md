@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-221723"
+  version: "2026.12.29-221909"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -139,6 +139,9 @@ ask for number/URL, then `gh pr checkout`.
     package script); ignore wrong-runner failures. Count tests in all scoped files at head; partial deficit ≠ Refuted.
   - Guard claims ("cannot drift", "forces a bump", "no update flag") → replay the guard-test bypass probe in
     [`wk-adversarial-review`](../adversarial-review/README.md) Step 5 (every mode); a bypass → Refuted.
+  - Treat each disclosed "not checked" property as a `pr_claims` item. List each cited CI run's artifacts;
+    inspect relevant measurements for the right revision and conditions. Missing or mismatched → Unverified.
+  - Check comments' proposed causes against verbatim errors in linked PRs; matching symptoms alone don't prove cause.
   - Recompute all figures (counts, timestamps, CI windows, env-specific failures) from primary data (CI API, logs);
     rerun author's experiment. Pair by result pattern, not next line (multiline payloads).
   - Repo tool unavailable → before scripting hash/checksum/count read all normalization (split, trim, line endings,

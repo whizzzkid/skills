@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.29-221723`
+**Version:** `2026.12.29-221909`
 
 ## Invocation
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## Noteworthy
 
+- **Unchecked properties:** look for measurements in cited CI artifacts before leaving a gap unverified.
+  Compare explanations with the original errors in linked PRs; the same symptom can have different causes.
 - **Related changes:** test the combined tree in a scratch location the repo permits. A clean merge proves
   only that Git could combine the changes, not that generated output and consumers still agree.
 - **Absence claims:** check whether another emitter or handler observes the same event through a different
