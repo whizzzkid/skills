@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.23-082753"
+  version: "2026.12.29-190451"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -134,6 +134,8 @@ ask for number/URL, then `gh pr checkout`.
   drop boilerplate.
 - **Claims:** parse description + commit messages for assertions (behavior, "no-op", perf, "tested X", "fixes Y") →
   `pr_claims`; every mode marks each Confirmed / Refuted / Unverified. Refuted → comment.
+  - “Nothing reports or handles this event” → list sibling emitters or handlers in scope. Compare events and
+    coverage across inputs, not just readers of the changed field. Note partial overlap and any remaining gap.
   - Empirical (mutation results, test counts, gating, "fails without the fix") → replay in detached scratch worktree;
     reading never confirms. `light`: one targeted run per claim or Unverified. Use repo entrypoint (Makefile, CI step,
     package script); wrong-runner failures don't count. Count tests across all in-scope files at head;

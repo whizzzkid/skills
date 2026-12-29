@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.23-082753`
+**Version:** `2026.12.29-190451`
 
 ## Invocation
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## Noteworthy
 
+- **Absence claims:** check whether another emitter or handler observes the same event through a different
+  input. Distinguish partial coverage from a complete duplicate.
 - **Prompt changes:** Phase 1 checks which stage can enforce each rule. It compares rejection rates across checks
   on the same sampled runs and tests accuracy claims against labeled outcomes before and after the prior merge.
 - **The review body is the verdict line plus the footer** — with or without concerns. Inline comments carry the
