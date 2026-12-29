@@ -1,6 +1,6 @@
 # wk-sitrep
 
-**Version:** `2026.12.14-181659`
+**Version:** `2026.12.29-185806`
 
 Unified daily ops log backed by a SilverBullet workspace. Replaces
 the former morning and evening standalone skills — no standalone HTML files,
@@ -88,6 +88,8 @@ reported afterwards in the response.
   renders them undecoded), and that every checkbox's `data-done` is exactly
   `true` or `false`. Spans patched in after the first commit come from the same
   generator, never a one-off helper. A same-day re-run regathers or says the earlier gather was reused.
+- **Validation cleanup** — every attempt closes only its own session or tab, even on failure or cancellation.
+  The live page opens after confirmed cleanup; failed closes are reported.
 - **SilverBullet rendering** — no standalone HTML files are generated;
   `live.md` contains SilverBullet HTML blocks that the browser renders.
 - **Standup copy** — copies rich HTML to preserve the three-level list

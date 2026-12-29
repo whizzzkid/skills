@@ -51,7 +51,7 @@ license: MIT
 group: rituals
 metadata:
   author: whizzzkid
-  version: "2026.12.15-172710"
+  version: "2026.12.29-185806"
   model:
     openai: gpt-5.6-terra
 ---
@@ -238,8 +238,12 @@ it equals its git toplevel (may be a parent repo). Recipes: [`bootstrap.md`](ref
   - **Screenshot:** `browser_take_screenshot` and confirm three side-by-side columns.
   - `false` → fix the markup per `wk-silverbullet` Step 6. Never reshape content to pass a clause; a clause that
     rejects canonical markup is the defect — fix the clause.
-  - Verify standup copy per [`standup-copy-block.md`](references/standup-copy-block.md). `browser_close`
-    before `open`, then announce "Live page ready — {X} items, {Y} meetings, {Z} carry-overs."
+  - Verify [standup copy](references/standup-copy-block.md).
+  - **Important:** Track the validation session or tab from creation. In `finally` on every pass (including retries,
+    cancellation and post-commit checks), use `browser_close` for a dedicated session; in a shared browser close
+    only the tab you created. Never close the user's live page.
+  - Confirm closure from the result without relaunching; report failures. Only after verified cleanup and render,
+    `open` and announce "Live page ready — {X} items, {Y} meetings, {Z} carry-overs."
 
   ```bash
   open "http://localhost:$SITREP_PORT/$EMPLOYER/live.md"
