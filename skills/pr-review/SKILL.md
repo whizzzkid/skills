@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-190451"
+  version: "2026.12.29-190657"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -47,8 +47,8 @@ metadata:
 
 # PR Review
 
-Gather context → delegate to [`wk-adversarial-review`](../adversarial-review/README.md) → post encouraging but critical
-inline comments as a pending GitHub review. Needs authenticated `gh` + a GitHub remote.
+Use authenticated `gh` + a GitHub remote. Gather context → [`wk-adversarial-review`](../adversarial-review/README.md)
+→ encouraging but critical inline comments in a pending review.
 
 **HARD RULE:** All GitHub reads/writes follow [`wk-gh`](../gh/README.md). Invoke it (Skill tool) before drafting any
 review body or comment; footer goes on the body and every inline comment.
@@ -59,28 +59,26 @@ unless the user requests it in this task; existing CI output is evidence, not au
 
 ## Review Modes
 
-Optional positional args: mode → `approve` → PR number/URL → remaining focus. Mode (case-insensitive):
-`light` ("quick"/"skim"), `medium` (default), `heavy` ("deep"/"exhaustive"; still confirm).
+Optional: mode (case-insensitive) → `approve` → PR number/URL → focus.
 
-- **`light`** (few minutes): objective static review; validate diff, description, `pr_claims`. **Important:** shorten,
-  never skip Phases 1, 2, 4, 5; complete each. Phase 3: consume existing clearance only, no `wk-adversarial-review`
-  dispatch. Run arch/design detectors; hit → recommend `medium` rerun in terminal instead of dispatching.
-  - Phase 3 proof: one targeted command/test/snippet per logic finding; unrun → `question:`, never `concern:`.
-- **`medium`** (10–15 min): all phases. Harness: probe each changed behavior (invalid/hostile inputs, boundaries,
+- **`light`** ("quick"/"skim"; few minutes): objective static diff, description and `pr_claims` validation.
+  **Important:** shorten but complete Phases 1, 2, 4, 5. Phase 3: existing clearance only; no adversarial dispatch.
+  Run arch/design detectors; hit → recommend `medium` in terminal instead of dispatch.
+  - One targeted Phase 3 command/test/snippet per logic finding; unrun → `question:`, never `concern:`.
+- **`medium`** (default; 10–15 min): all phases.
+  Harness: probe each changed behavior (invalid/hostile inputs, boundaries,
   ordering/concurrency, dependency failure, backward compatibility); trace each changed entrypoint caller → callee.
-- **`heavy`** (unbounded): **HARD RULE — confirm before heavy.** `AskUserQuestion` with the cost (wall time, local
-  processes, dependency installs) before any heavy-only step; declined → `medium`. Non-interactive caller (dispatched
-  subagent, loop) → run `medium`, report "heavy requested, not confirmed". Then add every step in
+- **`heavy`** ("deep"/"exhaustive"; unbounded): **HARD RULE — confirm before heavy.** Before any heavy-only step,
+  `AskUserQuestion` with wall time, local processes and dependency installs. Declined → `medium`; non-interactive
+  (subagent, loop) → `medium`, report "heavy requested, not confirmed". Confirmed → add all
   [heavy steps](references/heavy-mode.md): run the change, every local gate, path matrix.
-  - **Local only:** never deploy, push, hit shared/production environments, or load real customer data (a run
-    verifies, never releases).
+  - **Local only:** never deploy, push, hit shared/production environments or load real customer data (verify only).
 - **Soft time box:** check between phases. Over → finish current phase, post proven findings, list gaps in terminal.
   **Important:** still run phase-owned dispatches and report overrun there (disclosing a skip doesn't count).
 
 ## Approve Flag
 
-`approve` token (case-insensitive) → `APPROVE = true`; absent → pending review only; the word inside focus text is
-never the flag.
+`approve` (case-insensitive) → `APPROVE = true`; absent or only in focus → pending only.
 
 - **HARD RULE — approval needs the literal token from the user in this task.** Never infer it from tone ("looks
   fine", "ship it"), a prior task, or a dispatching caller's prompt; dispatched subagents and loops never approve
@@ -110,10 +108,10 @@ never the flag.
 
 ## Focus Argument
 
-`user_focus` = free text after the last recognized token (quotes optional); empty → none. **Extra care, not
-exclusive scope** — never suppresses other findings. Phase 1 ranks it first; Phase 3 passes it verbatim to
-`wk-adversarial-review`, ≥1 targeted run per item in every mode; outcomes go to the terminal, never the body. Steps:
-[focus steps](references/focus-argument.md).
+`user_focus`: optional free text after last recognized token (quotes optional). **Extra care, not exclusive scope.**
+Never suppress other findings.
+Phase 1 ranks it first; Phase 3 passes verbatim to `wk-adversarial-review`; ≥1 targeted run/item in every mode.
+Report outcomes in terminal only. [Focus steps](references/focus-argument.md).
 
 ## Phase 1: Context
 
@@ -122,29 +120,28 @@ ask for number/URL, then `gh pr checkout`.
 
 - **Verify local HEAD:** `git rev-parse HEAD` vs `headRefOid`. Mismatch → `git pull --ff-only`; pull fails → use
   `gh pr diff` as source of truth; note desync in summary.
-- **Collect:** title, body, linked issues, full diff, changed files, commits, base, size. Count generated files
-  (codegen, lockfiles, snapshots, `linguist-generated`) separately; recommend a stack for large/mixed changes.
-  Lead size and stack advice with hand-written lines. (Generated bulk inflates size, not review surface.)
-  - Data dominates additions → grep path for writers too; check refresh docs before discounting as generated.
-    Unclear source → `question:` how refreshed and why in Git.
-- Before line review, summarize the original ticket or thread in one sentence; missing intent → ask, never infer
-  from PR rationale. Estimate the smallest viable hand-written diff. At several times that size, lead with the
-  size question. For each new module, suggest reusing existing results instead of recomputing them where feasible.
+- **Collect:** title, body, linked issues, full diff, files, commits, base, size. Separate generated counts
+  (codegen, lockfiles, snapshots, `linguist-generated` inflate size, not review surface). Lead size and stack advice
+  with hand-written lines; recommend stacking large/mixed diffs.
+  - Data dominates additions → grep path for writers too; check refresh docs before counting as generated.
+    Unclear → `question:` how refreshed and why in Git.
+- Before line review, summarize original ticket/thread in one sentence. Missing intent → ask, never infer from PR.
+  Estimate minimum viable hand-written diff; several times larger → lead with size question.
+  For each new module suggest reusing results over recomputing where feasible.
 - **Review focus:** description's explicit asks → `review_focus` list of `{topic, files, question, severity-hint}`;
   drop boilerplate.
 - **Claims:** parse description + commit messages for assertions (behavior, "no-op", perf, "tested X", "fixes Y") →
   `pr_claims`; every mode marks each Confirmed / Refuted / Unverified. Refuted → comment.
-  - “Nothing reports or handles this event” → list sibling emitters or handlers in scope. Compare events and
-    coverage across inputs, not just readers of the changed field. Note partial overlap and any remaining gap.
-  - Empirical (mutation results, test counts, gating, "fails without the fix") → replay in detached scratch worktree;
-    reading never confirms. `light`: one targeted run per claim or Unverified. Use repo entrypoint (Makefile, CI step,
-    package script); wrong-runner failures don't count. Count tests across all in-scope files at head;
-    partial shortfall ≠ Refuted.
+  - Event unreported/unhandled → list in-scope sibling emitters/handlers. Compare events and coverage across
+    inputs beyond changed-field readers; note partial overlap and remaining gaps.
+  - Empirical (mutations, test counts, gating, "fails without fix") → replay in detached scratch worktree;
+    reading never confirms. `light`: one targeted run/claim or Unverified. Use repo entrypoint (Makefile, CI step,
+    package script); ignore wrong-runner failures. Count tests in all scoped files at head; partial deficit ≠ Refuted.
   - Guard claims ("cannot drift", "forces a bump", "no update flag") → replay the guard-test bypass probe in
     [`wk-adversarial-review`](../adversarial-review/README.md) Step 5 (every mode); a bypass → Refuted.
-  - Re-derive every cited figure (counts, timestamps, CI windows, "fails in env X not Y") from primary data (CI API,
-    logs); rerun author's experiment. Pair events by result pattern, not next line (multiline payloads).
-  - Scripting hash/checksum/count when repo tool can't run → read all normalization first (split, trim, line endings,
+  - Recompute all figures (counts, timestamps, CI windows, env-specific failures) from primary data (CI API, logs);
+    rerun author's experiment. Pair by result pattern, not next line (multiline payloads).
+  - Repo tool unavailable → before scripting hash/checksum/count read all normalization (split, trim, line endings,
     excluded keys); mismatch stays Unverified, never Refuted, until logic matches.
   - Env-dependent claims ("fails locally", "CI-only") → replay under `env -i HOME="$HOME" PATH="$PATH"`, then add
     each gating var singly to attribute every difference (an inherited shell env makes a "local" replay CI-like).
@@ -157,9 +154,8 @@ ask for number/URL, then `gh pr checkout`.
     [`wk-gh`](../gh/README.md) (`pull_request` rule: `require_code_owner_review`, `required_approving_review_count`),
     `codeowners/errors`, and recent merges' approvers; bot approvals filling the count void the gate. CODEOWNERS
     syntax alone never confirms one.
-  - Tee full test output to a log, never `tail -1`; rerun a bare FAIL before trusting it.
-  - "Fixed"/"addressed" claims → read the cited file at the PR head; a compare range spanning a base merge carries
-    base changes, so a changed-file list never proves a fix.
+  - Tee full test output to log, never `tail -1`; rerun bare FAIL before trusting.
+  - "Fixed"/"addressed" → read cited file at PR head; file lists never prove fixes (base merges add base changes).
 - **Config/frontmatter/policy data:** grep each touched key's readers; judge by consumer, never key name. Any mode/path
   ignoring it refutes unconditional claims; prove via existing pinning test (external mode setting → `question:`).
   - In-repo resolver → diff effective base/head outputs, not rows: each touched key, each rule's glob inputs, every
@@ -183,8 +179,7 @@ ask for number/URL, then `gh pr checkout`.
 
 ## Phase 2: Existing review comments
 
-Fetch, classify stale threads, build the exclusion list via
-[thread query](references/graphql-unresolved-threads.md).
+Fetch [threads](references/graphql-unresolved-threads.md).
 
 - **Stale** (`position` null, file changed since `updated_at`, or line content differs) → **stale (fixed)** /
   **stale (unclear)**; otherwise **active**. Absent file named in body → **stale (superseded)** unless renamed:
@@ -193,20 +188,19 @@ Fetch, classify stale threads, build the exclusion list via
   `path`+`line`+`body`, resolve via GraphQL mutation.
 - **Queues:** `bot_findings_to_validate` (active bot comments → Phase 3) and exclusion list `(file, line_range,
   topic)` → prevents dupes. Re-scope bot severity: grep trigger + one hop downstream.
-- **Re-review:** prior own comments → close the loop before new issues; a modified file proves an attempt, not a fix
-  — run every per-finding check in [follow-up checks](references/re-review-follow-up.md).
-- **Own pending draft** (current user's `state: PENDING` review: interrupted run or user's draft) → fetch its body +
-  `/reviews/{id}/comments` now. Footer-marked = unverified candidates: re-verify in Phase 3, never exclusion-list or
-  re-review entries (the author never saw them). Unfootered = the user's → carry verbatim. Re-anchor, Phase 5
-  recreate-or-reuse, Phase 4 disclosure:
-  [posting-pending-review](references/posting-pending-review.md#append-to-existing-pending-review).
+- **Re-review:** follow up prior own comments before new issues. Edits prove attempts only; run all
+  [per-finding checks](references/re-review-follow-up.md).
+- **Own pending draft** (current user's `state: PENDING`, interrupted run or user draft) → fetch body and
+  `/reviews/{id}/comments` now. Re-verify footer-marked candidates in Phase 3; never exclusion-list or re-review
+  (author hasn't seen them). Keep user's unfootered comments verbatim. Re-anchor, disclose in Phase 4,
+  [recreate or reuse in Phase 5](references/posting-pending-review.md#append-to-existing-pending-review).
 
 ## Phase 3: Adversarial investigation
 
-Scope per [Review Modes](#review-modes). Clearance at `.review-playground/.cleared-{HEAD_SHA}.json` → consume; else
-(`medium`/`heavy`) dispatch `Skill(wk-adversarial-review)`. Prioritize `review_focus`; fold Phase 1 `wk-arch-review`
-findings; mark exclusion-list overlaps `[COVERED]`; map `blocker` → Phase 4 `concern` (`suggestion`/`question` pass
-through). Agent verdicts override static reasoning — drop/revise refuted candidates.
+Per [mode](#review-modes), consume `.review-playground/.cleared-{HEAD_SHA}.json` if present; else
+(`medium`/`heavy`) dispatch `Skill(wk-adversarial-review)`. Prioritize `review_focus`; include Phase 1 `wk-arch-review`
+findings. Mark exclusion hits `[COVERED]`. Map `blocker` → Phase 4 `concern`; keep `suggestion`/`question`.
+Agent verdicts trump static reasoning; drop/revise refuted candidates.
 
 **HARD RULE — logic-bearing findings need empirical proof.** Executable logic (incl. `wk-arch-review` findings) → drive
 the real implementation or a faithful harness with adversarial inputs; record PASS/FAIL before Phase 4. Never compose
@@ -238,40 +232,38 @@ payload), not just setter code. (Always empty on one trigger path → dead branc
   role) to documented endpoint requirement. Missing → `question:` naming scope. (Fake HTTP specs pass despite universal
   production 403 errors; fail-closed handling silently denies.)
 
-**Bot findings:** route each through the same engine → `Confirmed` / `Refuted` / `Inconclusive`; never silently skip.
+**Bot findings:** validate each with the same engine → `Confirmed` / `Refuted` / `Inconclusive`; never skip.
 
-**Verifier severity is a draft.** Quote Phase 4 definitions verbatim in each verifier prompt. Before approval gate,
-re-map every verifier `concern` outside correctness/security/data-loss to `suggestion`.
-(Refute agents inflate severity and block approval on minor issues.)
+**Verifier severity is provisional** (refuters inflate minor issues, blocking approval):
 
-- Require each verifier's `blocker` preconditions; map by reachability: shipped defaults (also if unstated), non-default
-  config (even typo) → `suggestion`, unpinned external behavior → `question`. (Custom-only data loss isn't critical
-  as shipped.)
-- Advisory gate prompt/policy diff → specify in brief: `concern` only for wholly unreported real failures.
+- Quote Phase 4 definitions verbatim in every verifier prompt. Before approval gate downgrade every verifier
+  `concern` outside correctness/security/data-loss to `suggestion`.
+- Require each verifier's `blocker` preconditions. Assume shipped defaults if unstated; non-default config
+  (even typo) → `suggestion` (custom-only data loss isn't critical as shipped); unpinned external behavior → `question`.
+- Advisory gate prompt/policy diff → brief: `concern` only for wholly unreported real failures.
 
 ## Phase 4: Review comments
 
-Group ≥3 symptoms of one cause into one design comment at its source; keep the highest severity and evidence.
+Group ≥3 symptoms per cause into one design comment at source; keep highest severity and evidence.
 
-No comment cap. Inline: bugs, suggestions, genuine intent/behavior questions; never narration, generic praise, or bot
-agreements. Default approve-with-concerns; author-facing text says "concern"/"limitation", never "blocker". One to two
-sentences.
+No cap. Inline: bugs, suggestions, genuine intent/behavior questions; no narration, generic praise or bot agreements.
+Default approve-with-concerns. Use 1–2 sentences; say "concern"/"limitation", never "blocker" to authors.
 
 - Severity: **`concern:`** critical/security/data-loss (sparingly); **`suggestion:`** style/naming/refactoring
   (default); **`question:`** genuine uncertainty; **`praise:`** non-obvious patterns (generic → omit).
 - **Never post a lintable nit** (width, wrapping, whitespace, import order, quote style), configured or not; a missing
   lint rule that matters → one change-wide body suggestion to add it. Never review by your own authoring rules.
 - Body: `**{severity}:** {observation}` + optional context/evidence/fix.
-- User requests follow-up tickets → search for the relevant epic via [`wk-jira`](../jira/README.md) before filing;
-  cite the confirmed key inline only where safe to share.
-- **Always flag opaque agent-made identifiers on a human surface** (posted output, docs, prompts): code-like IDs,
-  batch/round numbers, "rule N" with no list defined in the repo → `suggestion:` asking for a readable name or legend.
+- Requested follow-up tickets → search via [`wk-jira`](../jira/README.md) for the relevant epic before filing;
+  cite confirmed key inline only if safe.
+- Always flag opaque agent-made identifiers in human-facing output, docs or prompts (code-like IDs, batch/round numbers,
+  "rule N" without a repo list) → `suggestion:` for a readable name or legend.
 - **HARD RULE — attribute agent evidence:** "My agent ran `<X>` and found `<Y>`", never bare "I verified" — in inline
   comments and body. Bare first-person only for the human's own posture.
-- Prefer ` ```suggestion ` fences for concrete diff-line replacements; whitespace, range, and out-of-diff rules:
-  [fence rules](references/suggestion-fences.md).
-- Quoted hostile payloads (repro strings, test inputs) → code span or fence, never bare, in own and the user's drafts
-  (a bare `@<team>` mention, `#<n>` ref, or URL pings or links live on post).
+- Concrete diff-line replacements → prefer ` ```suggestion ` fences;
+  [whitespace, ranges, out-of-diff rules](references/suggestion-fences.md).
+- Wrap hostile payloads (repros, inputs) in code spans/fences in both drafts (agent and user);
+  bare `@<team>`, `#<n>` or URL pings or links on post.
 - **HARD RULE — no duplicates** (same file/line range + same concern). Check the Phase 2 exclusion list. Human dup →
   skip if it holds; reply only with new info or evidenced disagreement. Bot dup → Phase 3 outcome per
   [bot validation](references/bot-finding-validation.md); Confirmed → silent skip.
@@ -280,9 +272,8 @@ sentences.
 - Answer every author `review_focus` item inline or in body `Re: <question>` (unanswered = gap); mark
   `answered: inline | body | open`. `source: user` items → terminal only ([Focus Argument](#focus-argument)).
 
-Present a numbered summary (`1. [concern] src/auth.ts:42 — description`), then go straight to Phase 5 the same turn —
-never ask "post as pending review?". Own pending draft (Phase 2) → end the summary with its recreate-or-reuse
-disclosure — a disclosure, never a question.
+Show numbered summary (`1. [concern] src/auth.ts:42 — description`). End with Phase 2 draft recreate-or-reuse
+disclosure if applicable. Never ask to post; proceed directly to Phase 5 this turn.
 
 ## Phase 5: Post review
 
