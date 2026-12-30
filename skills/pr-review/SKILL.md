@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-225158"
+  version: "2026.12.30-233402"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -85,7 +85,9 @@ Optional: mode (case-insensitive) → `approve` → PR number/URL → focus.
   (approval is irreversible and speaks for the user). Multi-PR `approve` → one pending-only reviewer per PR; the
   parent runs each gate and live re-query; every prompt lists sibling PRs and shared claims (one check per claim).
 - **Phase 5 approve gate:** require recorded proof for each item (claim ledger, Phase 2 outcomes), never recall.
-  Missing evidence (e.g. skipped phase) → fail closed; approval is irreversible.
+  Missing evidence → fail closed (irreversible).
+  - Treat a user preference for smaller PRs as focus, not itself an open question. Still assess size in Phase 1.
+    Unmet approval condition or unresolved size/necessity question → pending. Ambiguous intent → ask once first.
   - Every `pr_claims` item Confirmed/Refuted/Unverified; comment on each Refuted item.
   - Phase 2 complete: threads classified, all `bot_findings_to_validate` routed through Phase 3.
   - No `concern:` here (incl. Phase 3 `blocker`), prior own concern open (Phase 2), or `blocked` adversarial/arch

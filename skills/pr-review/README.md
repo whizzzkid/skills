@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.29-225158`
+**Version:** `2026.12.30-233402`
 
 ## Invocation
 
@@ -25,8 +25,10 @@
 
 ## Approve Flag
 
-Hold approval for unanswered size or necessity questions. Compare hand-written lines with the smallest change
-that meets the original request before line review. Group three or more symptoms of one design flaw together.
+A preference for smaller PRs directs the review. It does not block approval on its own. Clarify ambiguous wording
+before reviewing. Hold approval for unmet conditions or unanswered size or necessity questions. Before line review,
+compare hand-written lines with the smallest change that meets the original request. Group three or more symptoms
+of one design flaw together.
 
 Add `approve` (e.g. `/wk-pr-review medium approve 123`) to submit the review as an approval on your behalf when every
 PR claim is marked Confirmed/Refuted/Unverified, existing comments and bot findings have been processed, and it has
