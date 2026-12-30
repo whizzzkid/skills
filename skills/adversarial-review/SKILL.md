@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.29-190256"
+  version: "2026.12.30-221824"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -252,6 +252,8 @@ blockers and evidence. Return one verdict.
 - **Suggestions only:** state cost versus risk, including why a fix may not be worthwhile. Offer A/B/C:
   fix all in-line, clear with TODO, or defer to tracked work. Auto mode defaults to A for all fixes <10 lines each,
   else B.
+- **Second opinion (2.0):** If the tool fails before returning a review, record `not run` and the error in each
+  verdict record and the hand-off. Keep clearance blocked until a clean run; a failed launch is not zero findings.
 - **Stack review (Step 1):** write each record once per covered layer head, not only for the top.
 
 Bot reviewers (`*[bot]`) present → also: bots retract and repost replacement threads post-push, so re-fetch after push

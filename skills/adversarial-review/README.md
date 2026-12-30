@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.29-190256`
+**Version:** `2026.12.30-221824`
 
 ## Invocation
 
@@ -32,6 +32,9 @@ flowchart TD
 ```
 
 ## Noteworthy
+
+- **Second opinion:** A tool failure before review blocks clearance. Each verdict record and the hand-off
+  report `not run` with the error.
 
 - **Shallow history** — use a complete host comparison and its merge-base files throughout the review.
   Stop if the range or coverage cannot be verified.
