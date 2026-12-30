@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.24-233316`
+**Version:** `2026.12.30-221953`
 
 ## Invocation
 
@@ -16,7 +16,7 @@
 ```mermaid
 flowchart TD
     A[Phase 1: wk-plan] --> B[Phase 2: Implement]
-    B --> B1[Each step: tests → wk-workstyle → wk-docs → wk-commit]
+    B --> B1[Each step: tests → wk-workstyle → wk-docs → capture audit → wk-commit]
     B1 --> C[Phase 3: Test — happy + sad + edge]
     C --> C1[Phase 3.5: refactor/reuse scan]
     C1 --> C2[Phase 3.6: frontend live preview when UI changes]
@@ -97,8 +97,9 @@ See [failure modes by phase](references/failure-modes.md) for the reasoning behi
   [`wk-learn`](../learn/README.md) immediately on a correction, scope redirect, user-supplied fix (even one not
   phrased as a correction), self-caught error (a verifier refuting a claim or a negative control that stays green counts, even mid fix loop), or
   tool/environment/API failure that needed a workaround (a refused or 4xx call that changed the next command counts,
-  even when a skill documents the fallback), before continuing; also invoke it after every skill run. Labelled
-  VERY-HIGH-PRIORITY (rung 7); a size challenge or repair of your own output
+  even when a skill documents the fallback), before continuing; also invoke it after every skill run.
+  Phase 2 checks capture before retries and audits qualifying failures before each commit.
+  A size challenge or repair of your own output
   (corrected PR body, replaced watcher, fallback after an API error) is a trigger.
   Phase 8 only audits that capture.
 - **No opt-out, no size exemption** — "this is small" and "just a quick fix" are explicitly

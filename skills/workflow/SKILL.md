@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.24-233316"
+  version: "2026.12.30-221953"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -142,8 +142,11 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
     everything else through.
   - User's process choice forces a workaround → say "this is X done by hand; X is simpler" before automating it.
   - A non-interactive or headless run never overwrites a stored machine fact; it keeps the stored value.
-- Step by step; after each: (1) tests, (2) `wk-workstyle`, (3) `wk-docs` for affected docs, (4) `wk-commit`. Never
-  batch steps, defer docs, or skip tests between commits. Print before/after SHAs on branch-rewriting ops.
+- After each step: (1) tests, (2) `wk-workstyle`, (3) `wk-docs` for affected docs, (4) capture audit, (5) `wk-commit`.
+  Never batch steps, defer docs, or skip tests between commits. Print before/after SHAs on branch-rewriting ops.
+  - Failed gate → apply Mandatory Activation before fixing, retrying or switching environments, in the same response.
+  - Before each commit, match qualifying failures since the last commit or task start to their learning records.
+    Capture omissions now; flag late capture for the retro. Never wait for this audit to start capture.
 - **HARD RULE — never commit while a parallel agent may hold a mutated file.** Agents possibly live → confirm every
   agent finished, then `git diff` each production file against the intended change; an unexplained hunk blocks the
   commit. Mutation-testing agents mutate copies, or only files no other agent loads.
