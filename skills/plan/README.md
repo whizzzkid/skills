@@ -2,7 +2,7 @@
 
 > Use when planning any non-trivial task — grills for ambiguities, researches the codebase in parallel, validates from multiple personas, and produces an explicitly-numbered, agent-parallelizable plan ready for [wk-workflow](../workflow/README.md) execution.
 
-**Version:** `2026.12.11-233446`
+**Version:** `2026.12.30-233521`
 
 ## Invocation
 
@@ -78,6 +78,7 @@ Before agent dispatch, clear these gates in order:
 
 Run these probes during research and validation:
 
+- **Entry points** — keep an in-flow feature in that flow. Add a separate command, flag or alias only on request.
 - **Prefactor probe** — lift shared logic before adding a new caller of an existing pattern.
 - **Intra-file duplication probe** — grep large mixed-content files before adding a new block.
 - **Spec pre-flight** — extend an in-flight spec on an open PR before creating a new one, unless the overlap

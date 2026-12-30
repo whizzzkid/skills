@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.11-233446"
+  version: "2026.12.30-233521"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -112,7 +112,10 @@ defensive than asked.
 List every approach the plan introduces that the user did not name: **unrequested mechanism** (auth scheme,
 transport, caching, retry chain the task didn't mention); **unrequested generality** (parameterized where concrete was
 asked; Rule of Three); **unrequested hardening/breadth** (guards for out-of-scope inputs; systems outside target).
-Surviving → one-line rationale; otherwise drop; uncertain → `[HUMAN-IN-LOOP]` with simplest alternative.
+Justify each survivor in one line; drop the rest. Uncertain → `[HUMAN-IN-LOOP]` with simplest alternative.
+
+- **Important:** Feature requested inside an existing flow → change only that flow. Drop parallel entry points
+  (subcommand, flag, alias) unless explicitly requested. Naming a feature doesn't request a command.
 
 - **Frequency probe — runbook before code.** Before planning a new command, script, or tests, establish how often the
   task runs. Once or twice, on machines the user controls → plan copy-paste steps with safety checks (back up → verify
