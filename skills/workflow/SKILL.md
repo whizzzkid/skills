@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.31-234842"
+  version: "2026.12.31-235233"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -85,11 +85,10 @@ isolation, or the coordinator runs those shell ops on worktree paths after agent
 **Continuity:** the Phase 1 plan is the session contract: enumerate every deliverable before acting. Interrupted →
 update plan, re-state top item, resume earliest incomplete.
 
-- **Important — diff the plan at every batch boundary, not only at the end.** List done vs remaining against the
-  original plan; start the next item without asking when the originating directive ("fix all") covers it. A
-  sub-agent's "targets met" is not plan completion.
-- Item not being done → defer it explicitly, with a reason, same message; never drop it silently. A mid-work gap that
-  defeats the ticket's stated outcome is in scope — fix it or ask, never self-defer.
+- **Important — every batch boundary:** list done vs remaining against original plan; continue covered items
+  without asking (“fix all”). A sub-agent meeting targets ≠ plan completion.
+- Explicitly defer omissions with reasons in the same message. Gaps defeating ticket outcome are in scope →
+  fix or ask, never self-defer.
 
 ## Phase 1: Plan
 
@@ -193,68 +192,58 @@ Tests running a tool's `init`/`apply` (host-mutating) → container only, never 
 short-circuits provisioning — never build an env for a removed gate; name what stays unverified. Mixed toolchains:
 [announce subsystem ownership](references/environment-guardrails.md).
 
-- **An environment failure blocks only the gates that need it.** Registry auth, credentials, daemon, or install
-  failure → keep implementing and committing; surface the blocker once (fix CTA, no retry loop) scoped to the gates it
-  leaves unverified; never mark those passed.
-
-Expect a gate to exceed a minute → announce it, run it as a separate background task and stream output
-to a readable log. Report progress during the run; an end-only filter hides activity.
-
-Cover **happy** (expected flow), **sad** (failures, invalid input, error handling), **edge** (boundaries, nulls,
-concurrency, off-by-one). Verify:
-
-- All tests pass; each commit passes independently. **Local lint before every push** — inspect hook config for every
-  pre-push gate. Re-run every gate on final HEAD, not a mid-session snapshot.
-- **Important — "every path" invariant → termination matrix before the first push.** Fix promising no path leaves X
-  in state Y → list every way the process ends (each deliberate exit code, uncaught exception, signal, external
-  update refused once and twice, crash before vs after the success write); test each cell before publishing.
-- Validate transformations with formerly-failing input. **Fix-symptom match:** the fix targets the exact reported
-  symptom.
-- **Important — a fast/narrow check is never the authoritative gate; run the full gate.** Pre-commit subsets and
-  feature-scoped suite-selector runs are narrow; repo-wide scanners (style, lint-like, localization tests) cover every
-  file, so they gate every change.
-- **Dependent verification fails fast** — run expected-red and green gates separately (one shell → `set -euo pipefail`).
-- Run scratch controls in a separate process with its own working directory. Pin each gate to the intended
-  absolute checkout, including parallel jobs. Verify the runner's exit and expected nonzero test count;
-  never infer success from a log reader or `$?` after a pipe ([wk-workstyle-shell](../workstyle-shell/README.md)).
-- **Important — a "slow" build is a hang until its processes prove busy; diagnose before optimizing.** Before
-  changing flags, caching, or parallelism, run the [diagnosis](references/environment-guardrails.md).
-- User-loadable artifact: [`build last`](references/2026-08-04_final-development-build.md); generated:
-  [`acceptance`](references/2026-08-01_generated-artifact-acceptance.md). Data-only change → compare published set
-  membership/count before vs after.
-- **Important — a published statistic passes a meaning check, not only a render check.** Before shipping a data
-  artifact (chart, dashboard, report): (1) state each number's population and denominator in one sentence; (2) test
-  domain priors — cumulative shares never fall as the window widens, one population's shares sum to ~100%, a cutoff or
-  event cycle cannot manufacture a zero; (3) prefer full-follow-up cohorts with a complete outcome breakdown over a
-  partial-population share; (4) one definition per concept across views; (5) recompute independently before showing
-  the user.
+- **Isolate environment failures** (registry auth, credentials, daemon, install): keep implementing and committing.
+  Block only dependent gates. Report once with remedy and affected gates; never loop retries or claim they passed.
+- Expect >1 minute → announce; run separately in background, stream to readable log, report progress
+  (no end-only filter).
+- Cover **happy** (expected flow), **sad** (failure, invalid input, error handling), **edge** (bounds, nulls,
+  concurrency, off-by-one). Pass all tests per commit; lint locally before every push. Inspect hook config for all
+  pre-push gates; rerun every gate on final HEAD.
+- **Important — “every path” invariant:** before first push, list and test every termination: deliberate exit codes,
+  uncaught exceptions, signals, external update refused once/twice, crashes before/after success write.
+- Target exact reported symptom; validate transformations on formerly failing input.
+- **Important — run full gate.** Pre-commit subsets and feature selectors never suffice; repo-wide scanners (style,
+  lint-like, localization tests) check every file → gate every change.
+- **Fail fast:** separate expected-red and green gates (one shell → `set -euo pipefail`).
+- Isolate scratch controls by process and working directory. Pin all gates (parallel too) to intended absolute checkout.
+  Verify runner exit and expected nonzero test count, never log reader or post-pipe `$?`
+  ([wk-workstyle-shell](../workstyle-shell/README.md)).
+- **Important — presume slow builds hung until processes prove busy.** [Diagnose](references/environment-guardrails.md)
+  before changing flags, caching or parallelism.
+- User-loadable: [build last](references/2026-08-04_final-development-build.md); generated:
+  [acceptance](references/2026-08-01_generated-artifact-acceptance.md). Data-only → compare published membership/count
+  before vs after.
+- **Important — check meaning before publishing statistics** (chart, dashboard, report):
+  - State population and denominator per number in one sentence; use one definition per concept across views.
+  - Test priors: cumulative shares never fall with wider windows; shares per population total ~100%;
+    cutoffs/event cycles cannot create zeros.
+  - Prefer full-follow-up cohorts with complete outcome breakdown to partial shares.
+  - Recompute independently before showing user.
 - [Shell-script test checks](references/shell-script-test-checks.md).
 
 ## Phase 3.5: Refactor & Deletion-Safety Scan
 
-Scan every new/modified function for existing helpers, repeated literals, near-duplicates (≥3 lines), nested
-conditionals, re-implemented patterns. Post-correction → re-diff the full change set; revert hunks whose justification
-no longer holds. Classify **Apply now** (reuse helper, lift duplicate, flatten conditional — one commit; re-run tests),
-**Defer** (TODO in PR "Follow-ups"), **Skip** (no real win).
-
-Deletion-safety: classify every removed line/symbol/file intentional or accidental; unexplained removal = blocker.
-Live callers, a guard/validation/test dropped without replacement, or a still-imported file (or responsibility not
-moved) → accidental → restore or migrate. Unrelated cleanup → own commit.
-[Deletion-safety details](references/deletion-safety-scan.md).
+- Check new/changed functions for existing helpers, repeated literals, near-duplicates (≥3 lines), nested
+  conditionals and reimplementations. After corrections, re-diff everything; revert unjustified hunks.
+- **Apply now** (reuse helper, lift duplicate, flatten conditional; one commit, retest), **Defer** (PR “Follow-ups”
+  TODO) or **Skip** (no win).
+- [Deletion safety](references/deletion-safety-scan.md): classify each removed line/symbol/file as intentional or
+  accidental; unexplained → block.
+  Live callers, guard/validation/test without replacement, still-imported file or unmoved responsibility → accidental;
+  restore or migrate. Unrelated cleanup → own commit.
 
 ## Phase 3.6: Frontend Live Preview
 
-Only for diffs changing browser-rendered UI (`.tsx/.jsx/.vue/.svelte/.html/.css/.scss`); else "frontend preview:
-N/A". Launch via `run` skill or dev-server; drive every changed view with Playwright; capture snapshots/console;
-platform-pinned baselines → regenerate in CI container, never local host
-([artifacts](references/2026-08-04_linux-visual-artifacts.md)). Load failure, console error, or broken interaction →
-blocker. Leave the app running → Phase 5.
-
-- **Assert each UI claim on its measured property, not a screenshot or DOM text alone.** Restore/persistence/caching
-  → network request counts or a window marker (a re-fetch renders the same text). "Same size/box as X" → equal
-  `getBoundingClientRect()` width and height across variants (content-sized labels differ; share one fixed width).
-- **Every capture shared (PR, docs, hand-off) matches HEAD.** Rendered output changed → one capture script re-run for
-  all, overwrite, delete superseded files, then claim the fix; never share one older than the last visual commit.
+- Browser UI changes (`.tsx/.jsx/.vue/.svelte/.html/.css/.scss`) only; else “frontend preview: N/A”.
+- Launch via `run` skill or dev-server; drive every changed view with Playwright; capture snapshots/console.
+  Regenerate platform-pinned [baselines](references/2026-08-04_linux-visual-artifacts.md) only in CI container.
+  Load failure, console error or broken interaction → block. Leave running for Phase 5.
+- **Measure each claim**, never rely on screenshots/DOM text alone:
+  - Restore/persistence/cache → count requests or use window marker (refetch renders identical text).
+  - Same box/size → equal `getBoundingClientRect()` width and height across variants (content-sized labels differ;
+    share one fixed width).
+- **Share only HEAD captures** (PR, docs, hand-off). Render change → rerun one script for all, overwrite and delete
+  superseded files before claiming fix.
 
 **HARD RULE — lifecycle-dependent UI goes live right after its first wiring commit.** Relies on framework lifecycle
 (persisted/permanent nodes, frame busy state, morphing, cache restore) → drive it in a real browser before docs or PR,
@@ -295,18 +284,16 @@ the guard.
 
 ## Phase 6: CI Fix Loop
 
-Fix CI until green, alongside Phase 5.5.
-
-- Never re-run a green pre-push gate locally after pushing the same SHA. Generic → `gh pr checks --watch --fail-fast`;
-  Buildkite → `wk-buildkite`.
-- **Important — start the CI watch in the same turn as every PR create or push, and complete it.** Never report a
-  phase or PR done before CI is green or a diagnosed failure is surfaced; never hand off. Long watches → background;
-  **interleave** independent tasks.
-- **Wait on a background task's completion notification, never a process-match loop**
-  ([per-OS](references/platform-api-traps.md)). Must probe → bracket one char (`[t]ask`).
-- [Diagnosis](references/ci-diagnosis-table.md). [Fix ordering](references/ci-fix-candidate-ordering.md).
-- Fix loop: (1) targeted fix, (2) failing gate locally, (3) `wk-commit`, (4) push, (5) update PR, (6) re-enter. Max 3
-  attempts per run, each different; before attempt 3, state the axis varied. After 3, hand off.
+- **Important — watch to green alongside Phase 5.5.** Start same turn as every PR creation or push.
+  Never hand off watches. Never claim phase/PR done before green or reporting a diagnosed failure.
+  Background long watches; interleave independent work.
+- Generic → `gh pr checks --watch --fail-fast`; Buildkite → `wk-buildkite`. Never repeat a green local pre-push
+  gate after pushing that SHA.
+- Wait for background completion notification, never a [process-match loop](references/platform-api-traps.md).
+  Forced probe → bracket one character (`[t]ask`).
+- [Diagnose](references/ci-diagnosis-table.md) → [targeted fix](references/ci-fix-candidate-ordering.md) →
+  rerun failing gate locally → `wk-commit` → push → update PR → repeat. Vary each attempt; state axis before
+  third; hand off after three per run.
 
 **HARD RULE:** verify every test-plan checkbox before updating the PR description and before merge/auto-merge. Run each
 runnable verification; leave a box unchecked only when impossible, noting why.
@@ -321,11 +308,10 @@ post-push pass has unaddressed threads.
 
 Invoke `wk-docs`; verify README, ADRs, specs, `docs/README.md`.
 
-- **Docs and website ship with the change.** Update every user-facing surface touched: README, `docs/`, website/docs
-  source (dirs: OSS reference), CLI help/man pages, examples, changelog. Build the site with its documented
-  command; "website: N/A" only after confirming no site source covers the change.
-- **Existing project → never bootstrap.** Upstream OSS or an established docs layout → follow it; `wk-docs` bootstrap
-  is only for user-owned repos with no docs.
+- Ship all affected surfaces together: README, `docs/`, website/docs source (dirs: OSS reference), CLI help/man
+  pages, examples, changelog. Run documented site build; “website: N/A” only after confirming no site source
+  covers change.
+- Follow upstream OSS and established docs layouts. Bootstrap via `wk-docs` only in user-owned repos without docs.
 
 ## Phase 8: Session Retro — NON-NEGOTIABLE
 
