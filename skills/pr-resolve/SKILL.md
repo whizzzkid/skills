@@ -53,7 +53,7 @@ env-vars:
   - WK_SKILLS_EMPLOYEE_EMAIL
 metadata:
   author: whizzzkid
-  version: "2026.12.23-092652"
+  version: "2026.12.31-231838"
   model:
     openai: gpt-5.6-terra
 ---
@@ -138,6 +138,11 @@ conversation=N` (fetch all three surfaces) and `pending-self-review: yes|no → 
 - **Reproduce external findings before acting** — bot findings are hypotheses. Bot convergence:
   [`references/bot-convergence.md`](references/bot-convergence.md). Classification and special cases:
   [suggestion-format](references/suggestion-format.md).
+- **Important:** Before refuting a lock, deadlock or transaction finding, force the reported interleaving on
+  separate real database connections. Verify lock ownership or persisted state against a known-broken control.
+  Inconclusive or unavailable probe → mark unverified, never refuted, even after a prior dismissal.
+- Flag helpers that swallow errors inside a lock or transaction. Propose moving them outside unless the protected
+  decision depends on them; then propagate failures so work cannot continue after rollback.
 
 ## Step 5: Consult — Collect All Decisions First
 

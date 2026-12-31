@@ -11,4 +11,4 @@ class: principle
   restructure.
 - Use a bot's documented reply command; otherwise tag it with the decision.
 - Before a judgment-required item, match it against dismissed records for the same field/concern; surface the prior
-  reason, default to `(d)`, and ask once.
+  reason, default to `(d)`, and ask once. Never default to dismissal for an unverified concurrency finding.

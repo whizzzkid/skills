@@ -4,7 +4,7 @@
 > and manage the full resolution cycle from branch sync through push, CI
 > polling, and session retro.
 
-**Version:** `2026.12.23-092652`
+**Version:** `2026.12.31-231838`
 
 ## Invocation
 
@@ -44,6 +44,9 @@ sequenceDiagram
 ```
 
 ## Noteworthy
+
+- **Database concurrency:** Step 4 requires a multi-connection probe with a failing control before refuting a
+  finding. Flag swallowed errors that could let work continue after rollback.
 
 - **Group findings by cause.** Replace divergent copies with links to the owner. Trace false findings to stale
   quoted text and queue corrections there. Revisit recurring bot findings and pause before growing an oversized PR.
