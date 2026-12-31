@@ -6,7 +6,7 @@ and underlying assumptions. Can also author architecture documents and generate
 interactive HTML playgrounds that visualise a proposed design and its failure
 modes.
 
-**Version:** `2026.10.19-191800`
+**Version:** `2026.12.31-175017`
 
 ## Trigger
 
@@ -47,13 +47,13 @@ finding is "none observed":
 | Lens | Focus |
 |------|-------|
 | A — SPOF | Components whose failure cascades beyond expected blast radius |
-| B — Unhappy paths | Timeouts, queue overflow, split deploys, migration failures |
+| B — Unhappy paths | Timeouts, queue overflow, split deploys, migration failures, repeated and out-of-order events |
 | C — Assumptions | Explicit, implicit, verified vs. unverified |
 | D — Scalability | Bottlenecks at 10×/100× load, hot partitions, O(n²) |
 | E — Security | Trust boundaries, data exposure, SSRF/injection risk |
 | F — Operability | Observability, graceful degradation, rollback |
 | G — Cost | Over-provisioning, cross-region transfer, no cost ceiling |
-| H — Delivery risk | External dependencies, unproven tech, missing milestones |
+| H — Delivery risk | External dependencies, unproven tech, missing milestones, deployment vs. activation prerequisites |
 
 ## Output Shape
 
@@ -93,5 +93,5 @@ Bundled under `references/`, read by the skill at runtime:
 - Auto-invoked by [`wk-pr-review`](../pr-review/README.md) when a diff changes
   architecture/spec/design docs or fundamentally alters the project's
   architecture.
-- Related: [`wk-adversarial-review`](../adversarial-review/README.md) (pre-push
+- Related: [`wk-adversarial-review`](../adversarial-review/README.md) (pre-merge
   adversarial check).

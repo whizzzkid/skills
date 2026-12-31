@@ -26,7 +26,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.10.19-191800"
+  version: "2026.12.31-175017"
   internal: false
   model:
     claude: claude-opus-4-7
@@ -91,13 +91,20 @@ Apply every lens; record findings or "none observed — reason." Full probe list
 `references/review-lenses.md`.
 
 - **A · SPOFs** — hidden: primary-only datastores, single queues, shared caches, DNS, schedulers, one-region control plane. "Down 5/30 min? Permanently?"
-- **B · Unhappy Paths** — timeouts, queue retention, split-brain, migration failure, duplicate delivery. Demand: retry budgets, circuit breakers, idempotency, dead-letter.
+- **B · Unhappy Paths** — timeouts, queue retention, split-brain, migration failure, duplicate delivery.
+  Demand retry budgets, circuit breakers, idempotency and dead-letter handling.
+  - Joining at-least-once streams → distinguish retries from fresh requests for processed items.
+    Probe a missing counterpart separately and in combination; replay both arrival orders.
 - **C · Assumptions** — enumerate unstated ones; tag Verified/Unverified/Risky. Cross-check settled vs. pending values. Self-referential assertions prove nothing.
 - **D · Scalability** — bottleneck at 10×/100×; hot partitions; O(n²) in loops; connection pools; thundering herd; write amplification.
 - **E · Security** — trust boundary crossings; secrets/PII in logs/caches/URLs; SSRF/injection/IDOR; blast radius per compromised service.
 - **F · Operability** — metrics/traces/logs per failure mode; graceful degradation; zero-downtime deploy/rollback; kill switches.
 - **G · Cost** — always-on compute for bursty load; cross-AZ transfer; per-request cost at scale; cost ceiling + alerting.
-- **H · Delivery Risk** — critical-path external deps; unproven tech; phased milestones; minimum viable slice for riskiest assumption.
+- **H · Delivery Risk** — critical-path external deps, unproven tech, phased milestones, minimum viable slice
+  for the riskiest assumption.
+  - Trace each new config key or secret to first required resolution, not first feature use.
+    Separate pre-merge requirements (including automatic deploy or startup) from flag enablement.
+    Check missing keys with the flag off.
 
 ### Empirical pass
 
