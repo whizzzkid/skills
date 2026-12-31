@@ -1,6 +1,6 @@
 # wk-renovate
 
-> **Version:** 2026.12.24-235809 · **Group:** pull-request · **Model:** sonnet
+> **Version:** 2026.12.31-232021 · **Group:** pull-request · **Model:** sonnet
 
 Land every open Dependabot PR in the current repo ("gh-deps"): a lone PR is
 approved and merged once CI is green; several are batched into a single
@@ -33,7 +33,8 @@ flowchart TD
     T -- Yes --> C[Create combined branch from the target base]
     C --> D[Cherry-pick each Dependabot commit for its manifest change]
     D --> F[Pin advertised versions and verify lockfile scope]
-    F --> V[Regenerate vendored copies a bump invalidates]
+    F --> P[Rerun failing source checks on scoped updates]
+    P --> V[Regenerate vendored copies a bump invalidates]
     V --> G[Build + tests must pass]
     G --> G2[Audit every major-version change, up or down]
     G2 --> H{Major change or code changes beyond deps?}
@@ -79,9 +80,8 @@ flowchart TD
 - **Adversarial review** runs when any major change exists or the diff touches
   application code beyond manifests and lockfiles — before the push, never
   after ready, because a user can auto-merge the draft on green CI.
-- **Vendored copies regenerate with the bump** — the original PR's failing CI
-  log names the regeneration; a vendored file its package's validator compares
-  to the installed version is regenerated and committed with the bump.
+- **Recheck source failures** — rerun each failing check on the scoped updates before changing code or
+  generated files. Regenerate and verify vendored copies when their validator confirms a mismatch.
 - Skip optional external reviews for dependency-only updates; repository review requirements still apply.
 - **Only advertised bumps and required companions land.** For Bundler, copy
   complete spec blocks and matching checksums for the target platforms.

@@ -30,7 +30,7 @@ allowed-tools:
   - "mcp__claude_ai_Github-*__*"
 metadata:
   author: whizzzkid
-  version: "2026.12.24-235809"
+  version: "2026.12.31-232021"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -153,11 +153,12 @@ Detect the package manager from repo root:
 ## Step 4: Verify the Combined State
 
 - Run the install command for the detected package manager to confirm the lockfile is consistent.
-- **Regenerate vendored copies a bump invalidates.** Per bumped package: read the original Dependabot PR's failing CI
-  log first (it names the needed regeneration), then grep the repo for vendored copies (`vendor/<package>` dirs, files
-  whose header names it). Found → run the package's own init/regenerate command, confirm its validate command passes,
-  and commit the output with the bump. (Dependabot rewrites only the lockfile; a validator that compares a vendored
-  copy to the installed version turns CI red.)
+- **Recheck failing source PRs.** Read the failing log, then rerun that check with only Step 3's advertised pins
+  and required companions before changing code or regenerating artifacts. Extra transitives or platform entries
+  can cause unrelated failures. Green → skip that repair; unavailable → report unverified.
+- **Regenerate vendored copies a bump invalidates.** For each bump, search for `vendor/<package>` and headers
+  naming the package. If its validator detects a mismatch with the installed version, run the package's own
+  init/regenerate command, verify the validator passes and commit the output with the bump.
 - **Build and test gate the PR.** Run the repo's build and test commands (`npm run build` + `npm test`,
   `bundle exec rake`, `cargo build` + `cargo test`). Red → bisect by dropping bumps one at a time to name the breaking
   upgrade; fix it or exclude that PR (it stays open, no `Closes` line), then rerun until green.
