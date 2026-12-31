@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.31-210603"
+  version: "2026.12.31-221843"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -179,9 +179,12 @@ ask for number/URL, then `gh pr checkout`.
     and all actors/modifiers. Check loosenings as claims (new rules may activate global modifiers).
   - Pattern transforms (scrub/mask/normalize) → random sample of claimed class on base/head; report hit rate
     (partial matches make one picked value inconclusive).
-  - Multi-stage LLM prompt/policy → map changed rules to enforcing stages; read downstream allowed/forbidden
-    rejection reasons. Compare drops/inputs for affected check and peers on same random local run artifact sample.
-    Split accuracy at prior merge time; require labeled outcomes, not drop rates. Empty/missing → Unverified.
+  - LLM prompt/policy probes (when authorized) → read production model ID from runner config. Replay identical
+    inputs on base/head with that model and production-equivalent source access (changed files and callers).
+    State gaps beside each rate; model or context mismatch → production claims Unverified.
+    - Multi-stage → map changed rules to enforcing stages; read downstream allowed/forbidden rejection reasons.
+      Compare affected and peer drops/inputs on the same random local run sample. Split accuracy at prior merge;
+      require labeled outcomes, not drop rates. Empty/missing → Unverified.
 - Announce: > "Reviewing PR #N (`{mode}`): *title* — X files, Y commits. Base: `{base}`. Author asks: {k}. Claims:
   {c}. Focus: {user_focus | none}."
 - **Architecture:** run the [`wk-arch-review`](../arch-review/README.md) detector over `gh pr diff <n> --name-only`.
@@ -293,6 +296,8 @@ disclosure if applicable. Never ask to post; proceed directly to Phase 5 this tu
 Omit `event` (422 on `"PENDING"`). User submits in GitHub UI; never submit/approve/request changes except
 [Approve Flag](#approve-flag) pass → submit pending as `APPROVE` only, never `COMMENT`/`REQUEST_CHANGES`.
 
+- After long probes, refresh `headRefOid` and `autoMergeRequest` before building the payload.
+  Head moved → re-derive per posting steps below. Use live merge state; still run all submit checks.
 - Follow [posting steps](references/posting-pending-review.md): recheck head before each POST, append via
   delete+recreate, follow up live. **Head moved since Phase 1 → never post stale payload**; re-derive in five steps.
 - **HARD RULE — draft DELETE is destructive and can be denied.** First save union payload to disk (unfootered comments

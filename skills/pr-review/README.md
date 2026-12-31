@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.31-210603`
+**Version:** `2026.12.31-221843`
 
 ## Invocation
 
@@ -95,8 +95,10 @@ flowchart TD
   top. Rehearse migrations with existing rows and confirm the runner actually applied them.
 - **Absence claims:** check whether another emitter or handler observes the same event through a different
   input. Distinguish partial coverage from a complete duplicate.
-- **Prompt changes:** Phase 1 checks which stage can enforce each rule. It compares rejection rates across checks
-  on the same sampled runs and tests accuracy claims against labeled outcomes before and after the prior merge.
+- **Prompt changes:** Authorized comparisons use the same inputs, production model and source access on base
+  and head. Each rate lists any gaps. For multi-stage policies, Phase 1 checks which stage can enforce each rule,
+  compares rejection rates across checks on the same sample and tests accuracy against labeled outcomes before
+  and after the prior merge.
 - **The review body is the verdict line plus the footer** — with or without concerns. Inline comments carry the
   substance; a pre-POST gate cuts every extra sentence that is not an un-anchored concern, a `Re:` answer, an
   evidenced bot reply, or the auto-merge-disabled note. Review depth is reported in the terminal, never on GitHub.
@@ -134,7 +136,8 @@ flowchart TD
   skill's mechanical detector (design docs, new services/datastores/IaC, trust-boundary or API/contract changes,
   ownership-reshaping migrations), consumes a recorded verdict when one covers this HEAD, and dispatches only
   when none exists — folding its SPOF / unhappy-path / assumption findings in as concerns.
-- **The reviewed head is pinned at POST time:** Phase 5 rechecks `headRefOid` immediately before every review
+- **The reviewed head is pinned at POST time:** After long probes, Phase 5 refreshes the head and auto-merge
+  state before building the review. It still rechecks `headRefOid` immediately before every review
   create/recreate. A mismatch stops the POST and re-derives the review at the new head: findings the delta fixed
   are dropped, changed-hunk probes re-run, every anchor re-resolved, and `commit_id` pins the payload to the new head.
 - **Shared files are checked against every consumer:** when the diff edits a file other files include or reference,
