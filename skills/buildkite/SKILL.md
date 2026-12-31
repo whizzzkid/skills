@@ -36,7 +36,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.11.23-191800"
+  version: "2026.12.31-224836"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -170,9 +170,12 @@ bk build view -p <pipeline> -b <branch> --json 2>&1 | grep -v '^Warning:' | jq -
 
 ## CI pipeline config
 
-- New env var: set at **every** forwarding layer or it is silently dropped — `env:` in `pipeline.yml`, plugin `env:`
-  array in `pipeline.rb`, `environment:` in `docker-compose.yml`, `ENV` in `Dockerfile`. Add
-  `expect(config['env']).to include('VAR')` in pipeline specs.
+- Trace new variables to each reader through every forwarding layer (pipeline `env:`, plugin allowlists,
+  Compose `environment:`, image `ENV` for build-time defaults). Assert each handoff in pipeline specs.
+- Include the upload step for render-time reads. Docker plugin `propagate-environment` uses `$BUILDKITE_ENV_FILE`;
+  list custom hook-only exports by name in the upload plugin's `environment:` and test the upload YAML.
+- Verify `--env` names, never values, in the upload job's Docker invocation or stub Docker under the pinned
+  plugin's `hooks/command` (setting variables in renderer tests bypasses forwarding).
 - Mirrored image: internal mirrors may be pre-seeded, not pull-through — verify the exact repo exists before pinning;
   absent → reuse an existing pipeline image + install toolchain.
 

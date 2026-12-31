@@ -2,7 +2,7 @@
 
 > Use when working with Buildkite CI — checking build status, investigating failures, viewing job logs, or monitoring builds after push.
 
-**Version:** `2026.11.23-191800`
+**Version:** `2026.12.31-224836`
 
 ## Invocation
 
@@ -39,7 +39,8 @@ flowchart TD
 - **Never use `WebFetch` on a Buildkite URL** — the HTML view omits structured job data. Always use `bk build view --json` with `jq`.
 - **Cross-step status must use `buildkite-agent step get "outcome"`**, not sentinel files or artifact presence — if a step crashes before its cleanup trap runs, file-based signals are never written.
 - **Auth failures are a hard stop** — never extract tokens to call the REST API via `curl` as a workaround; token-based curl bypasses scope checks and leaks credentials into shell history.
-- **Env vars must be forwarded at every layer** (pipeline YAML → build script → docker-compose → Dockerfile `ENV`) or they are silently dropped before reaching the container.
+- **Check every forwarding layer**, including the upload container for render-time reads. Explicitly pass
+  custom hook-only variables in the Docker plugin's `environment:` and verify the names reach Docker.
 - **Artifact downloads use a namespaced path** `/tmp/agent/buildkite/<build>/<job_id>/...` to prevent cross-session overwrites and provide a greppable audit trail.
 - **Never foreground-poll** — an `until`/`while` loop on `bk build view` blocks the turn for minutes; run a single status check, or watch with `run_in_background: true`.
 - **A background watch loop must prove each poll parsed** — a parse that fails with no output starves the failure branch, so the loop looks like "still running" while the build is red. Run it under explicit `bash -c` with pipeline and branch as separate args, print a first-poll line plus every change, and exit loudly on an empty/unparsable state.
