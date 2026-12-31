@@ -5,7 +5,7 @@
 > any follow-ups and deferred action items. Merge consumes the completion
 > gate's adversarial-review clearance and never dispatches another review.
 
-**Version:** `2026.12.24-235709`
+**Version:** `2026.12.31-235022`
 
 ## Invocation
 
@@ -91,6 +91,9 @@ All five must pass; any failure blocks and reports what needs fixing:
 - **Stack detection imports from GitHub first** — `gh stack checkout` runs before
   `gh stack view`, so a stack created remotely is never misread as a lone PR; a
   child retarget refused with `part of a stack` routes to the stack merge.
+- **Native stacks:** confirm the authorized merge boundary, including all lower layers. A stack refusal
+  restarts membership checks. After a partial squash, compare the new base with the original parent before
+  keeping the child side of a conflict.
 - **Explicit repository identity is authoritative.** Resolve `{owner}/{repo}`
   from the PR URL and use it for every scoped read, mutation, merge, branch
   deletion, and verification; ambient organization scope is discovery-only.

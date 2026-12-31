@@ -1,14 +1,10 @@
 # Merge Edge Cases
 
-## Server-side stack flag → async merge fallback
+## Server-side stack flag
 
-`gh pr merge` may fail when GitHub's org-level stacked-PRs flags the PR
-server-side, independent of local `gh stack view`. Fallback chain:
-1. `gh pr merge {number} --repo "{repo_with_owner}" --auto --match-head-commit {head_sha}`
-2. `gh stack merge {number} --yes --merge-method {method}`
-3. Both classifier-blocked → surface `gh api repos/{owner}/{repo}/pulls/{number}/merge --method PUT -f merge_method={method}` for the user to run manually.
-
-On user merge, re-run Step 1.
+Server reports stack membership despite local tracking → restart Step 1 and follow
+[stack merge](stack-merge.md). Never retry with single-PR auto-merge or a direct REST merge.
+Host permission denials are separate; follow the denial rule below.
 
 ## Squash SHA citation warning
 

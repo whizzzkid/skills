@@ -28,7 +28,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.24-235709"
+  version: "2026.12.31-235022"
   internal: false
   model:
     claude: claude-sonnet-4-6
@@ -129,6 +129,11 @@ and stop. "Deferred"/"Follow-up"/"Future work" items → not blockers; collect f
 - **HARD RULE — re-resolve at every mutation boundary** — `state`, `headRefOid`, `mergeCommit`, `autoMergeRequest`
   before each push/merge. Already MERGED → skip to Step 7. After an interrupted push/merge, query state + remote
   head before retrying. See [concurrent merge reconciliation](references/concurrent-merge-reconciliation.md).
+- **Important:** native stack member → use only [stack merge](references/stack-merge.md), never `gh pr merge`.
+  If a merge refusal reveals membership, restart Step 1. Unclear membership or merge scope → stop.
+- After a partial squash, fetch each remaining layer bottom-up and check its live parent before integrating.
+  Keep the child side of a conflict wholesale only if the new base path matches the old parent in bytes and
+  mode. Otherwise reconcile both changes and retest. Apply the full-tree checks in Step 10.
 - **HARD RULE — retarget stacked children BEFORE merging with `--delete-branch`:**
   ```bash
   gh pr list --repo "{repo_with_owner}" --base {head} --state open --json number,headRefName
