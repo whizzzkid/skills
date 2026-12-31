@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.30-221953"
+  version: "2026.12.31-234842"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -142,6 +142,9 @@ Rebase/cherry-pick conflict → `git log --oneline -5`; base ≠ worktree parent
     everything else through.
   - User's process choice forces a workaround → say "this is X done by hand; X is simpler" before automating it.
   - A non-interactive or headless run never overwrites a stored machine fact; it keeps the stored value.
+- **Migration-derived schema dumps:** after all other writers, replay migrations on an empty, isolated test
+  database and dump from it immediately before staging. Inspect the staged diff: allow only intended schema
+  changes and the expected version update. A later writer invalidates the check → regenerate and recheck.
 - After each step: (1) tests, (2) `wk-workstyle`, (3) `wk-docs` for affected docs, (4) capture audit, (5) `wk-commit`.
   Never batch steps, defer docs, or skip tests between commits. Print before/after SHAs on branch-rewriting ops.
   - Failed gate → apply Mandatory Activation before fixing, retrying or switching environments, in the same response.
