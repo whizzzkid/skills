@@ -24,7 +24,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.30-233521"
+  version: "2026.12.31-225014"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -130,6 +130,9 @@ Justify each survivor in one line; drop the rest. Uncertain → `[HUMAN-IN-LOOP]
   `[HUMAN-IN-LOOP]`. Name the platform's current secret-management surface before quoting a set-secret command; a
   CLI copied from a generator doc or README is unverified until checked against current practice — unconfirmed →
   ask. (Secret tooling migrates; a stale doc command sends the operator down a retired path.)
+- **Vendor configuration:** Before choosing a value shape, cite the vendor's field constraints (including
+  top-level type) or verify the exact value was accepted in an authorized non-production save. Neither →
+  `[HUMAN-IN-LOOP]` before implementation. A stubbed reader cannot prove the vendor accepts the value.
 - **Search-scope boundary:** stay inside project root. Never `find /` or `grep -r /`.
 
 ## Step 3: Draft the Plan
@@ -170,8 +173,8 @@ Check before presenting; flag every failure inline (`⚠️ MISSING: …`) and r
 - No unjustified sequential ordering; parallel budget = max phase width; every phase boundary has a commit.
 - All 10 mandatory elements present. Arch artifact → element 9 present. Ticket → Jira lifecycle steps present.
 - Jira pre-flight, user artifacts, overlapping-PR, prefactor, duplication, rule-set sync, tool/producer swap,
-  frequency, default-flip, secret-ownership probes each ran when applicable. Self-generated findings: fold immediately as mandatory
-  corrections; re-present only when scope/phasing/PR count changes.
+  frequency, default-flip, vendor configuration and secret-ownership probes each ran when applicable.
+  Fold findings into mandatory corrections immediately; re-present only if scope, phasing or PR count changes.
 
 ## Step 5: Present and Wait for Approval
 

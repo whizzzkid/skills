@@ -2,7 +2,7 @@
 
 > Use when planning any non-trivial task — grills for ambiguities, researches the codebase in parallel, validates from multiple personas, and produces an explicitly-numbered, agent-parallelizable plan ready for [wk-workflow](../workflow/README.md) execution.
 
-**Version:** `2026.12.30-233521`
+**Version:** `2026.12.31-225014`
 
 ## Invocation
 
@@ -92,6 +92,8 @@ Run these probes during research and validation:
   tasks that repeat, run unattended, or are error-prone enough to need a test.
 - **Default-flip probe** — before recommending a flip of a library default (especially one that keeps or discards
   data), grep the library's README and source for internal consumers; state any found, else keep the user's design.
+- **Vendor configuration** — confirm the exact value shape against documented field limits or an authorized
+  non-production save. If neither establishes acceptance, ask before implementation.
 - **Secret-ownership probe** — establish each runtime secret's provisioning
   owner and mode before assigning infrastructure or cross-repository work, and
   name the platform's current secret-management surface (or ask) before quoting
