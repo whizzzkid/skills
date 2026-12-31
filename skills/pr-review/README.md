@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.31-174849`
+**Version:** `2026.12.31-210339`
 
 ## Invocation
 
@@ -80,6 +80,9 @@ flowchart TD
 
 ## Noteworthy
 
+- **Copied components:** compare the implementations and check the original PR for deferred safeguards.
+  Where permitted, compare read-only live figures with exact counts for the same population and time window.
+  Without comparable evidence, leave the numeric claim unverified.
 - **Negative fixtures:** check that the scoring gate rejects a deliberately wrong result for the intended
   reason. A passing score alone cannot show whether the gate reads the fixture's constraints.
 - **Merged children:** compare each commit with the final diff and flag stale PR or queued squash text

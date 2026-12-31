@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.31-174849"
+  version: "2026.12.31-210339"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -133,6 +133,8 @@ ask for number/URL, then `gh pr checkout`.
   drop boilerplate.
 - **Claims:** extract `pr_claims` from description + commit messages (behavior, no-op, perf, tests, fixes).
   Every mode: mark each Confirmed/Refuted/Unverified; comment on Refuted.
+  - "Mirrors X" → diff against X; check its PR threads for deferred safeguards. Test numeric claims against
+    X's live output (authorized read-only, within mode limits) and an exact same-window baseline or mark Unverified.
   - Event unreported/unhandled → list in-scope sibling emitters/handlers; compare events and coverage across inputs
     beyond changed-field readers. Note partial overlap and gaps.
   - Empirical (mutations, test counts, gating, "fails without fix") → replay in detached scratch worktree;
