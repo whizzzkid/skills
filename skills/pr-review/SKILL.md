@@ -35,7 +35,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.30-233402"
+  version: "2026.12.31-174849"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-pro
@@ -161,6 +161,12 @@ ask for number/URL, then `gh pr checkout`.
   - Named sibling/stack interaction → `git merge-tree --write-tree` on both pinned heads. Success only → export tree
     to repo-safe scratch outside system temp; run applicable codegen, build and affected tests within mode limits.
     Clean merge alone → compatibility Unverified; isolate path failures from regressions.
+  - Atomic stack readiness → fetch and pin current default and all layer heads. Probe default vs top first
+    with `git merge-tree --write-tree`; conflict → not ready. Check each layer against that base bottom-up;
+    run the combined-tree checks above on the integrated top. Stale inputs or skipped tests → Unverified.
+    - Migrations → rehearse on a disposable local default-branch schema with synthetic existing rows.
+      Verify each stack migration runs; if schema loading pre-marks pending versions, clear only those
+      stack markers after confirming their changes are absent. Never alter shared migration history.
   - Governance (who can change/must review) → read effective branch rules per [`wk-gh`](../gh/README.md)
     (`pull_request`: `require_code_owner_review`, `required_approving_review_count`), `codeowners/errors` and recent
     merges' approvers. Bots filling count void gate; CODEOWNERS syntax alone never proves it.

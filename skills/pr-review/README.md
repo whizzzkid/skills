@@ -4,7 +4,7 @@
 > to [`wk-adversarial-review`](../adversarial-review/README.md) and posts a pending
 > review for human submission.
 
-**Version:** `2026.12.30-233402`
+**Version:** `2026.12.31-174849`
 
 ## Invocation
 
@@ -88,6 +88,8 @@ flowchart TD
   Compare explanations with the original errors in linked PRs; the same symptom can have different causes.
 - **Related changes:** test the combined tree in a scratch location the repo permits. A clean merge proves
   only that Git could combine the changes, not that generated output and consumers still agree.
+- **Atomic stacks:** check the top and every layer against the current default branch, then test the integrated
+  top. Rehearse migrations with existing rows and confirm the runner actually applied them.
 - **Absence claims:** check whether another emitter or handler observes the same event through a different
   input. Distinguish partial coverage from a complete duplicate.
 - **Prompt changes:** Phase 1 checks which stage can enforce each rule. It compares rejection rates across checks
