@@ -20,7 +20,7 @@ license: MIT
 group: tools
 metadata:
   author: whizzzkid
-  version: "2026.11.17-234714"
+  version: "2027.01.01-010330"
   model:
     openai: gpt-5.6-terra
     google: gemini-2.5-flash
@@ -169,14 +169,14 @@ All domains follow `pup <resource> <action>` over `dashboards`, `monitors`, `slo
 - `pup metrics list --filter='<pattern>' [--from=<window>]`; `query --query='<agg>:<name>{<scope>} by {env}'
   --from=<window>`; `tags list <name>`.
 
-### HARD RULE: resolve the published metric name before reading an empty series as zero
+### HARD RULE: resolve the published name before reporting zero or missing data
 
-- Datadog answers a query for a nonexistent metric with an empty series (`series: []`), never an error — a wrong name
-  and a real zero look identical.
-- The name in app source is often not the published name: metrics clients commonly prepend an app namespace.
-- Before concluding "never fires" / "zero rate": run `pup metrics list --filter='*<name-suffix>'` with a `--from`
-  window covering the period (default `1h` misses sparse metrics), re-query the listed name, group `by {env}`.
-- No listed match → report the rate as **unknown**, never as zero (a fix plan built on a false zero inverts).
+- **Important:** Treat `series: []` as inconclusive. An unknown name returns no error and can look like a real zero;
+  clients often prepend an app namespace to the source name.
+- Run `pup metrics list --filter='*<name-suffix>*'` and repeat with `--filter='<app-prefix>*'`. Set `--from` to cover
+  the period for both searches (the `1h` default misses sparse metrics).
+- Re-query the confirmed name grouped `by {env}` before concluding the metric never fires or data is missing.
+- No confirmed match → report the rate as **unknown**, never zero or a confirmed gap (a false zero can invert a fix).
 
 ## Logs
 

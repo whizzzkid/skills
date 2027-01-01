@@ -2,7 +2,7 @@
 
 > Create, manage, and edit Datadog dashboards, monitors, SLOs, and notebooks, and query metrics and logs, via the `pup` CLI.
 
-**Version:** `2026.11.17-234714`
+**Version:** `2027.01.01-010330`
 
 ## Invocation
 
@@ -40,6 +40,7 @@ flowchart TD
 - **Confirm-before-delete is a hard rule** for every resource type; never pass `--yes` to a delete without explicit user confirmation.
 - **Resolve resource-type intent first** — "create X per Y" splits into one filterable dashboard (template variables) vs. a new resource per instance; ask before building.
 - **Widget custom links** — `{{@attr.value}}` for external URLs, `{{@attr}}` for Datadog search URLs; mixing them breaks links.
-- **Resolve the published metric name before trusting an empty series** — Datadog returns `series: []` for a nonexistent metric, and metrics clients often prepend an app namespace; list the name first and report no-match as unknown, never zero.
+- **Empty metric series** — search by name suffix and app prefix over the full period, then query the confirmed name
+  by environment. No confirmed match means the rate is unknown, not zero or proof of missing data.
 - **Split log counts by `env` and `version` before any causal claim** — an ungrouped count blends staging traffic mirrors and versions that emit only one of the compared lines; re-run with `--group-by=env,version`, compare within a shared cell, and independently re-check a cause before posting it to a tracker.
 - **Classify an alerting error before fixing it** — read the span's error-handling tag and sibling spans in the same trace; a handled error from a known race is telemetry noise, not an outage.
