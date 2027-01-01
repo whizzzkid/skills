@@ -16,7 +16,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.31-235233"
+  version: "2027.01.01-000335"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -202,6 +202,9 @@ short-circuits provisioning — never build an env for a removed gate; name what
 - **Important — “every path” invariant:** before first push, list and test every termination: deliberate exit codes,
   uncaught exceptions, signals, external update refused once/twice, crashes before/after success write.
 - Target exact reported symptom; validate transformations on formerly failing input.
+- Splitting a bulk write into independent commits → list every post-write effect. Fail a middle item in a test;
+  assert counts, metrics and alerts for committed rows and whether later steps run. Retry by old state skips
+  rows already changed.
 - **Important — run full gate.** Pre-commit subsets and feature selectors never suffice; repo-wide scanners (style,
   lint-like, localization tests) check every file → gate every change.
 - **Fail fast:** separate expected-red and green gates (one shell → `set -euo pipefail`).

@@ -2,7 +2,7 @@
 
 > Master workflow for all development tasks — orchestrates every wk-* skill in prescribed order.
 
-**Version:** `2026.12.31-235233`
+**Version:** `2027.01.01-000335`
 
 ## Invocation
 
@@ -74,6 +74,7 @@ See [failure modes by phase](references/failure-modes.md) for the reasoning behi
 - **Schema dumps:** replay migrations in a fresh test database after other writers, then check the staged
   dump for unrelated changes.
 - **Private retries:** verify the target and replay by reference without copying message bodies.
+- **Partial writes:** test a mid-loop failure and verify that reporting covers every committed row.
 - **A race goes red before it is fixed** — a race/ordering bug is reproduced against the unfixed code first; a green
   reproduction refutes the premise, and the user is asked before any edit.
 - **A claimed gap cites the file** — before saying an artifact (including one the agent wrote) lacks something, the
