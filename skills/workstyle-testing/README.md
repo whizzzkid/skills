@@ -3,7 +3,7 @@
 > Enforces the test quality bar — new-function/branch coverage, behavioral
 > assertions, and mandatory sad-path tests for every error branch.
 
-**Version:** `2026.12.23-092824`
+**Version:** `2027.01.01-000459`
 
 ## Invocation
 
@@ -17,6 +17,7 @@
 - Cover new lines: every non-trivial function/branch added in the diff needs a test (narrow exceptions only).
 - Reuse the package's existing fixture/temp-dir helper before writing one; a helper doc comment that says "not X" is a
   constraint the new code must honor.
+- Use unique literals outside the factory’s output range. Run new cases alone and in seeded suite orders.
 - A helper that fakes `HOME` also unsets the overrides that outrank it (`XDG_*` for XDG-aware tools), loads in every
   suite that runs the tool, and is backed by one test asserting config lands under the fake `HOME`.
 - Tests assert observable behavior, not internal state or private method calls.

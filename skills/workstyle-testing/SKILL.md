@@ -18,7 +18,7 @@ license: MIT
 group: workflows
 metadata:
   author: whizzzkid
-  version: "2026.12.23-092824"
+  version: "2027.01.01-000459"
   internal: false
   model:
     openai: gpt-5.6-luna
@@ -72,6 +72,10 @@ Manual: `/wk-workstyle-testing scan` (full working tree) · `/wk-workstyle-testi
   on CI than locally, that a locally-green fix never exercises.) The
   general form is `wk-workstyle-structure`'s reuse-existing-helper
   rule.
+- **Keep unique fixture keys outside the factory sequence.** Choose a valid
+  literal the generator cannot emit. Before pushing, run each new example
+  alone and in the suite with several fixed random seeds (earlier tests
+  can advance a shared sequence and hide a collision).
 - **A faked `HOME` isolates nothing the tool resolves from an
   override first.** A helper that points `HOME` at a temp dir must,
   at load time, also unset every env var that outranks `HOME` in the
