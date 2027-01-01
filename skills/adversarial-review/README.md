@@ -2,7 +2,7 @@
 
 > Adversarial review of the current branch before it merges — **exactly one run per change**, at the completion gate (plan executed, PR published and ready). Every other skill reads the recorded verdict instead of dispatching.
 
-**Version:** `2026.12.30-221824`
+**Version:** `2027.01.01-001836`
 
 ## Invocation
 
@@ -100,6 +100,8 @@ flowchart TD
   doc/prose/compression diffs (gate-survival-by-substance, count cross-checks, relocation portability). Privilege
   checks trace the generated target artifact and assert unaffected sibling targets omit the grant.
 - **Consumed as the investigation engine by [`wk-pr-review`](../pr-review/README.md)** — it delegates Phase 3 here and maps the returned findings into PR comments.
+- **Partial writes:** Check every per-item write loop across the diff. If a failed write stops the loop,
+  identify what retries the skipped items.
 - **Targeted fix validation caps at 3 cycles.** After 3 blocked rounds, surface
   to the user; recurrence means diagnosis or design is wrong.
 - **This skill is a gate, not an actor.** It never pushes, never posts PR comments, never edits the PR — those actions belong to the calling skill ([`wk-pr`](../pr/README.md), [`wk-workflow`](../workflow/README.md), [`wk-pr-resolve`](../pr-resolve/README.md)).

@@ -38,7 +38,7 @@ license: MIT
 group: pull-request
 metadata:
   author: whizzzkid
-  version: "2026.12.30-221824"
+  version: "2027.01.01-001836"
   model:
     openai: gpt-5.6-sol
     google: gemini-2.5-flash
@@ -270,8 +270,10 @@ beats adding more to make it correct). Then:
 
 1. Caller fixes each blocker via `wk-commit` (one atomic commit per fix). Stack → fix on the finding's attributed layer
    (Step 1), bottom-up, then propagate upward per `wk-pr`'s stacking rules; never hand-rebase a pushed layer.
-2. Fix every structurally-parallel sibling in the same round. For a value/message/constant-reporting defect, grep the
-   entire changed file for every site of the same shape; fix each unless divergence is justified.
+2. **Important:** Fix all structurally similar defects in the same round.
+   - Value, message or constant reporting → grep the whole changed file; fix each match or justify divergence.
+   - Partial write failure → grep the full diff for every loop that writes per item. Simulate a failed
+     middle write in each. Do later items run? If not, what retries them? Catching outside the loop skips the rest.
 3. Re-invoke: delta maps only to recorded findings → validate those findings, skip full sweeps and subagent; all fixed →
    write current-HEAD clear record. Unmatched new work → run one delta-scoped review per Contract 4.
 4. Loop targeted validation until clear, max 3 cycles. After 3 cycles, stop; recurrence means diagnosis or design is
